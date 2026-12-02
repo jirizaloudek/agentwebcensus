@@ -258,6 +258,7 @@ if ST:
 llms += ["", "## Reports", f"- [State of remote MCP servers — November 2026]({BASE_URL}/reports/mcp-health-2026-11/): liveness by age, publisher, host type; protocol versions; tools"]
 llms += ["", "## Pages", f"- [Do remote MCP servers work?]({BASE_URL}/mcp/health/): initialize check of every remote server, refreshed on a rolling basis (each at least weekly)", f"- [Working remote MCP servers]({BASE_URL}/mcp/health/working/)", f"- [Does <site> block AI crawlers?]({BASE_URL}/ai-crawlers/sites/): per-site pages for top websites", f"- [MCP server statistics]({BASE_URL}/mcp/): totals, growth, deployment, categories",
          f"- [New MCP servers this week]({BASE_URL}/mcp/new/)", f"- [AI crawler statistics]({BASE_URL}/ai-crawlers/): which bots top websites block",
+         *([f"- [Which websites changed their AI crawler rules this week]({BASE_URL}/ai-crawlers/changes/)"] if (W or {}).get("changes_since_previous_scan") else []),
          f"- [Methodology]({BASE_URL}/about/)", "", "## Data", f"- [mcp-latest.json]({BASE_URL}/data/mcp-latest.json)",
          f"- [mcp-history.csv]({BASE_URL}/data/mcp-history.csv)", f"- [mcp-servers/1.json]({BASE_URL}/data/mcp-servers/1.json): all servers, compact"]
 if W: llms += [f"- [web-latest.json]({BASE_URL}/data/web-latest.json)"]

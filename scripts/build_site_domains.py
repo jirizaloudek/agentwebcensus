@@ -1,10 +1,51 @@
 """Per-domain pages: /ai-crawlers/site/<domain>/ (all scanned ranked domains with a readable robots.txt) and /ai-crawlers/sites/ index."""
-import datetime as dt, json, os
+import datetime as dt, json, os, re
 from sitelib import *
 
 TOP_N = 10**9  # all scanned domains with a readable robots.txt
 WORDS = {"F": "Blocked site-wide", "P": "Partially restricted", "A": "Explicitly allowed", "*": "Blocked via blanket * rule"}
 NOT_NAMED = "Not named (default rules apply)"
+
+def _w(c):
+    return WORDS.get(c, "Not named")
+
+def _sentence(b, o, n):
+    if n == "F" and o != "F": return f"started blocking {b} site-wide (previously: {_w(o).lower()})"
+    if o == "F" and n != "F": return f"stopped blocking {b} site-wide (now: {_w(n).lower()})"
+    return f"changed its rule for {b} from “{_w(o).lower()}” to “{_w(n).lower()}”"
+
+def change_lines(date, bots, l, dom=None):
+    """Plain-English list items for one change event."""
+    out = []
+    for b, (o, n) in sorted((bots or {}).items(), key=lambda kv: (kv[0] in ("Googlebot",), kv[0])):
+        out.append(f"On {date}{' ' + dom if dom else ''} {_sentence(b, o, n)}.")
+    if l:
+        out.append(f"On {date}{' ' + dom if dom else ''} " + ("added a valid llms.txt." if l[1] else "no longer serves a valid llms.txt."))
+    return out
+
+def changes_section(d, gen, prev_scan):
+    """HTML 'Changes' section for a per-site page."""
+    fs = d.get("fs")
+    items = []
+    ch = d.get("ch")
+    if ch:
+        items += change_lines(gen, ch.get("bots"), ch.get("l"))
+    for ev in reversed(d.get("hist", [])):
+        items += change_lines(ev[0], ev[1], ev[2] if len(ev) > 2 else None)
+    if ch:
+        lead = f"<p>Compared with the previous scan on {e(ch.get('since', prev_scan))}, {e(d['d'])} changed its AI-crawler rules:</p>"
+    elif prev_scan and fs and fs < gen:
+        lead = f"<p>No change in AI-crawler rules (robots.txt rules for the crawlers we track, llms.txt) since the previous scan on {e(prev_scan)}.</p>"
+    else:
+        lead = ""
+    ul = "<ul class=\"facts\">" + "".join(f"<li>{e(t)}</li>" for t in items) + "</ul>" if items else ""
+    older = ""
+    if not ch and items:
+        lead += "<p>Earlier changes we recorded:</p>"
+    first = f"<p class=\"meta\">First scanned on {e(fs)}. The scan is repeated weekly; <a href=\"/ai-crawlers/changes/\">see all sites that changed this week</a>.</p>" if fs else ""
+    if not (lead or ul or first):
+        return ""
+    return f"<h2>Changes</h2>{lead}{ul}{older}{first}"
 
 def build(W, domains, upd, day):
     gen = W["generated"]; mon = dt.date.fromisoformat(gen).strftime("%b %Y")
@@ -57,6 +98,7 @@ def build(W, domains, upd, day):
 <h2>Other signals</h2><ul class="facts"><li>llms.txt: {llms}.</li><li>Content-Signal directive (Cloudflare): {e(cs_txt)}.</li><li>Blanket block of all bots (<code>User-agent: *</code> / <code>Disallow: /</code>): {'yes' if d['s'] else 'no'}.</li><li>AI crawlers named in robots.txt: {d['n']} of {len(ai)}.</li>
 <li>Live file: <a href="https://{e(dom)}/robots.txt" rel="nofollow noopener">https://{e(dom)}/robots.txt</a></li></ul>
 {exc}
+{changes_section(d, gen, domains.get("previous_scan"))}
 <p class="meta"><b>Note:</b> robots.txt is a voluntary standard (RFC 9309); it does not technically stop any crawler, and a site may also block bots by other means. The file may have changed since the scan on {gen}; check the live file above. See the <a href="/about/#methodology">methodology</a> for how statuses are derived.</p>
 {cite_box(e(CITE))}
 <p>{nav}</p>"""
@@ -87,4 +129,33 @@ def build(W, domains, upd, day):
 <p><a href="/ai-crawlers/">← AI crawler statistics</a></p>"""
     page("/ai-crawlers/sites/", f"Which top websites block AI crawlers? Top {fmt(len(idx))} sites, searchable ({mon})",
          f"Searchable list of the {fmt(len(idx))} most popular websites with a robots.txt and whether each blocks GPTBot, ClaudeBot and other AI crawlers (scan of {gen}).", body, gen)
+
+    C = W.get("changes_since_previous_scan")
+    if C:
+        build_changes_page(W, domains, C, gen, mon, ai, scope)
     return len(sel)
+
+def build_changes_page(W, domains, C, gen, mon, ai, scope):
+    prev = C["previous_scan"]
+    ch = [d for d in domains["domains"] if d.get("ch")][:500]
+    N = C["domains_compared"]
+    def cnt_rows(m):
+        return [[f'<a href="/ai-crawlers/{re.sub("[^a-z0-9]+", "-", b.lower()).strip("-")}/">{e(b)}</a>', n] for b, n in m.items()]
+    blk = cnt_rows(C["newly_blocking"]); unb = cnt_rows(C["newly_unblocked"])
+    items = []
+    for d in ch:
+        lines = change_lines(gen, d["ch"].get("bots"), d["ch"].get("l"))
+        items.append(f'<tr><td class="n">{d["r"]}</td><td><a href="/ai-crawlers/site/{e(d["d"])}/">{e(d["d"])}</a></td><td>' + "<br>".join(e((lambda t: t[:1].upper() + t[1:])(x.replace(f"On {gen} ", ""))) for x in lines) + "</td></tr>")
+    facts = [f"Between the scans of {prev} and {gen}, {fmt(C['domains_changed'])} of {fmt(N)} top sites (readable robots.txt in both scans, top {fmt(W.get('headline_scope_top_n', N))}) changed their rules for at least one tracked crawler or their llms.txt.",
+             f"{fmt(C['llms_txt_added'])} sites added a valid llms.txt and {fmt(C['llms_txt_removed'])} dropped theirs in that period (same top-{fmt(W.get('headline_scope_top_n', N))} scope)."]
+    body = f"""<h1>Which websites changed their AI crawler rules this week?</h1>
+<p class="meta">Comparison of two weekly robots.txt scans ({e(scope)}): {prev} and {gen}. Counts cover the top {fmt(W.get('headline_scope_top_n', N))} sites; the list below shows the {fmt(len(ch))} highest-ranked changed sites from the full scan.</p>
+<ul class="facts">{''.join(f'<li>{e(f)}</li>' for f in facts)}</ul>
+<h2>Sites that started blocking a crawler, by crawler</h2>{table(['Crawler','Sites newly blocking it site-wide'], blk, (1,)) if blk else '<p>None.</p>'}
+<h2>Sites that stopped blocking a crawler, by crawler</h2>{table(['Crawler','Sites no longer blocking it site-wide'], unb, (1,)) if unb else '<p>None.</p>'}
+<h2>Changed sites (top {fmt(len(ch))} by rank)</h2><table><thead><tr><th class="n">Rank</th><th>Domain</th><th>What changed</th></tr></thead><tbody>{"".join(items)}</tbody></table>
+<p class="meta">“Blocking” = a robots.txt group naming the crawler has <code>Disallow: /</code> (site-wide). A change can also be a site editing its robots.txt for other reasons. robots.txt is voluntary; see the <a href="/about/#methodology">methodology</a>. Sites that were unreadable in either scan are not compared.</p>
+{cite_box(e(f'Agent Web Census, “Which websites changed their AI crawler rules this week?”, {BASE_URL}/ai-crawlers/changes/, scans of {prev} and {gen}.'))}
+<p><a href="/ai-crawlers/">← AI crawler statistics</a></p>"""
+    page("/ai-crawlers/changes/", f"Which websites changed their AI crawler rules this week? ({mon})",
+         f"{fmt(C['domains_changed'])} of {fmt(N)} top sites changed their robots.txt rules for AI crawlers or their llms.txt between the scans of {prev} and {gen}; list of the highest-ranked changes.", body, gen)

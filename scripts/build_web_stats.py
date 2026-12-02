@@ -185,6 +185,96 @@ def domain_record(r, with_excerpt=False):
     return rec
 
 
+def load_previous(outdir):
+    """Previous domains.json -> (generated, previous_scan, {domain: record}) or (None, None, {})."""
+    fp = os.path.join(outdir, "domains.json")
+    try:
+        old = json.load(open(fp))
+        return old.get("generated"), old.get("previous_scan"), {d["d"]: d for d in old["domains"]}
+    except Exception:
+        return None, None, {}
+
+
+def annotate_changes(recs, prev_gen, prev_scan, prev, today):
+    """Add first_seen ("fs"), change vs previous scan ("ch") and carried history ("hist") to each record, in place.
+    ch = {"since": prev scan date, "bots": {bot: [old, new]}, "l": [old, new]}; codes F/P/A/* or "" (not named).
+    Bot codes are compared only if robots.txt was readable in both scans. hist = up to 5 older change events
+    [date, {bot: [old, new]}, [l_old, l_new]?]. Re-running the same scan date keeps the previous annotations.
+    Returns the date of the previous scan used for comparison (or None)."""
+    same_day = prev_gen == today
+    for rec in recs:
+        o = prev.get(rec["d"])
+        if o is None:
+            rec["fs"] = today
+            continue
+        rec["fs"] = o.get("fs") or (prev_scan if same_day else prev_gen) or today
+        hist = list(o.get("hist", []))
+        if same_day:  # idempotent re-run: carry over unchanged
+            if o.get("ch"):
+                rec["ch"] = o["ch"]
+            if hist:
+                rec["hist"] = hist
+            continue
+        if o.get("ch"):  # last week's change becomes history
+            ev = [prev_gen, o["ch"].get("bots", {})]
+            if o["ch"].get("l"):
+                ev.append(o["ch"]["l"])
+            hist.append(ev)
+        hist = hist[-5:]
+        ch = {}
+        if o.get("rb") == "ok" and rec["rb"] == "ok":
+            bots = {b: [o["b"].get(b, ""), rec["b"].get(b, "")] for b in AI_BOTS
+                    if o["b"].get(b, "") != rec["b"].get(b, "")}
+            if bots:
+                ch["bots"] = bots
+        if o.get("l") is not None and o["l"] != rec["l"]:
+            ch["l"] = [o["l"], rec["l"]]
+        if ch:
+            ch["since"] = prev_gen
+            rec["ch"] = ch
+        if hist:
+            rec["hist"] = hist
+    return prev_scan if same_day else prev_gen
+
+
+def changes_summary(recs, prev_date, prev, today):
+    """Aggregate for latest.json, headline scope (top HEADLINE_N) only."""
+    if not prev_date:
+        return None
+    scope = [r for r in recs if r["r"] <= HEADLINE_N and r["d"] in prev]
+    nb, nu, na = Counter(), Counter(), Counter()
+    la = lr = 0
+    ex = []
+    for r in scope:
+        ch = r.get("ch")
+        if not ch:
+            continue
+        for b, (o, n) in ch.get("bots", {}).items():
+            if b in COMPARISON:
+                continue
+            if n == "F" and o != "F":
+                nb[b] += 1
+            if o == "F" and n != "F":
+                nu[b] += 1
+            if n == "A" and o != "A":
+                na[b] += 1
+        if ch.get("l"):
+            if ch["l"][1]:
+                la += 1
+            else:
+                lr += 1
+        if len(ex) < 20:
+            ex.append({"rank": r["r"], "domain": r["d"], "bots": ch.get("bots", {}), "llms_txt": ch.get("l")})
+    return {"previous_scan": prev_date, "scan": today, "domains_compared": len(scope),
+            "domains_changed": sum(1 for r in scope if r.get("ch")),
+            "newly_blocking": dict(nb.most_common()), "newly_unblocked": dict(nu.most_common()),
+            "newly_allowing": dict(na.most_common()),
+            "llms_txt_added": la, "llms_txt_removed": lr, "top_examples": ex,
+            "note": "Per-bot counts: domains whose robots.txt names the bot site-wide-blocked now but not in the previous scan "
+                    "(newly_blocking), the reverse (newly_unblocked), or explicitly allowing it now but not before (newly_allowing). "
+                    "Only domains with a readable robots.txt in both scans; Googlebot excluded; scope top %d." % HEADLINE_N}
+
+
 def pct(n, d):
     return round(100.0 * n / d, 1) if d else None
 
@@ -334,14 +424,21 @@ def main():
         "content_signal": content_signal,
         "methodology": METHODOLOGY,
     }
-    with open(os.path.join(a.outdir, "latest.json"), "w") as f:
-        json.dump(latest, f, indent=1, ensure_ascii=False)
-
     EXCERPT_TOP = 5000  # robots.txt excerpts only for the pages we generate
     dj = {"generated": today, "codes": {"F": "blocked site-wide by name", "P": "partially restricted", "A": "explicitly allowed", "*": "not named, blocked via blanket * rule"},
           "fields": {"r": "rank", "d": "domain", "rb": "robots.txt: ok | invalid | notfound | <error kind/HTTP status>", "b": "bot -> code (not-mentioned omitted unless * blocks all)",
                      "s": "star_blocks_all", "n": "AI bots named", "cs": "Content-Signal values", "l": "llms.txt present (format check)", "x": "AI-bot robots.txt excerpt"},
           "domains": [domain_record(r, r["rank"] <= EXCERPT_TOP) for r in allrecs]}
+    dj["fields"].update({"fs": "first scan date in which the domain appeared", "ch": "changes vs previous scan: since, bots {bot: [old, new]}, l [old, new]",
+                         "hist": "older change events [date, {bot: [old, new]}, [l_old, l_new]?], last 5"})
+    prev_gen, prev_scan, prev = load_previous(a.outdir)
+    prev_date = annotate_changes(dj["domains"], prev_gen, prev_scan, prev, today) if prev else None
+    dj["previous_scan"] = prev_date
+    summ = changes_summary(dj["domains"], prev_date, prev, today)
+    if summ:
+        latest["changes_since_previous_scan"] = summ
+    with open(os.path.join(a.outdir, "latest.json"), "w") as f:
+        json.dump(latest, f, indent=1, ensure_ascii=False)
     with open(os.path.join(a.outdir, "domains.json"), "w") as f:
         json.dump(dj, f, separators=(",", ":"), ensure_ascii=False)
 

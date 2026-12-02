@@ -59,6 +59,7 @@ def build(W, upd, day):
 {tld_tbl}
 <h2>Other signals</h2><ul><li>{O['star_blocks_everything']['pct_of_reachable']}% {den} block <em>all</em> bots via <code>User-agent: *</code> / <code>Disallow: /</code>.</li>
 <li>A robots.txt names on average {O['mean_ai_bots_named_per_robots_txt']} of the AI crawlers we track ({O['mean_ai_bots_named_per_robots_txt_among_those_naming_any']} among files that name any).</li>
+{'<li><a href="/ai-crawlers/changes/">Which websites changed their AI crawler rules this week?</a></li>' if W.get('changes_since_previous_scan') else ''}
 <li><a href="/llms-txt-adoption/">llms.txt present (format check): {L['pct_valid']}% of all {fmt(N)} scanned</a></li></ul>
 <h2>Method</h2><p class="meta">{e(W['methodology'])}</p><p>Data: <a href="/data/web-latest.json">web-latest.json</a> · <a href="/data/web-history.csv">web-history.csv</a></p>"""
     page("/ai-crawlers/", f"AI Crawler Blocking Statistics ({mon}): who blocks GPTBot, ClaudeBot & co. (top-{fmt(N)} sites with a robots.txt)",

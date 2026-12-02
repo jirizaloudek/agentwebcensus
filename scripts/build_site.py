@@ -182,6 +182,14 @@ if os.path.exists("data/stats/fuel.json"):
     except Exception as ex:  # noqa: BLE001
         print("fuel pages skipped:", ex)
 
+# ---------- day-ahead electricity prices (data/stats/electricity.json) ----------
+if os.path.exists("data/stats/electricity.json"):
+    try:
+        import build_site_electricity
+        print("electricity pages:", build_site_electricity.build(upd, day))
+    except Exception as ex:  # noqa: BLE001
+        print("electricity pages skipped:", ex)
+
 # ---------- daily rates: SOFR, ESTR, US Treasury yields ----------
 if os.path.exists("data/stats/rates.json"):
     try:
@@ -262,6 +270,7 @@ if ST:
         f"- [Petrol and diesel prices today: EU countries (European Commission Weekly Oil Bulletin) and US (EIA), one page per country]({BASE_URL}/stats/fuel/) (JSON: {BASE_URL}/data/stats-fuel.json)",
         f"- [Interest rates today: SOFR, €STR, US Treasury yields]({BASE_URL}/stats/rates/) (JSON: {BASE_URL}/data/stats-rates.json)",
         f"- [Official central bank exchange rates (CNB, NBP, Bank of Canada, Norges Bank, CBRT), one page per currency pair]({BASE_URL}/stats/fx/official/) (JSON: {BASE_URL}/data/stats-cb-fx.json)",
+        f"- [Electricity prices today by European bidding zone (day-ahead wholesale, EUR/MWh), one page per zone]({BASE_URL}/stats/electricity/) (JSON: {BASE_URL}/data/stats-electricity.json)",
         f"- [Euro exchange rates today, 29 currencies, ECB reference rates]({BASE_URL}/stats/fx/) (JSON: {BASE_URL}/data/stats-fx.json)",
         f"- [New economic data releases]({BASE_URL}/stats/releases/): which countries published new inflation, rate, unemployment or GDP numbers, by day (JSON: {BASE_URL}/data/stats-releases.json)"]
 llms += ["", "## Reports", f"- [State of remote MCP servers — November 2026]({BASE_URL}/reports/mcp-health-2026-11/): liveness by age, publisher, host type; protocol versions; tools"]

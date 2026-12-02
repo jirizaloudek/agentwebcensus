@@ -75,15 +75,15 @@ def tcmb():
 
 BANKS = [
     ("czech-national-bank", "Czech National Bank", "CNB", "CZK", cnb, "https://www.cnb.cz/en/financial-markets/foreign-exchange-market/central-bank-exchange-rate-fixing/central-bank-exchange-rate-fixing/",
-     "CNB foreign exchange fixing, published every working day around 14:30 CET; CNB data may be freely used with source attribution."),
+     "CNB foreign exchange fixing, published every working day around 14:30 CET; Zdroj: ČNB (Source: Czech National Bank). Per CNB website terms, information may be stored, passed on and reproduced if CNB is cited as the source and the content is not altered; rates quoted per 100 units by CNB are shown here per 1 unit for comparison (the CNB-published quote is given on each page)."),
     ("national-bank-of-poland", "National Bank of Poland", "NBP", "PLN", nbp, "https://nbp.pl/en/statistic-and-financial-reporting/rates/table-a/",
-     "NBP average exchange rates, table A (mid rates); NBP public data, reuse permitted with source attribution."),
+     "NBP average exchange rates, table A (mid rates); Source: Narodowy Bank Polski (NBP), official published mid rates; attribution given."),
     ("bank-of-canada", "Bank of Canada", "BoC", "CAD", boc, "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/",
      "Bank of Canada daily average exchange rates (indicative); BoC terms allow free use, copying and distribution with attribution and an indication of changes."),
     ("norges-bank", "Norges Bank", "Norges Bank", "NOK", norges, "https://www.norges-bank.no/en/topics/Statistics/exchange_rates/",
      "Norges Bank exchange rates (spot, daily, ~16:00 CET); licence CC BY 4.0."),
     ("central-bank-of-turkey", "Central Bank of the Republic of Turkey", "CBRT", "TRY", tcmb, "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Exchange+Rates/Indicative+Exchange+Rates",
-     "CBRT indicative exchange rates (forex buying rate); public data, source attribution given. Daily history accumulated by this site."),
+     "CBRT indicative exchange rates (forex buying rate); Source: Central Bank of the Republic of Türkiye (CBRT), quoted with reference per CBRT disclaimer (non-commercial use; this site has no ads or paid services). Daily history accumulated by this site."),
 ]
 
 

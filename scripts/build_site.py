@@ -182,6 +182,14 @@ if os.path.exists("data/stats/fuel.json"):
     except Exception as ex:  # noqa: BLE001
         print("fuel pages skipped:", ex)
 
+# ---------- US vehicle recalls (data/stats/recalls.json) ----------
+if os.path.exists("data/stats/recalls.json"):
+    try:
+        import build_site_recalls
+        print("recalls pages:", build_site_recalls.build(upd, day))
+    except Exception as ex:  # noqa: BLE001
+        print("recalls pages skipped:", ex)
+
 # ---------- day-ahead electricity prices (data/stats/electricity.json) ----------
 if os.path.exists("data/stats/electricity.json"):
     try:
@@ -236,6 +244,7 @@ body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
 <li><a href="/stats/rates/">Interest rates today</a>: SOFR, €STR, US Treasury yields 3M–30Y (daily).</li>
 <li><a href="/stats/fx/">Euro exchange rates (ECB)</a> and <a href="/stats/fx/official/">official central-bank exchange rates</a> (Czech National Bank, NBP, Bank of Canada, Norges Bank).</li>
 <li><a href="/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (weekly, official).</li>
+<li><a href="/recalls/vehicles/">US vehicle safety recalls</a> by make, model and model year (NHTSA).</li>
 <li><a href="/stats/electricity/">Day-ahead electricity prices</a> by European bidding zone, today and tomorrow.</li>
 <li><a href="/stats/central-banks/">Central bank rate decisions</a>: current policy rates and next meeting dates.</li>
 <li><a href="/ai-crawlers/changes/">Which websites changed their AI-crawler rules this week</a>.</li></ul>
@@ -275,6 +284,7 @@ if ST:
         f"- [stats-summary.json]({BASE_URL}/data/stats-summary.json): latest value of every indicator for every country in one request",
         f"- [Central bank rate decisions: calendar of next meetings + current policy rates (Fed, ECB, BoE, BoJ, ...)]({BASE_URL}/stats/central-banks/) (JSON: {BASE_URL}/data/stats-central-banks.json)",
         f"- [Petrol and diesel prices today: EU countries (European Commission Weekly Oil Bulletin) and US (EIA), one page per country]({BASE_URL}/stats/fuel/) (JSON: {BASE_URL}/data/stats-fuel.json)",
+        f"- [US vehicle recalls by make, model and year (NHTSA)]({BASE_URL}/recalls/vehicles/) (JSON per make: {BASE_URL}/data/recalls/toyota.json)",
         f"- [Interest rates today: SOFR, €STR, US Treasury yields]({BASE_URL}/stats/rates/) (JSON: {BASE_URL}/data/stats-rates.json)",
         f"- [Official central bank exchange rates (CNB, NBP, Bank of Canada, Norges Bank, CBRT), one page per currency pair]({BASE_URL}/stats/fx/official/) (JSON: {BASE_URL}/data/stats-cb-fx.json)",
         f"- [Electricity prices today by European bidding zone (day-ahead wholesale, EUR/MWh), one page per zone]({BASE_URL}/stats/electricity/) (JSON: {BASE_URL}/data/stats-electricity.json)",

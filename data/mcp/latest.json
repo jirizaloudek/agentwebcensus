@@ -1,25 +1,25 @@
 {
- "generated_at": "2026-12-02T08:47:53+00:00",
+ "generated_at": "2026-12-02T09:56:25+00:00",
  "source": "https://registry.modelcontextprotocol.io/v0/servers (official MCP Registry, full crawl)",
  "license": "CC BY 4.0 \u2014 cite as: MCP Census (mcpcensus), data from the official MCP Registry",
  "totals": {
-  "servers": 80066,
-  "version_records": 310991,
-  "active": 78827,
+  "servers": 80107,
+  "version_records": 311138,
+  "active": 78867,
   "deprecated": 1198,
-  "namespaces": 48736,
+  "namespaces": 48761,
   "avg_versions_per_server": 3.88,
-  "median_versions_per_server": 1.0,
+  "median_versions_per_server": 1,
   "first_server_published": "2025-09-08"
  },
  "growth": {
-  "new_servers_last_24h": 851,
-  "new_servers_last_7d": 5775,
+  "new_servers_last_24h": 847,
+  "new_servers_last_7d": 5816,
   "new_7d_first_published_on_or_after": "2026-11-26",
-  "new_servers_last_30d": 25627,
-  "version_publishes_last_7d": 21403,
-  "version_publishes_last_30d": 108223,
-  "servers_updated_last_30d": 35819,
+  "new_servers_last_30d": 25616,
+  "version_publishes_last_7d": 21405,
+  "version_publishes_last_30d": 108244,
+  "servers_updated_last_30d": 35810,
   "last_full_month_mom_growth_pct": 57.3,
   "monthly": [
    {
@@ -99,8 +99,8 @@
    },
    {
     "month": "2026-12",
-    "new": 1158,
-    "cumulative": 80066
+    "new": 1199,
+    "cumulative": 80107
    }
   ],
   "daily_last_60": [
@@ -342,58 +342,58 @@
    },
    {
     "date": "2026-12-02",
-    "new": 264
+    "new": 305
    }
   ]
  },
  "deployment": {
-  "remote_servers": 54926,
+  "remote_servers": 54962,
   "remote_pct": 68.6,
-  "package_servers": 29651,
+  "package_servers": 29656,
   "package_pct": 37.0,
   "remote_and_package": 5271,
   "remote_transport": {
-   "streamable-http": 54182,
+   "streamable-http": 54218,
    "sse": 1138
   },
   "package_registry": {
-   "npm": 20586,
-   "pypi": 6039,
-   "oci": 2200,
-   "mcpb": 2085,
+   "npm": 20588,
+   "pypi": 6040,
+   "oci": 2201,
+   "mcpb": 2087,
    "nuget": 198,
    "cargo": 185
   },
   "package_transport": {
-   "stdio": 29285,
+   "stdio": 29290,
    "streamable-http": 670,
    "sse": 33
   },
-  "unique_remote_hosts": 42484,
-  "packages_requiring_env_vars": 13615,
+  "unique_remote_hosts": 42516,
+  "packages_requiring_env_vars": 13617,
   "packages_requiring_env_vars_pct": 45.9
  },
  "metadata_quality": {
   "with_repository_pct": 62.5,
   "github_hosted_repo_pct": 62.4,
-  "with_icon_pct": 21.6,
+  "with_icon_pct": 21.7,
   "with_website_pct": 67.3,
   "with_title_pct": 77.8,
-  "median_description_chars": 91.0
+  "median_description_chars": 91
  },
  "concentration": {
   "top10_publishers_share_pct": 17.2,
   "top100_publishers_share_pct": 24.6,
-  "publishers_with_one_server": 44185,
+  "publishers_with_one_server": 44208,
   "publishers_with_100plus": 26
  },
  "namespaces": {
   "by_kind": {
-   "io.github.*": 42688,
-   "com.*": 16364,
-   "other": 13845,
-   "ai.*": 3599,
-   "io.*": 3570
+   "io.github.*": 42701,
+   "com.*": 16372,
+   "other": 13850,
+   "ai.*": 3601,
+   "io.*": 3583
   },
   "top_25": [
    {
@@ -410,7 +410,7 @@
    },
    {
     "namespace": "io.usefulapi",
-    "servers": 1752
+    "servers": 1765
    },
    {
     "namespace": "io.github.mcp-dir",
@@ -501,19 +501,19 @@
  "categories": {
   "method": "keyword match on name/title/description; a server may be in several categories",
   "counts": {
-   "search & web": 10499,
-   "ai & media generation": 6131,
-   "finance & crypto": 4702,
-   "dev tools & code": 4137,
-   "productivity & docs": 4093,
-   "marketing & seo": 3763,
-   "memory & knowledge": 3388,
-   "commerce": 3242,
-   "maps & travel": 3071,
-   "security": 2991,
-   "cloud & infra": 1702,
+   "search & web": 10506,
+   "ai & media generation": 6135,
+   "finance & crypto": 4704,
+   "dev tools & code": 4140,
+   "productivity & docs": 4094,
+   "marketing & seo": 3764,
+   "memory & knowledge": 3390,
+   "commerce": 3246,
+   "maps & travel": 3073,
+   "security": 2994,
+   "cloud & infra": 1704,
    "database": 1263
   },
-  "uncategorized": 41805
+  "uncategorized": 41822
  }
 }

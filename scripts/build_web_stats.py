@@ -41,7 +41,8 @@ COMPARISON = {"Googlebot"}
 AI_ONLY = [b for b in AI_BOTS if b not in COMPARISON]
 CORE4 = ["GPTBot", "ClaudeBot", "Google-Extended", "CCBot"]
 LOWER = {b.lower(): b for b in AI_BOTS}
-BUCKETS = [("top100", 100), ("top1k", 1000), ("top10k", 10000)]
+HEADLINE_N = 10000  # headline statistics + history.csv: top 10,000 only (comparable weekly series)
+BUCKETS = [("top100", 100), ("top1k", 1000), ("top10k", 10000), ("top50k", 50000)]
 STATUSES = ["blocked_fully", "blocked_partially", "allowed_explicitly", "not_mentioned"]
 
 
@@ -225,7 +226,10 @@ def tld(domain):
 
 
 METHODOLOGY = (
-    "Scanned the top-N domains of the Tranco list (list ID in tranco_list_id). For each domain we made at most "
+    "Scanned the top 50,000 domains of the Tranco list (list ID in tranco_list_id) once a week; the per-site lookup pages "
+    "(/ai-crawlers/site/<domain>/) cover all scanned domains with a readable robots.txt, while the headline statistics, "
+    "TLD breakdown and the weekly time series (history.csv) are computed on the top 10,000 only so that they stay comparable "
+    "over time (the top50k rank bucket is shown separately). For each domain we made at most "
     "three polite HTTPS GET requests (UA AgentWebCensusBot/0.1): https://<domain>/robots.txt (with one retry on "
     "https://www.<domain>/robots.txt only after a connection-level error) and /llms.txt on the host that answered. "
     "10 s timeout, redirects followed, body capped at 500 KB. A robots.txt counts as 'reachable' only if HTTP 200 "
@@ -268,6 +272,8 @@ def main():
         meta = json.load(open(mp))
     for r in recs:
         r["_a"] = analyze(r)
+    allrecs = recs  # all scanned domains (any rank) -> domains.json and the top50k bucket
+    recs = [r for r in allrecs if r["rank"] <= HEADLINE_N]  # headline statistics scope
     reach = [r for r in recs if r["_a"]]
 
     status_counts = Counter()
@@ -279,7 +285,7 @@ def main():
     overall = summarize([r["_a"] for r in reach], len(recs))
     by_bucket = {}
     for name, lim in BUCKETS:
-        sub = [r for r in recs if r["rank"] <= lim]
+        sub = [r for r in allrecs if r["rank"] <= lim]
         if sub:
             by_bucket[name] = summarize([r["_a"] for r in sub if r["_a"]], len(sub))
     tld_counts = Counter(tld(r["domain"]) for r in recs)
@@ -294,7 +300,7 @@ def main():
         v = sum(1 for r in sub if r["llms_is_valid"])
         ok = sum(1 for r in sub if r["llms_status"] == 200)
         return {"scanned": n, "valid": v, "pct_valid": pct(v, n), "http200": ok, "pct_http200": pct(ok, n)}
-    llms_stats = {"overall": llms(recs), "by_rank_bucket": {n: llms([r for r in recs if r["rank"] <= l]) for n, l in BUCKETS if any(r["rank"] <= l for r in recs)}}
+    llms_stats = {"overall": llms(recs), "by_rank_bucket": {n: llms([r for r in allrecs if r["rank"] <= l]) for n, l in BUCKETS if any(r["rank"] <= l for r in allrecs)}}
 
     ns = len(reach)
     with_sig = [r for r in reach if r["_a"]["signals"]]
@@ -313,6 +319,9 @@ def main():
         "tranco_downloaded": meta.get("downloaded"),
         "domains_scanned": len(recs),
         "max_rank_scanned": max((r["rank"] for r in recs), default=0),
+        "headline_scope_top_n": HEADLINE_N,
+        "lookup_domains_scanned": len(allrecs),
+        "lookup_max_rank_scanned": max((r["rank"] for r in allrecs), default=0),
         "robots_reachable": ns,
         "robots_reachable_pct": pct(ns, len(recs)),
         "robots_http200_but_invalid_or_html": invalid_html,
@@ -332,7 +341,7 @@ def main():
     dj = {"generated": today, "codes": {"F": "blocked site-wide by name", "P": "partially restricted", "A": "explicitly allowed", "*": "not named, blocked via blanket * rule"},
           "fields": {"r": "rank", "d": "domain", "rb": "robots.txt: ok | invalid | notfound | <error kind/HTTP status>", "b": "bot -> code (not-mentioned omitted unless * blocks all)",
                      "s": "star_blocks_all", "n": "AI bots named", "cs": "Content-Signal values", "l": "llms.txt present (format check)", "x": "AI-bot robots.txt excerpt"},
-          "domains": [domain_record(r, r["rank"] <= EXCERPT_TOP) for r in recs]}
+          "domains": [domain_record(r, r["rank"] <= EXCERPT_TOP) for r in allrecs]}
     with open(os.path.join(a.outdir, "domains.json"), "w") as f:
         json.dump(dj, f, separators=(",", ":"), ensure_ascii=False)
 

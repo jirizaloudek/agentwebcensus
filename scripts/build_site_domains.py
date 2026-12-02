@@ -1,5 +1,5 @@
 """Per-domain pages: /ai-crawlers/site/<domain>/ (all scanned ranked domains with a readable robots.txt) and /ai-crawlers/sites/ index."""
-import datetime as dt
+import datetime as dt, json, os
 from sitelib import *
 
 TOP_N = 10**9  # all scanned domains with a readable robots.txt
@@ -10,7 +10,8 @@ def build(W, domains, upd, day):
     gen = W["generated"]; mon = dt.date.fromisoformat(gen).strftime("%b %Y")
     cat = W["bots_catalog"]
     ai = [b for b in cat if not cat[b].get("comparison_only")]
-    N = W["domains_scanned"]
+    N = W["domains_scanned"]  # headline scope (top 10,000)
+    NL = W.get("lookup_domains_scanned", N)  # all scanned domains (per-site lookup, top 50,000)
     sel = [d for d in domains["domains"] if d["r"] <= TOP_N and d["rb"] == "ok"]
     cnt = lambda d, c: sum(1 for b in ai if d["b"].get(b) == c)
     joinl = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
@@ -64,16 +65,26 @@ def build(W, domains, upd, day):
              body, gen)
 
     code = lambda d, b: {"F": "blocked", "P": "partial", "A": "allowed", "*": "blocked (* rule)"}.get(d["b"].get(b), "not named")
+    INDEX_N = 5000
+    idx = [d for d in sel if d["r"] <= INDEX_N]
+    compact = {d["d"]: [d["r"], cnt(d, "F"), d["b"].get("GPTBot") or "", d["b"].get("ClaudeBot") or ""] for d in sel}
+    os.makedirs(f"{OUT}/data", exist_ok=True)
+    json.dump({"generated": gen, "scope": scope, "fields": ["rank", "ai_bots_blocked_by_name", "GPTBot_code", "ClaudeBot_code"],
+               "codes": {"F": "blocked site-wide", "P": "partial", "A": "explicitly allowed", "*": "not named, blocked via * rule", "": "not named"},
+               "domains": compact}, open(f"{OUT}/data/ai-crawlers-sites.json", "w"), separators=(",", ":"))
     trs = "".join(f'<tr><td class="n">{d["r"]}</td><td><a href="/ai-crawlers/site/{e(d["d"])}/">{e(d["d"])}</a></td><td class="n">{cnt(d, "F")}</td>'
-                  f'<td>{code(d, "GPTBot")}</td><td>{code(d, "ClaudeBot")}</td><td>{"yes" if d["l"] else "no"}</td></tr>' for d in sel)
-    js = """<script>var q=document.getElementById('q');if(q){q.oninput=function(){var v=q.value.toLowerCase().trim();document.querySelectorAll('#t tbody tr').forEach(function(r){r.style.display=r.cells[1].textContent.indexOf(v)<0?'none':''})}}</script>"""
+                  f'<td>{code(d, "GPTBot")}</td><td>{code(d, "ClaudeBot")}</td><td>{"yes" if d["l"] else "no"}</td></tr>' for d in idx)
+    js = """<script>var g=document.getElementById('go');if(g){g.onsubmit=function(ev){ev.preventDefault();var v=document.getElementById('gd').value.toLowerCase().trim().replace(/^https?:\\/\\//,'').replace(/^www\\./,'').split('/')[0];if(v)location.href='/ai-crawlers/site/'+encodeURIComponent(v)+'/'}}var q=document.getElementById('q');if(q){q.oninput=function(){var v=q.value.toLowerCase().trim();document.querySelectorAll('#t tbody tr').forEach(function(r){r.style.display=r.cells[1].textContent.indexOf(v)<0?'none':''})}}</script>"""
     body = f"""<h1>Which top websites block AI crawlers? ({mon})</h1>
-<p>robots.txt policies of the {fmt(len(sel))} highest-ranked of the top {fmt(N)} websites ({e(scope)}) that serve a readable robots.txt, scan of {gen}. Click a domain for the full per-crawler answer. Domains whose robots.txt could not be read are not listed.</p>
-<p><label>Filter by domain: <input id="q" type="search" placeholder="e.g. nytimes" autocomplete="off"></label></p>
+<p>robots.txt policies of the top {fmt(len(idx))} ranked websites ({e(scope)}) that serve a readable robots.txt, scan of {gen}. Click a domain for the full per-crawler answer. Domains whose robots.txt could not be read are not listed.</p>
+<p>Every other scanned site (the top {fmt(NL)} of the Tranco list, {fmt(len(sel))} with a readable robots.txt in total) has its own page at <code>/ai-crawlers/site/&lt;domain&gt;/</code>. Jump straight to one:</p>
+<form id="go"><label>Go to domain: <input id="gd" type="text" placeholder="e.g. example.com" autocomplete="off"></label> <button type="submit">Open</button></form>
+<p>All {fmt(len(sel))} sites as compact data: <a href="/data/ai-crawlers-sites.json">/data/ai-crawlers-sites.json</a> (domain → rank, AI bots blocked, GPTBot code, ClaudeBot code).</p>
+<p><label>Filter the table below by domain: <input id="q" type="search" placeholder="e.g. nytimes" autocomplete="off"></label></p>
 <table id="t"><thead><tr><th class="n">Rank</th><th>Domain</th><th class="n">AI bots blocked</th><th>GPTBot</th><th>ClaudeBot</th><th>llms.txt</th></tr></thead><tbody>{trs}</tbody></table>{js}
 <p class="meta">“AI bots blocked” = number of the {len(ai)} AI crawlers we track that are blocked site-wide by name. “blocked (* rule)” = not named, but a blanket <code>User-agent: *</code> rule blocks everything. robots.txt is voluntary and may have changed since the scan.</p>
 {cite_box(e(f'Agent Web Census, “Which top websites block AI crawlers?”, {BASE_URL}/ai-crawlers/sites/, scan of {gen}.'))}
 <p><a href="/ai-crawlers/">← AI crawler statistics</a></p>"""
-    page("/ai-crawlers/sites/", f"Which top websites block AI crawlers? Searchable list of {fmt(len(sel))} sites ({mon})",
-         f"Searchable list of the {fmt(len(sel))} most popular websites with a robots.txt and whether each blocks GPTBot, ClaudeBot and other AI crawlers (scan of {gen}).", body, gen)
+    page("/ai-crawlers/sites/", f"Which top websites block AI crawlers? Top {fmt(len(idx))} sites, searchable ({mon})",
+         f"Searchable list of the {fmt(len(idx))} most popular websites with a robots.txt and whether each blocks GPTBot, ClaudeBot and other AI crawlers (scan of {gen}).", body, gen)
     return len(sel)

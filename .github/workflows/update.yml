@@ -56,11 +56,27 @@ jobs:
           python3 scripts/fetch_registry.py data/raw/registry.jsonl
       - name: Build MCP stats
         run: python3 scripts/build_mcp_stats.py data/raw/registry.jsonl
+      - name: ISO week (cache key for the scan progress)
+        id: wk
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+      - name: Restore AI-crawler scan progress (per ISO week; a re-run resumes)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/web/raw.jsonl
+          key: webscan-${{ steps.wk.outputs.week }}-${{ github.run_id }}
+          restore-keys: webscan-${{ steps.wk.outputs.week }}-
       - name: Scan AI-crawler policies (weekly on Mondays, or on manual run)
+        timeout-minutes: 60
         run: |
           if [ "$(date -u +%u)" = "1" ] || [ "${{ inputs.scans }}" = "true" ] || [ ! -f data/web/latest.json ]; then
-            python3 scripts/scan_web.py --top 10000 --out data/web/raw.jsonl && python3 scripts/build_web_stats.py
+            python3 scripts/scan_web.py --top 50000 --workers 64 --out data/web/raw.jsonl && python3 scripts/build_web_stats.py
           fi
+      - name: Save AI-crawler scan progress (also after a timeout/failure)
+        if: always() && hashFiles('data/web/raw.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/web/raw.jsonl
+          key: webscan-${{ steps.wk.outputs.week }}-${{ github.run_id }}
       - name: Check remote MCP servers (weekly on Wednesdays, or on manual run)
         run: |
           if [ "$(date -u +%u)" = "3" ] || [ "${{ inputs.scans }}" = "true" ] || [ ! -f data/health/latest.json ]; then

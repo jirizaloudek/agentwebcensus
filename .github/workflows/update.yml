@@ -77,11 +77,15 @@ jobs:
         with:
           path: data/web/raw.jsonl
           key: webscan-${{ steps.wk.outputs.week }}-${{ github.run_id }}
-      - name: Check remote MCP servers (weekly on Wednesdays, or on manual run)
+      - name: Check remote MCP servers (daily rolling slice; full check on manual scans run or when no data)
         run: |
-          if [ "$(date -u +%u)" = "3" ] || [ "${{ inputs.scans }}" = "true" ] || [ ! -f data/health/latest.json ]; then
-            rm -f data/health/raw.jsonl && python3 scripts/check_remotes.py --out data/health/raw.jsonl && python3 scripts/build_health_stats.py
+          rm -f data/health/raw.jsonl
+          if [ "${{ inputs.scans }}" = "true" ] || [ ! -f data/health/latest.json ]; then
+            python3 scripts/check_remotes.py --out data/health/raw.jsonl
+          else
+            python3 scripts/check_remotes.py --out data/health/raw.jsonl --daily
           fi
+          python3 scripts/build_health_stats.py
       - name: Fetch economic indicators (OECD, BIS, IMF, World Bank, Eurostat)
         continue-on-error: true
         timeout-minutes: 15

@@ -30,7 +30,7 @@ def build(H, servers_health, upd, day):
 <li><b>Failed</b>: HTTP error (other 4xx/5xx), timeout (10 s), DNS, TLS or connection error, or a response that is not an MCP initialize result.</li>
 <li>Legacy SSE-type remotes only get a reachability check (event stream starts within 5 s); they have no tool count or protocol version.</li></ul></div>"""
     body = f"""<h1>Do remote MCP servers actually work? ({mon})</h1>
-<p class="meta">We sent one MCP initialize handshake to each {scope}; repeated weekly. {fmt(N)} URLs checked.</p>
+<p class="meta">We sent one MCP initialize handshake to each {scope}; re-checked on a rolling basis: every endpoint at least every 7 days, new servers within a day. {fmt(N)} URLs checked.</p>
 {kpis([(f"{ok['pct_of_checked']}%", "work without auth"), (f"{au['pct_of_checked']}%", "alive but need auth"), (f"{pct_(bad, N)}%", "failed"), (f"{fmt(L['median'])} ms", "median initialize latency"), (TL['median'], "median tools per working server"), (N, "URLs checked")])}
 <h2>Key facts</h2><ul class="facts">{''.join(f'<li>{e(f)}</li>' for f in facts)}</ul>{cite_box(e(CITE))}
 {defs}
@@ -57,7 +57,7 @@ def build(H, servers_health, upd, day):
     body = f"""<h1>Remote MCP servers that answered without authentication ({mon})</h1>
 <p>{fmt(wn)} of {fmt(N)} remote servers in the official MCP Registry completed an initialize handshake without authentication on {gen}; {fmt(len(wk))} of them returned a tool list. Showing the top {fmt(min(500, len(wk)))} by tool count.</p>
 {table(['Server', 'Tools', 'Latency', 'URL'], rows, (1, 2))}
-<p class="meta">Single check per week; a server missing here may have failed transiently. Full list: <a href="/data/health-servers.json">health-servers.json</a> · <a href="/data/health-latest.json">health-latest.json</a>. <a href="/mcp/health/">← back to the summary</a></p>"""
+<p class="meta">Single check per endpoint, at least weekly; a server missing here may have failed transiently. Full list: <a href="/data/health-servers.json">health-servers.json</a> · <a href="/data/health-latest.json">health-latest.json</a>. <a href="/mcp/health/">← back to the summary</a></p>"""
     page("/mcp/health/working/", f"Working remote MCP servers ({mon}): {fmt(wn)} answered an initialize handshake",
          f"{fmt(wn)} remote MCP servers from the official registry answered an unauthenticated initialize handshake on {gen}; top {min(500, len(wk))} by tool count.", body, gen)
 

@@ -70,16 +70,22 @@ def build(health_servers, registry_servers, upd, day):
         if m.get("version"): meta.append(f"<li>Version: {e(trunc(m['version'], 60))}</li>")
         from urllib.parse import quote
         meta.append(f'<li><a href="https://registry.modelcontextprotocol.io/v0/servers?search={quote(name, safe="")}" rel="nofollow noopener">Look up in the official MCP Registry</a></li>')
+        pv = [r for r in eps if r.get("prev_checked")]
+        prevh = ""
+        if pv:
+            r0 = max(pv, key=lambda r: r["prev_checked"])
+            same = "unchanged" if r0["prev_outcome"] == r0["outcome"] else "changed"
+            prevh = f'<p>Previous check on {e(r0["prev_checked"])}: {e(WORDS.get(r0["prev_outcome"], str(r0["prev_outcome"])))} ({same}).</p>'
         CITE = f"Agent Web Census, “Is {title} MCP server working?”, {BASE_URL}/mcp/server/{sl}/, liveness check of {day_}."
         body = f"""<h1>Is {e(title)} MCP server working?</h1>
-<p><b>{e(ans)}</b></p>
+<p><b>{e(ans)}</b></p>{prevh}
 {kpis(k)}
 <h2>Endpoints checked</h2>{table(['URL', 'Outcome', 'HTTP status', 'Latency', 'Tools', 'Protocol version'], rows, (2, 3, 4))}
 <h2>About this server</h2><ul class="facts">{''.join(meta)}</ul>
-<p class="meta"><b>Note:</b> this is a single check made once a week from GitHub Actions (one MCP initialize request per endpoint, 10 s timeout), not continuous monitoring. A failure may be transient or specific to our network location; “auth required” means we could not test further without credentials. See <a href="/mcp/health/">MCP liveness statistics</a>, the <a href="/mcp/servers/">list of all checked servers</a> and the <a href="/about/#methodology">methodology</a>.</p>
+<p class="meta"><b>Note:</b> this is a single check from GitHub Actions, repeated at least every 7 days (new registry servers within a day) (one MCP initialize request per endpoint, 10 s timeout), not continuous monitoring. A failure may be transient or specific to our network location; “auth required” means we could not test further without credentials. See <a href="/mcp/health/">MCP liveness statistics</a>, the <a href="/mcp/servers/">list of all checked servers</a> and the <a href="/about/#methodology">methodology</a>.</p>
 {cite_box(e(CITE))}"""
         page(f"/mcp/server/{sl}/", f"Is {title} MCP server working? ({short}, checked {day_})",
-             trunc(f"{ans} Weekly liveness check of the remote MCP server {name} from the official MCP Registry.", 300), body, day_,
+             trunc(f"{ans} Rolling liveness check (at least weekly) of the remote MCP server {name} from the official MCP Registry.", 300), body, day_,
              {"@context": "https://schema.org", "@type": "WebPage", "name": f"Is {title} MCP server working?", "url": f"{BASE_URL}/mcp/server/{sl}/",
               "dateModified": day_, "about": {"@type": "SoftwareApplication", "name": title, "applicationCategory": "MCP server"},
               "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE_URL}})
@@ -92,10 +98,10 @@ def build(health_servers, registry_servers, upd, day):
         nav = " · ".join(([f'<a href="{"/mcp/servers/" if pi == 2 else f"/mcp/servers/page/{pi-1}/"}">← previous</a>'] if pi > 1 else []) +
                          ([f'<a href="/mcp/servers/page/{pi+1}/">next →</a>'] if pi < len(pages) else []))
         body = f"""<h1>Is this MCP server working? All {fmt(N)} remote servers checked</h1>
-<p>Alphabetical list of the remote MCP servers from the official MCP Registry that our weekly liveness check tested (latest check {lastd}). Click a name for its dated answer. Page {pi} of {len(pages)}.</p>
+<p>Alphabetical list of the remote MCP servers from the official MCP Registry that our rolling liveness check (every endpoint at least weekly) tested (latest check {lastd}). Click a name for its dated answer. Page {pi} of {len(pages)}.</p>
 <table><thead><tr><th>Server</th><th>Outcome</th></tr></thead><tbody>{trs}</tbody></table>
 <p>{nav}</p>
-<p class="meta">Single weekly check from GitHub Actions, not continuous monitoring. <a href="/mcp/health/">← MCP liveness statistics</a> · <a href="/about/#methodology">methodology</a></p>"""
+<p class="meta">Single check per endpoint at least every 7 days from GitHub Actions, not continuous monitoring. <a href="/mcp/health/">← MCP liveness statistics</a> · <a href="/about/#methodology">methodology</a></p>"""
         page(path, f"Is this MCP server working? Status of {fmt(N)} remote MCP servers" + (f" (page {pi})" if pi > 1 else ""),
-             f"Alphabetical list of {fmt(N)} remote MCP servers from the official registry with the result of our weekly liveness check ({lastd}).", body, lastd)
+             f"Alphabetical list of {fmt(N)} remote MCP servers from the official registry with the result of our rolling liveness check ({lastd}).", body, lastd)
     return N

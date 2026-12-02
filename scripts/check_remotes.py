@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Weekly liveness check of remote MCP servers (one initialize handshake per URL; never calls tools).
-Usage: check_remotes.py --out data/health/raw.jsonl [--limit N] [--sample]"""
-import argparse, json, os, random, socket, ssl, sys, threading, time, urllib.request, urllib.error
+"""Liveness check of remote MCP servers (one initialize handshake per URL; never calls tools).
+Usage: check_remotes.py --out data/health/raw.jsonl [--limit N] [--sample] [--daily --prev data/health/servers.json]
+--daily: rolling check = URLs not in --prev (new servers) + the 1/7 of known URLs whose crc32 % 7 == today's ordinal % 7,
+so every endpoint is re-checked at least once a week and new servers within a day."""
+import argparse, json, os, zlib, datetime, random, socket, ssl, sys, threading, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse, urljoin
 
-UA = "AgentWebCensusBot/0.1 (+https://agents.datacensus.org/about/; weekly MCP liveness check, one initialize handshake)"
+UA = "AgentWebCensusBot/0.1 (+https://agents.datacensus.org/about/; MCP liveness check, each endpoint at most once a week, one initialize handshake)"
 TIMEOUT, CAP, CONC, PER_HOST = 10, 256 * 1024, 48, 4
 HDRS = {"User-Agent": UA, "Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
 
@@ -135,6 +137,7 @@ def work(job):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--limit", type=int)
     ap.add_argument("--sample", action="store_true"); ap.add_argument("--servers", default="data/mcp/servers.json")
+    ap.add_argument("--daily", action="store_true"); ap.add_argument("--prev", default="data/health/servers.json")
     a = ap.parse_args()
     S = json.load(open(a.servers)); seen, jobs = set(), []
     for s in S:
@@ -142,6 +145,10 @@ def main():
         u = s["remote_urls"][0]
         if u in seen: continue
         seen.add(u); jobs.append({"name": s["name"], "url": u, "sse": (s.get("remotes") or [""])[0] == "sse"})
+    if a.daily and os.path.exists(a.prev):
+        known = {r["url"] for r in json.load(open(a.prev))}
+        slot = datetime.date.today().toordinal() % 7
+        jobs = [j for j in jobs if j["url"] not in known or zlib.crc32(j["url"].encode()) % 7 == slot]
     if a.sample: random.Random(1).shuffle(jobs)
     if a.limit: jobs = jobs[:a.limit]
     done = set()

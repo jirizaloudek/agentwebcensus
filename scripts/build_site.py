@@ -137,7 +137,7 @@ for r in D["package_registry"]:
     sub_page(f"/mcp/registry/{slug(r)}/", f"MCP servers distributed via {r}", [s for s in SV if r in s["packages"]], f"MCP servers published as {r} packages")
 sub_page("/mcp/remote/", "Remote (hosted) MCP servers", [s for s in SV if s["remotes"]], "remote MCP servers")
 
-# ---------- remote MCP health (weekly) ----------
+# ---------- remote MCP health (rolling daily slice, every endpoint at least weekly) ----------
 if os.path.exists("data/health/latest.json"):
     import build_site_health
     build_site_health.build(json.load(open("data/health/latest.json")), json.load(open("data/health/servers.json")), upd, day)
@@ -197,7 +197,7 @@ HH = json.load(open("data/health/latest.json")) if os.path.exists("data/health/l
 health_part = ""
 if HH:
     T2 = HH["totals"]
-    health_facts = [f"As of {HH['generated']}, {T2['ok']['pct_of_checked']}% of {fmt(HH['checked'])} remote MCP servers in the official MCP Registry completed an MCP initialize handshake without authentication; {T2['auth_required']['pct_of_checked']}% were alive but required authentication; {round(100 - HH['alive_pct_of_checked'], 1)}% failed (single weekly check).",
+    health_facts = [f"As of {HH['generated']}, {T2['ok']['pct_of_checked']}% of {fmt(HH['checked'])} remote MCP servers in the official MCP Registry completed an MCP initialize handshake without authentication; {T2['auth_required']['pct_of_checked']}% were alive but required authentication; {round(100 - HH['alive_pct_of_checked'], 1)}% failed (single check per server, repeated at least weekly).",
                     f"As of {HH['generated']}, the median working remote MCP server in the official registry exposes {fmt(HH['tools']['median'])} tools (mean {HH['tools']['mean']}), with a median initialize latency of {HH['latency_ms_ok']['median']} ms."]
     health_part = "<h2>Do remote MCP servers work?</h2><ul class='facts'>" + "".join(f"<li>{e(f)}</li>" for f in health_facts) + "</ul><p><a href='/mcp/health/'>MCP uptime check →</a> · <a href='/mcp/health/working/'>list of working servers</a></p>"
 web_part = ""
@@ -247,7 +247,7 @@ if ST:
         f"- [Euro exchange rates today, 29 currencies, ECB reference rates]({BASE_URL}/stats/fx/) (JSON: {BASE_URL}/data/stats-fx.json)",
         f"- [New economic data releases]({BASE_URL}/stats/releases/): which countries published new inflation, rate, unemployment or GDP numbers, by day (JSON: {BASE_URL}/data/stats-releases.json)"]
 llms += ["", "## Reports", f"- [State of remote MCP servers — November 2026]({BASE_URL}/reports/mcp-health-2026-11/): liveness by age, publisher, host type; protocol versions; tools"]
-llms += ["", "## Pages", f"- [Do remote MCP servers work?]({BASE_URL}/mcp/health/): weekly initialize check of every remote server", f"- [Working remote MCP servers]({BASE_URL}/mcp/health/working/)", f"- [Does <site> block AI crawlers?]({BASE_URL}/ai-crawlers/sites/): per-site pages for top websites", f"- [MCP server statistics]({BASE_URL}/mcp/): totals, growth, deployment, categories",
+llms += ["", "## Pages", f"- [Do remote MCP servers work?]({BASE_URL}/mcp/health/): initialize check of every remote server, refreshed on a rolling basis (each at least weekly)", f"- [Working remote MCP servers]({BASE_URL}/mcp/health/working/)", f"- [Does <site> block AI crawlers?]({BASE_URL}/ai-crawlers/sites/): per-site pages for top websites", f"- [MCP server statistics]({BASE_URL}/mcp/): totals, growth, deployment, categories",
          f"- [New MCP servers this week]({BASE_URL}/mcp/new/)", f"- [AI crawler statistics]({BASE_URL}/ai-crawlers/): which bots top websites block",
          f"- [Methodology]({BASE_URL}/about/)", "", "## Data", f"- [mcp-latest.json]({BASE_URL}/data/mcp-latest.json)",
          f"- [mcp-history.csv]({BASE_URL}/data/mcp-history.csv)", f"- [mcp-servers/1.json]({BASE_URL}/data/mcp-servers/1.json): all servers, compact"]

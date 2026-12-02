@@ -1,22 +1,23 @@
 {
  "generated": "2026-12-02",
- "checked": 54255,
+ "oldest_check": "2026-12-02",
+ "checked": 54259,
  "legacy_sse_checked": 1130,
  "totals": {
   "ok": {
-   "n": 30395,
+   "n": 30397,
    "pct_of_checked": 56.0
   },
   "auth_required": {
-   "n": 18933,
+   "n": 18940,
    "pct_of_checked": 34.9
   },
   "http_error": {
-   "n": 3031,
+   "n": 3033,
    "pct_of_checked": 5.6
   },
   "timeout": {
-   "n": 332,
+   "n": 323,
    "pct_of_checked": 0.6
   },
   "dns_error": {
@@ -24,11 +25,11 @@
    "pct_of_checked": 1.9
   },
   "tls_error": {
-   "n": 378,
+   "n": 379,
    "pct_of_checked": 0.7
   },
   "conn_error": {
-   "n": 49,
+   "n": 50,
    "pct_of_checked": 0.1
   },
   "invalid_response": {
@@ -38,13 +39,13 @@
  },
  "alive_pct_of_checked": 90.9,
  "latency_ms_ok": {
-  "median": 247,
-  "p90": 739,
-  "n": 30395
+  "median": 248,
+  "p90": 736,
+  "n": 30397
  },
  "protocol_versions": {
   "2025-06-18": 25888,
-  "2025-03-26": 3109,
+  "2025-03-26": 3112,
   "2024-11-05": 714,
   "2025-11-25": 223,
   "2026-07-28": 46,
@@ -52,15 +53,15 @@
   "2025-11-05": 2
  },
  "tools": {
-  "n_with_count": 29584,
+  "n_with_count": 29582,
   "median": 7.0,
   "mean": 12.9,
   "buckets": {
    "0": 31,
-   "1-5": 10653,
+   "1-5": 10650,
    "6-10": 9259,
-   "11-20": 4131,
-   "21-50": 4687,
+   "11-20": 4128,
+   "21-50": 4691,
    "51+": 823
   }
  },
@@ -168,35 +169,35 @@
  ],
  "by_category": {
   "uncategorized": {
-   "n": 29034,
+   "n": 29038,
    "ok": 17817,
-   "auth_required": 8750,
-   "http_error": 1568,
-   "timeout": 153,
+   "auth_required": 8751,
+   "http_error": 1573,
+   "timeout": 150,
    "dns_error": 498,
-   "tls_error": 171,
+   "tls_error": 172,
    "conn_error": 19,
    "invalid_response": 58,
    "ok_pct": 61.4
   },
   "search & web": {
-   "n": 7410,
-   "ok": 4109,
+   "n": 7408,
+   "ok": 4108,
    "auth_required": 2659,
-   "http_error": 392,
-   "timeout": 53,
+   "http_error": 393,
+   "timeout": 51,
    "dns_error": 125,
-   "tls_error": 51,
-   "conn_error": 9,
+   "tls_error": 50,
+   "conn_error": 10,
    "invalid_response": 12,
    "ok_pct": 55.5
   },
   "ai & media generation": {
-   "n": 3911,
+   "n": 3912,
    "ok": 1585,
-   "auth_required": 1951,
-   "http_error": 254,
-   "timeout": 23,
+   "auth_required": 1952,
+   "http_error": 253,
+   "timeout": 24,
    "dns_error": 54,
    "tls_error": 32,
    "conn_error": 6,
@@ -204,11 +205,11 @@
    "ok_pct": 40.5
   },
   "finance & crypto": {
-   "n": 3529,
-   "ok": 2113,
-   "auth_required": 928,
+   "n": 3530,
+   "ok": 2114,
+   "auth_required": 931,
    "http_error": 259,
-   "timeout": 41,
+   "timeout": 38,
    "dns_error": 113,
    "tls_error": 55,
    "conn_error": 6,
@@ -216,22 +217,22 @@
    "ok_pct": 59.9
   },
   "marketing & seo": {
-   "n": 2979,
-   "ok": 777,
-   "auth_required": 1993,
-   "http_error": 116,
-   "timeout": 18,
+   "n": 2978,
+   "ok": 775,
+   "auth_required": 1997,
+   "http_error": 115,
+   "timeout": 16,
    "dns_error": 50,
    "tls_error": 16,
    "conn_error": 2,
    "invalid_response": 7,
-   "ok_pct": 26.1
+   "ok_pct": 26.0
   },
   "productivity & docs": {
    "n": 2770,
-   "ok": 1274,
+   "ok": 1275,
    "auth_required": 1256,
-   "http_error": 137,
+   "http_error": 136,
    "timeout": 18,
    "dns_error": 49,
    "tls_error": 23,
@@ -241,15 +242,15 @@
   },
   "commerce": {
    "n": 2594,
-   "ok": 1374,
+   "ok": 1377,
    "auth_required": 1020,
    "http_error": 124,
-   "timeout": 19,
+   "timeout": 16,
    "dns_error": 34,
    "tls_error": 12,
    "conn_error": 1,
    "invalid_response": 10,
-   "ok_pct": 53.0
+   "ok_pct": 53.1
   },
   "maps & travel": {
    "n": 2296,
@@ -289,13 +290,13 @@
   },
   "dev tools & code": {
    "n": 1442,
-   "ok": 756,
+   "ok": 755,
    "auth_required": 512,
    "http_error": 98,
    "timeout": 7,
    "dns_error": 51,
    "tls_error": 15,
-   "conn_error": 1,
+   "conn_error": 2,
    "invalid_response": 2,
    "ok_pct": 52.4
   },
@@ -324,5 +325,5 @@
    "ok_pct": 49.9
   }
  },
- "methodology": "For each server in the official MCP Registry that lists at least one remote URL, we test the first remote URL only (identical URLs are checked once) with a single attempt per week: one MCP initialize JSON-RPC POST (protocol 2025-06-18; JSON and SSE responses accepted), 10 s timeout, 256 KB body cap. If it succeeds without authentication we send notifications/initialized and one tools/list to count tools (first page only); no tool is ever called. Legacy SSE-type remotes get a GET and are classed reachable if an event stream starts within 5 s (no tool count). Caveats: a single attempt means transient failures (timeouts, 5xx, rate limits) can be counted as broken; auth_required (HTTP 401/403 or a WWW-Authenticate header) means the endpoint is alive but needs credentials, so we cannot tell whether it works for authorised users; servers listing several remotes are judged by the first only; registry entries can be stale. Checked from a single network location."
+ "methodology": "For each server in the official MCP Registry that lists at least one remote URL, we test the first remote URL only (identical URLs are checked once) with a rolling single attempt: every endpoint is re-checked at least once every 7 days and newly registered servers within a day (one-seventh of known URLs per day). Each check is one MCP initialize JSON-RPC POST (protocol 2025-06-18; JSON and SSE responses accepted), 10 s timeout, 256 KB body cap. If it succeeds without authentication we send notifications/initialized and one tools/list to count tools (first page only); no tool is ever called. Legacy SSE-type remotes get a GET and are classed reachable if an event stream starts within 5 s (no tool count). Caveats: a single attempt means transient failures (timeouts, 5xx, rate limits) can be counted as broken; auth_required (HTTP 401/403 or a WWW-Authenticate header) means the endpoint is alive but needs credentials, so we cannot tell whether it works for authorised users; servers listing several remotes are judged by the first only; registry entries can be stale. Checked from a single network location."
 }

@@ -166,6 +166,14 @@ if os.path.exists("data/stats/fx.json"):
     except Exception as ex:  # noqa: BLE001
         print("fx pages skipped:", ex)
 
+# ---------- official central bank FX rates (data/stats/cb_fx.json) ----------
+if os.path.exists("data/stats/cb_fx.json"):
+    try:
+        import build_site_cb_fx
+        print("cb fx pages:", build_site_cb_fx.build(upd, day))
+    except Exception as ex:  # noqa: BLE001
+        print("cb fx pages skipped:", ex)
+
 # ---------- daily rates: SOFR, ESTR, US Treasury yields ----------
 if os.path.exists("data/stats/rates.json"):
     try:
@@ -244,6 +252,7 @@ if ST:
         f"- [stats-summary.json]({BASE_URL}/data/stats-summary.json): latest value of every indicator for every country in one request",
         f"- [Central bank rate decisions: calendar of next meetings + current policy rates (Fed, ECB, BoE, BoJ, ...)]({BASE_URL}/stats/central-banks/) (JSON: {BASE_URL}/data/stats-central-banks.json)",
         f"- [Interest rates today: SOFR, €STR, US Treasury yields]({BASE_URL}/stats/rates/) (JSON: {BASE_URL}/data/stats-rates.json)",
+        f"- [Official central bank exchange rates (CNB, NBP, Bank of Canada, Norges Bank, CBRT), one page per currency pair]({BASE_URL}/stats/fx/official/) (JSON: {BASE_URL}/data/stats-cb-fx.json)",
         f"- [Euro exchange rates today, 29 currencies, ECB reference rates]({BASE_URL}/stats/fx/) (JSON: {BASE_URL}/data/stats-fx.json)",
         f"- [New economic data releases]({BASE_URL}/stats/releases/): which countries published new inflation, rate, unemployment or GDP numbers, by day (JSON: {BASE_URL}/data/stats-releases.json)"]
 llms += ["", "## Reports", f"- [State of remote MCP servers — November 2026]({BASE_URL}/reports/mcp-health-2026-11/): liveness by age, publisher, host type; protocol versions; tools"]

@@ -93,7 +93,8 @@ jobs:
         run: python3 scripts/fetch_fx.py; python3 scripts/fetch_indicators.py && python3 scripts/build_stats_releases.py; python3 scripts/fetch_cb_rates.py; python3 scripts/fetch_rates.py; python3 scripts/fetch_cb_fx.py; python3 scripts/fetch_fuel.py; python3 scripts/fetch_electricity.py
       - name: Fetch vehicle recalls (NHTSA, rotating)
         continue-on-error: true
-        timeout-minutes: 60
+        timeout-minutes: 12
+        env: { RECALLS_MAXREQ: "500", RECALLS_MAXLIST: "40", RECALLS_BUDGET: "540" }  # ~2 runs/day x 500 => full pass of ~2,950 combos in ~3 days
         run: python3 scripts/fetch_recalls.py
       - name: Build site
         id: build

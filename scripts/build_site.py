@@ -174,6 +174,14 @@ if os.path.exists("data/stats/cb_fx.json"):
     except Exception as ex:  # noqa: BLE001
         print("cb fx pages skipped:", ex)
 
+# ---------- official retail fuel prices (data/stats/fuel.json) ----------
+if os.path.exists("data/stats/fuel.json"):
+    try:
+        import build_site_fuel
+        print("fuel pages:", build_site_fuel.build(upd, day))
+    except Exception as ex:  # noqa: BLE001
+        print("fuel pages skipped:", ex)
+
 # ---------- daily rates: SOFR, ESTR, US Treasury yields ----------
 if os.path.exists("data/stats/rates.json"):
     try:
@@ -251,6 +259,7 @@ if ST:
         f"- Per country: {BASE_URL}/stats/<country-name>/ e.g. {BASE_URL}/stats/united-states/ ; per series: {BASE_URL}/stats/united-states/inflation/ (append index.md for Markdown)",
         f"- [stats-summary.json]({BASE_URL}/data/stats-summary.json): latest value of every indicator for every country in one request",
         f"- [Central bank rate decisions: calendar of next meetings + current policy rates (Fed, ECB, BoE, BoJ, ...)]({BASE_URL}/stats/central-banks/) (JSON: {BASE_URL}/data/stats-central-banks.json)",
+        f"- [Petrol and diesel prices today: EU countries (European Commission Weekly Oil Bulletin) and US (EIA), one page per country]({BASE_URL}/stats/fuel/) (JSON: {BASE_URL}/data/stats-fuel.json)",
         f"- [Interest rates today: SOFR, €STR, US Treasury yields]({BASE_URL}/stats/rates/) (JSON: {BASE_URL}/data/stats-rates.json)",
         f"- [Official central bank exchange rates (CNB, NBP, Bank of Canada, Norges Bank, CBRT), one page per currency pair]({BASE_URL}/stats/fx/official/) (JSON: {BASE_URL}/data/stats-cb-fx.json)",
         f"- [Euro exchange rates today, 29 currencies, ECB reference rates]({BASE_URL}/stats/fx/) (JSON: {BASE_URL}/data/stats-fx.json)",

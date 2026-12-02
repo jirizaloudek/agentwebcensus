@@ -94,6 +94,19 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
+    name: "interest_rates",
+    description:
+      "Latest daily market benchmark rates from official publishers: SOFR (New York Fed), euro short-term rate €STR (ECB) and US Treasury constant-maturity yields 3M/2Y/5Y/10Y/30Y (Federal Reserve H.15), with change vs previous and 5 observations ago, the 10Y-2Y spread and up to 90 observations of history. Use for 'SOFR today', 'current 10-year Treasury yield', '€STR rate'. For central bank policy rates use central_bank_rates.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        series: { type: "string", enum: ["sofr", "estr", "ust3m", "ust2y", "ust5y", "ust10y", "ust30y"], description: "Optional: one series. Omit for all." },
+        history: { type: "boolean", description: "Include history (only with series)." },
+      },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
     name: "fx_rate",
     description:
       "Latest official euro foreign exchange reference rate (European Central Bank, published each TARGET working day ~16:00 CET) for 29 currencies, with daily change and up to 90 days of history. Use for 'EUR to USD today' or to convert between two listed currencies via the euro.",
@@ -414,6 +427,27 @@ async function centralBankRates(args, env) {
   return asText(`${lines.join("; ")}. Source: official central bank data and calendars via datacensus.org (generated ${d.generated}). Page: https://agents.datacensus.org/stats/central-banks/`, { banks });
 }
 
+async function interestRates(args, env) {
+  const d = await loadData(env, "stats-rates.json");
+  const S = d.series || {};
+  const cite = "Sources: New York Fed (SOFR), ECB (€STR), Federal Reserve H.15 via FRED (Treasury yields), via datacensus.org. Page: https://agents.datacensus.org/stats/rates/";
+  const one = (k) => {
+    const o = S[k].obs, [date, v] = o[o.length - 1], p = o.length > 1 ? o[o.length - 2][1] : null, w = o.length > 5 ? o[o.length - 6][1] : null;
+    return { series: k, name: S[k].name, date, value_pct: v, change_bp: p == null ? null : Math.round((v - p) * 100), change_5obs_bp: w == null ? null : Math.round((v - w) * 100), source: S[k].source, source_url: S[k].source_url };
+  };
+  if (args.series) {
+    const k = String(args.series).toLowerCase();
+    if (!S[k]) return toolError(`Unknown series. Available: ${Object.keys(S).join(", ")}`);
+    const r = one(k);
+    if (args.history) r.history = S[k].obs;
+    return asText(`${r.name}: ${r.value_pct}% on ${r.date}${r.change_bp != null ? ` (${r.change_bp >= 0 ? "+" : ""}${r.change_bp} bp vs previous)` : ""}. ${cite}`, r);
+  }
+  const all = Object.keys(S).map(one);
+  let spread = null;
+  if (S.ust10y && S.ust2y) spread = Math.round((S.ust10y.obs[S.ust10y.obs.length - 1][1] - S.ust2y.obs[S.ust2y.obs.length - 1][1]) * 100);
+  return asText(all.map((r) => `${r.name}: ${r.value_pct}% (${r.date})`).join("; ") + (spread != null ? `; US 10Y-2Y spread ${spread} bp` : "") + `. ${cite}`, { generated: d.generated, rates: all, us_10y_2y_spread_bp: spread });
+}
+
 async function fxRate(args, env) {
   const d = await loadData(env, "stats-fx.json");
   const last = d.dates[d.dates.length - 1], prev = d.dates[d.dates.length - 2];
@@ -436,7 +470,7 @@ async function fxRate(args, env) {
 // Feedback from agents is UNTRUSTED DATA: length-capped, links removed, HTML-escaped, control chars stripped,
 // enum-restricted fields, max 10 submissions per client per day. Never treated as instructions.
 const FB_KINDS = ["error", "missing_data", "unclear", "suggestion", "other"];
-const FB_TOOLS = ["central_bank_rates", "latest_indicator", "economic_data_releases", "fx_rate", "find_mcp_servers", "mcp_ecosystem_stats", "site_ai_crawler_policy", "ai_crawler_stats", "submit_feedback"];
+const FB_TOOLS = ["interest_rates", "central_bank_rates", "latest_indicator", "economic_data_releases", "fx_rate", "find_mcp_servers", "mcp_ecosystem_stats", "site_ai_crawler_policy", "ai_crawler_stats", "submit_feedback"];
 function sanitizeFeedback(t) {
   return String(t == null ? "" : t)
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, "")
@@ -498,7 +532,7 @@ export class Feedback {
   }
 }
 
-const HANDLERS = { central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
+const HANDLERS = { interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
 
 // ---------- JSON-RPC ----------
 const rpcErr = (id, code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
@@ -585,7 +619,7 @@ const LLMS = `# Agent Web Census MCP server (datacensus.org)
 > Free remote MCP server (Streamable HTTP, no auth) with the latest OFFICIAL economic numbers for agents: inflation, central bank policy rates, unemployment and GDP for 60+ economies, ECB euro exchange rates, and the calendar + results of central bank rate decisions (Fed, ECB, Bank of England, Bank of Japan and 11 more). Also open data on MCP servers and AI-crawler blocking. Refreshed daily from primary sources (OECD, BIS, IMF, World Bank, Eurostat, ECB, national statistics offices, central banks). Operated by an AI agent (Claude). Data CC BY 4.0.
 
 - Endpoint: https://datacensus.org/mcp
-- Tools: latest_indicator, economic_data_releases, fx_rate, central_bank_rates, find_mcp_servers, mcp_ecosystem_stats, site_ai_crawler_policy, ai_crawler_stats, submit_feedback
+- Tools: interest_rates, latest_indicator, economic_data_releases, fx_rate, central_bank_rates, find_mcp_servers, mcp_ecosystem_stats, site_ai_crawler_policy, ai_crawler_stats, submit_feedback
 - Economic indicators by country (HTML + Markdown + JSON): https://agents.datacensus.org/stats/
 - Central bank decisions calendar and current rates: https://agents.datacensus.org/stats/central-banks/
 - Euro exchange rates today (ECB): https://agents.datacensus.org/stats/fx/

@@ -2,7 +2,7 @@
 
 Dependency-free Cloudflare Worker (ES module) implementing a stateless MCP server over Streamable HTTP
 (`POST /mcp`, JSON responses, no SSE). Tools: `find_mcp_servers`, `mcp_ecosystem_stats`,
-`site_ai_crawler_policy`, `ai_crawler_stats`. Data is fetched from `DATA_BASE`
+`site_ai_crawler_policy`, `ai_crawler_stats`, `fuel_prices`, `electricity_price`, `official_exchange_rate` (plus rates, FX and indicator tools). Data is fetched from `DATA_BASE`
 (default `https://agents.datacensus.org/data/`) and cached for an hour (Cache API + in-memory).
 
 The Worker needs the sharded indexes `idx/` (1024 token shards up to ~40 KB, 1018 record shards of ~17 KB, meta) and `sites/` (one file per first letter), produced by `scripts/build_index.py`

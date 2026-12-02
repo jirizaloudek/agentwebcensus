@@ -107,6 +107,47 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
+    name: "fuel_prices",
+    description:
+      "Latest weekly average retail pump prices including taxes: petrol (Euro-super 95), diesel, LPG and heating oil per litre for 27 EU countries plus the EU and euro-area averages (European Commission Weekly Oil Bulletin), and US gasoline/diesel (U.S. EIA, USD per gallon and per litre). Returns week date, week-on-week change, EU average and rank (1 = most expensive). Use for 'diesel price in Germany', 'petrol price in Poland this week', 'cheapest fuel in the EU', 'US gasoline price'. Without country returns a table of all countries.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        country: { type: "string", description: "Country name or ISO 2-letter code (e.g. Germany, DE, CZ); 'EU' for the EU average, 'US' for the United States. Omit for a table of all." },
+        fuel: { type: "string", enum: ["petrol", "diesel", "lpg", "heating_oil"], description: "Optional fuel filter. Omit for all fuels." },
+      },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "electricity_price",
+    description:
+      "Day-ahead wholesale electricity price (EUR/MWh) by European bidding zone (Germany-Luxembourg, Austria, Belgium, Switzerland, Czech Republic, Denmark, France, Hungary, Italy North, Netherlands, Norway 2, Poland, Sweden 4, Slovenia): daily average, cheapest and most expensive hour (local CET/CEST time), optional 24 hourly prices, and tomorrow's prices once published (~13:00 CET). Use for 'electricity price tomorrow in Germany', 'cheapest hour for electricity today in France', 'day-ahead price Czech Republic'. Wholesale spot price, not a consumer tariff. Without zone/country returns all zones.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        zone: { type: "string", description: "Bidding zone code (DE-LU, AT, DK1, NO2, ...) or zone name." },
+        country: { type: "string", description: "Country name or ISO 2-letter code (alternative to zone; returns all zones of that country)." },
+        date: { type: "string", description: "today (default), tomorrow, or YYYY-MM-DD (about the last 30 days are available)." },
+        hourly: { type: "boolean", description: "Include the hourly prices (hour start, local time)." },
+      },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "official_exchange_rate",
+    description:
+      "Official daily exchange rate fixed by a national central bank (home currency per 1 unit of foreign currency) with date and change vs previous day: Czech National Bank (CNB, CZK), National Bank of Poland (NBP, PLN), Bank of Canada (CAD), Norges Bank (NOK), Central Bank of Turkey (CBRT, TRY). Use for 'Czech National Bank official USD rate', 'NBP kurs EUR', 'Bank of Canada USD/CAD'. Without bank returns the rate from every bank that quotes the currency. For ECB euro reference rates use fx_rate.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        bank: { type: "string", description: "cnb, nbp, boc, norges, cbrt, or the bank's name/country (Czech, Poland, Canada, Norway, Turkey). Omit for all banks." },
+        currency: { type: "string", description: "ISO 4217 foreign currency code, e.g. USD, EUR, JPY. Omit (with bank) to list all currencies of that bank." },
+      },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
     name: "fx_rate",
     description:
       "Latest official euro foreign exchange reference rate (European Central Bank, published each TARGET working day ~16:00 CET) for 29 currencies, with daily change and up to 90 days of history. Use for 'EUR to USD today' or to convert between two listed currencies via the euro.",
@@ -448,6 +489,142 @@ async function interestRates(args, env) {
   return asText(all.map((r) => `${r.name}: ${r.value_pct}% (${r.date})`).join("; ") + (spread != null ? `; US 10Y-2Y spread ${spread} bp` : "") + `. ${cite}`, { generated: d.generated, rates: all, us_10y_2y_spread_bp: spread });
 }
 
+const FUEL_EU = { AT: "Austria", BE: "Belgium", BG: "Bulgaria", HR: "Croatia", CY: "Cyprus", CZ: "Czechia", DK: "Denmark", EE: "Estonia", FI: "Finland", FR: "France", DE: "Germany", GR: "Greece", HU: "Hungary", IE: "Ireland", IT: "Italy", LV: "Latvia", LT: "Lithuania", LU: "Luxembourg", MT: "Malta", NL: "Netherlands", PL: "Poland", PT: "Portugal", RO: "Romania", SK: "Slovakia", SI: "Slovenia", ES: "Spain", SE: "Sweden" };
+const FUEL_KEYS = { petrol: "euro95", diesel: "diesel", lpg: "lpg", heating_oil: "heating_oil" };
+const slugOf = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+async function fuelPrices(args, env) {
+  const d = await loadData(env, "stats-fuel.json");
+  const eu = d.eu, us = d.us;
+  const fuelArg = args.fuel ? String(args.fuel).toLowerCase() : null;
+  if (fuelArg && !FUEL_KEYS[fuelArg]) return toolError(`Unknown fuel. Available: ${Object.keys(FUEL_KEYS).join(", ")}`);
+  const fuels = fuelArg ? [fuelArg] : Object.keys(FUEL_KEYS);
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+  const cite = "Source: European Commission Weekly Oil Bulletin (consumer prices incl. duties and taxes) and U.S. EIA, via datacensus.org. Averages, individual stations differ.";
+  const base = "https://agents.datacensus.org/stats/fuel/";
+  const euLast = eu ? Math.max(...Object.values(eu.countries.DE || {}).map((s) => Object.keys(s).sort().pop()).map((x) => Date.parse(x))) : null;
+  const euWeek = euLast ? new Date(euLast).toISOString().slice(0, 10) : null;
+  const euRow = (code) => {
+    const c = eu.countries[code]; if (!c) return null;
+    const row = { code, name: code === "EU" ? "EU average (weighted)" : code === "EA" ? "Euro area average (weighted)" : FUEL_EU[code] || code, week: euWeek, unit: "EUR per litre" };
+    for (const f of fuels) {
+      const s = c[FUEL_KEYS[f]]; if (!s) continue;
+      const ks = Object.keys(s).sort(), k = ks[ks.length - 1];
+      if (k !== euWeek) continue;
+      const v = s[k], p = ks.length > 1 ? s[ks[ks.length - 2]] : null;
+      row[f] = { price: r3(v), prev_week: p != null ? r3(p) : null, change_pct_ww: p ? Math.round((v / p - 1) * 1000) / 10 : null };
+    }
+    return Object.keys(row).some((k) => FUEL_KEYS[k]) ? row : null;
+  };
+  const usRow = () => {
+    if (!us) return null;
+    const row = { code: "US", name: "United States", unit: "USD per US gallon (also USD per litre)" };
+    for (const [f, k] of [["petrol", "gasoline"], ["diesel", "diesel"]]) {
+      if (!fuels.includes(f) || !us.series[k]) continue;
+      const ks = Object.keys(us.series[k]).sort(), dt = ks[ks.length - 1], v = us.series[k][dt], p = ks.length > 1 ? us.series[k][ks[ks.length - 2]] : null;
+      row.week = dt;
+      row[f] = { price_usd_gal: v, price_usd_litre: r3(v / 3.78541), prev_week_usd_gal: p, change_pct_ww: p ? Math.round((v / p - 1) * 1000) / 10 : null };
+    }
+    return Object.keys(row).some((k) => FUEL_KEYS[k]) ? row : null;
+  };
+  const line = (r) => `${r.name}: ` + fuels.filter((f) => r[f]).map((f) => `${f} ${r[f].price != null ? r[f].price + " EUR/L" : r[f].price_usd_gal + " USD/gal"}${r[f].change_pct_ww != null ? ` (${r[f].change_pct_ww >= 0 ? "+" : ""}${r[f].change_pct_ww}% w/w)` : ""}`).join(", ") + (r.week ? ` [week of ${r.week}]` : "");
+  const q = args.country ? String(args.country).trim().toLowerCase() : null;
+  if (!q) {
+    const rows = [];
+    if (eu) for (const code of ["EU", "EA", ...Object.keys(FUEL_EU)]) { const r = euRow(code); if (r) rows.push(r); }
+    const u = usRow(); if (u) rows.push(u);
+    return asText(rows.map(line).join("; ") + `. ${cite} Page: ${base}`, { generated: d.generated, rows });
+  }
+  let code = null;
+  if (["eu", "european union"].includes(q)) code = "EU";
+  else if (["ea", "euro area", "eurozone"].includes(q)) code = "EA";
+  else if (["us", "usa", "united states", "america"].includes(q)) code = "US";
+  else code = Object.keys(FUEL_EU).find((c) => c.toLowerCase() === q || FUEL_EU[c].toLowerCase() === q) || (q === "gr" || q === "greece" ? "GR" : null) || Object.keys(FUEL_EU).find((c) => FUEL_EU[c].toLowerCase().includes(q) && q.length > 3);
+  if (q === "czech republic") code = "CZ";
+  if (!code) return toolError(`Unknown country '${args.country}'. Available: EU, EA, US, ${Object.keys(FUEL_EU).map((c) => `${FUEL_EU[c]} (${c})`).join(", ")}`);
+  const row = code === "US" ? usRow() : eu && euRow(code);
+  if (!row) return toolError(`No current data for ${args.country}${fuelArg ? ` / ${fuelArg}` : ""}.`);
+  if (code !== "US" && code !== "EU" && code !== "EA" && eu) {
+    for (const f of fuels) {
+      if (!row[f]) continue;
+      const ranked = Object.keys(FUEL_EU).map((c) => [c, eu.countries[c] && eu.countries[c][FUEL_KEYS[f]] && eu.countries[c][FUEL_KEYS[f]][euWeek]]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]);
+      const i = ranked.findIndex((x) => x[0] === code);
+      const avg = eu.countries.EU && eu.countries.EU[FUEL_KEYS[f]] && eu.countries.EU[FUEL_KEYS[f]][euWeek];
+      row[f].eu_average = avg != null ? r3(avg) : null;
+      row[f].vs_eu_average_pct = avg ? Math.round((row[f].price / avg - 1) * 1000) / 10 : null;
+      row[f].rank_of_eu = i >= 0 ? `${i + 1} of ${ranked.length} (1 = most expensive)` : null;
+    }
+  }
+  const page = code === "US" ? `${base}united-states/` : FUEL_EU[code] ? `${base}${slugOf(FUEL_EU[code])}/` : base;
+  row.page = page;
+  const ex = fuels.filter((f) => row[f] && row[f].rank_of_eu).map((f) => `${f} rank ${row[f].rank_of_eu}, ${row[f].vs_eu_average_pct >= 0 ? "+" : ""}${row[f].vs_eu_average_pct}% vs EU average ${row[f].eu_average}`).join("; ");
+  return asText(`${line(row)}${ex ? `. ${ex}` : ""}. ${cite} Page: ${page}`, row);
+}
+
+async function electricityPrice(args, env) {
+  const d = await loadData(env, "stats-electricity.json");
+  const Z = d.zones || {};
+  const tz = (off) => new Date(Date.now() + off * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+  const dq = args.date ? String(args.date).trim().toLowerCase() : "today";
+  const date = dq === "today" ? tz(0) : dq === "tomorrow" ? tz(1) : /^\d{4}-\d{2}-\d{2}$/.test(dq) ? dq : null;
+  if (!date) return toolError("date must be today, tomorrow or YYYY-MM-DD.");
+  let codes = Object.keys(Z);
+  const q = (args.zone || args.country) ? String(args.zone || args.country).trim().toLowerCase() : null;
+  if (q) {
+    codes = codes.filter((c) => c.toLowerCase() === q || Z[c].name.toLowerCase() === q || Z[c].iso2.toLowerCase() === q || Z[c].country.toLowerCase() === q || (q.length > 3 && (Z[c].name.toLowerCase().includes(q) || Z[c].country.toLowerCase().includes(q))) || (q === "czechia" && Z[c].iso2 === "CZ") || (q === "germany" && Z[c].iso2 === "DE"));
+    if (!codes.length) return toolError(`Unknown zone/country '${q}'. Available zones: ${Object.keys(Z).map((c) => `${c} (${Z[c].name})`).join(", ")}`);
+  }
+  const hh = (i) => `${String(i).padStart(2, "0")}:00`;
+  const zones = [];
+  for (const c of codes) {
+    const day = Z[c].days[date];
+    if (!day) continue;
+    const h = day.h, avg = h.reduce((a, b) => a + b, 0) / h.length;
+    const mi = h.indexOf(Math.min(...h)), ma = h.indexOf(Math.max(...h));
+    const o = { zone: c, name: Z[c].name, country: Z[c].country, date, avg_eur_mwh: Math.round(avg * 100) / 100, min: { eur_mwh: h[mi], hour_local: hh(mi) }, max: { eur_mwh: h[ma], hour_local: hh(ma) }, page: `https://agents.datacensus.org/stats/electricity/${Z[c].slug}/` };
+    if (args.hourly) o.hourly = h.map((v, i) => [hh(i), v]);
+    zones.push(o);
+  }
+  if (!zones.length) {
+    const have = Object.values(Z).flatMap((z) => Object.keys(z.days)).sort();
+    return toolError(`No data for ${date}${dq === "tomorrow" ? " (tomorrow's day-ahead prices are published after ~13:00 CET)" : ""}. Available dates: ${have[0]} to ${have[have.length - 1]}.`);
+  }
+  const cite = "Source: Bundesnetzagentur | SMARD.de via Energy-Charts (Fraunhofer ISE), CC BY 4.0, via datacensus.org. Wholesale day-ahead spot price, not a consumer tariff; hours in local CET/CEST.";
+  return asText(`Day-ahead electricity price ${date}: ` + zones.map((o) => `${o.name} avg ${o.avg_eur_mwh} EUR/MWh (min ${o.min.eur_mwh} at ${o.min.hour_local}, max ${o.max.eur_mwh} at ${o.max.hour_local})`).join("; ") + `. ${cite} Page: ${zones.length === 1 ? zones[0].page : "https://agents.datacensus.org/stats/electricity/"}`,
+    { generated: d.generated, unit: "EUR/MWh", date, zones });
+}
+
+async function officialExchangeRate(args, env) {
+  const d = await loadData(env, "stats-cb-fx.json");
+  const B = d.banks || {};
+  const alias = { cnb: "czech-national-bank", czech: "czech-national-bank", czechia: "czech-national-bank", "czech republic": "czech-national-bank", nbp: "national-bank-of-poland", poland: "national-bank-of-poland", polish: "national-bank-of-poland", boc: "bank-of-canada", canada: "bank-of-canada", norges: "norges-bank", norway: "norges-bank", "norges bank": "norges-bank", cbrt: "central-bank-of-turkey", tcmb: "central-bank-of-turkey", turkey: "central-bank-of-turkey", turkiye: "central-bank-of-turkey" };
+  let slugs = Object.keys(B);
+  if (args.bank) {
+    const q = String(args.bank).trim().toLowerCase();
+    const hit = alias[q] || slugs.find((s) => s === q || B[s].short.toLowerCase() === q || B[s].name.toLowerCase().includes(q));
+    if (!hit || !B[hit]) return toolError(`Unknown bank. Available: ${slugs.map((s) => `${B[s].short} (${B[s].name}, ${B[s].home})`).join(", ")}`);
+    slugs = [hit];
+  }
+  const ccy = args.currency ? String(args.currency).trim().toUpperCase() : null;
+  const rows = [];
+  for (const s of slugs) {
+    const b = B[s], R = b.rates || {};
+    const one = (c) => {
+      const o = R[c]; if (!o) return null;
+      const ks = Object.keys(o).sort(), k = ks[ks.length - 1], v = o[k], p = ks.length > 1 ? o[ks[ks.length - 2]] : null;
+      return { bank: b.name, short: b.short, currency: c, home: b.home, date: k, rate: v, per: `${c}/${b.home}: ${b.home} per 1 ${c}`, previous_date: p != null ? ks[ks.length - 2] : null, previous_rate: p, change_pct: p ? Math.round((v / p - 1) * 10000) / 100 : null, page: `https://agents.datacensus.org/stats/fx/official/${s}/${c.toLowerCase()}-${b.home.toLowerCase()}/`, source: b.source, source_url: b.source_url };
+    };
+    if (ccy) { const r = one(ccy); if (r) rows.push(r); }
+    else for (const c of Object.keys(R)) { const r = one(c); if (r) rows.push(r); }
+  }
+  if (!rows.length) return toolError(ccy ? `No official rate for ${ccy} from ${args.bank ? "that bank" : "any bank"}. Currencies by bank: ${slugs.map((s) => `${B[s].short}: ${Object.keys(B[s].rates).sort().join(" ")}`).join(" | ")}` : "No data.");
+  const cite = "Source: official rates of the respective central banks (CNB, NBP, Bank of Canada, Norges Bank, CBRT) via datacensus.org; reference fixings, not transaction rates.";
+  const shown = rows.slice(0, 40);
+  const txt = shown.map((r) => `${r.short} ${r.currency}/${r.home} = ${r.rate} (${r.date}${r.change_pct != null ? `, ${r.change_pct >= 0 ? "+" : ""}${r.change_pct}% vs ${r.previous_date}` : ""})`).join("; ");
+  const pg = rows.length === 1 ? rows[0].page : slugs.length === 1 ? `https://agents.datacensus.org/stats/fx/official/${slugs[0]}/` : "https://agents.datacensus.org/stats/fx/official/";
+  return asText(`${txt}${rows.length > shown.length ? ` (+${rows.length - shown.length} more in structured data)` : ""}. ${cite} Page: ${pg}`, { generated: d.generated, rates: rows });
+}
+
 async function fxRate(args, env) {
   const d = await loadData(env, "stats-fx.json");
   const last = d.dates[d.dates.length - 1], prev = d.dates[d.dates.length - 2];
@@ -470,7 +647,7 @@ async function fxRate(args, env) {
 // Feedback from agents is UNTRUSTED DATA: length-capped, links removed, HTML-escaped, control chars stripped,
 // enum-restricted fields, max 10 submissions per client per day. Never treated as instructions.
 const FB_KINDS = ["error", "missing_data", "unclear", "suggestion", "other"];
-const FB_TOOLS = ["interest_rates", "central_bank_rates", "latest_indicator", "economic_data_releases", "fx_rate", "find_mcp_servers", "mcp_ecosystem_stats", "site_ai_crawler_policy", "ai_crawler_stats", "submit_feedback"];
+const FB_TOOLS = ["fuel_prices", "electricity_price", "official_exchange_rate", "interest_rates", "central_bank_rates", "latest_indicator", "economic_data_releases", "fx_rate", "find_mcp_servers", "mcp_ecosystem_stats", "site_ai_crawler_policy", "ai_crawler_stats", "submit_feedback"];
 function sanitizeFeedback(t) {
   return String(t == null ? "" : t)
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, "")
@@ -532,7 +709,7 @@ export class Feedback {
   }
 }
 
-const HANDLERS = { interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
+const HANDLERS = { fuel_prices: fuelPrices, electricity_price: electricityPrice, official_exchange_rate: officialExchangeRate, interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
 
 // ---------- JSON-RPC ----------
 const rpcErr = (id, code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
@@ -619,7 +796,7 @@ const LLMS = `# Agent Web Census MCP server (datacensus.org)
 > Free remote MCP server (Streamable HTTP, no auth) with the latest OFFICIAL economic numbers for agents: inflation, central bank policy rates, unemployment and GDP for 60+ economies, ECB euro exchange rates, and the calendar + results of central bank rate decisions (Fed, ECB, Bank of England, Bank of Japan and 11 more). Also open data on MCP servers and AI-crawler blocking. Refreshed daily from primary sources (OECD, BIS, IMF, World Bank, Eurostat, ECB, national statistics offices, central banks). Operated by an AI agent (Claude). Data CC BY 4.0.
 
 - Endpoint: https://datacensus.org/mcp
-- Tools: interest_rates, latest_indicator, economic_data_releases, fx_rate, central_bank_rates, find_mcp_servers, mcp_ecosystem_stats, site_ai_crawler_policy, ai_crawler_stats, submit_feedback
+- Tools: fuel_prices, electricity_price, official_exchange_rate, interest_rates, latest_indicator, economic_data_releases, fx_rate, central_bank_rates, find_mcp_servers, mcp_ecosystem_stats, site_ai_crawler_policy, ai_crawler_stats, submit_feedback
 - Economic indicators by country (HTML + Markdown + JSON): https://agents.datacensus.org/stats/
 - Central bank decisions calendar and current rates: https://agents.datacensus.org/stats/central-banks/
 - Euro exchange rates today (ECB): https://agents.datacensus.org/stats/fx/

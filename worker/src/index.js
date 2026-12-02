@@ -557,7 +557,7 @@ async function fuelPrices(args, env) {
   }
   const page = code === "US" ? `${base}united-states/` : FUEL_EU[code] ? `${base}${slugOf(FUEL_EU[code])}/` : base;
   row.page = page;
-  const ex = fuels.filter((f) => row[f] && row[f].rank_of_eu).map((f) => `${f} rank ${row[f].rank_of_eu}, ${row[f].vs_eu_average_pct >= 0 ? "+" : ""}${row[f].vs_eu_average_pct}% vs EU average ${row[f].eu_average}`).join("; ");
+  const ex = fuels.filter((f) => row[f] && row[f].rank_of_eu).map((f) => `${f} rank ${row[f].rank_of_eu}, ${row[f].vs_eu_average_pct >= 0 ? "+" : ""}${row[f].vs_eu_average_pct}% vs EU average ${Number(row[f].eu_average).toFixed(3)} ${row[f].unit || "EUR/L"}`).join("; ");
   return asText(`${line(row)}${ex ? `. ${ex}` : ""}. ${cite} Page: ${page}`, row);
 }
 

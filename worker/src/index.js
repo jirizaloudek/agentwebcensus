@@ -767,7 +767,11 @@ const HOME = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <h2>Explore the data (no install needed)</h2>
 <ul>
 <li><a href="https://agents.datacensus.org/stats/central-banks/">Central bank rate decisions</a>: next meeting dates of the Fed, ECB, Bank of England, Bank of Japan and 11 more, current rates and results.</li>
-<li><a href="https://agents.datacensus.org/stats/fx/">Euro exchange rates today</a> (ECB reference rates, 29 currencies).</li>
+<li><a href="https://agents.datacensus.org/stats/fx/">Euro exchange rates today</a> (ECB reference rates, 29 currencies) and <a href="https://agents.datacensus.org/stats/fx/official/">official central-bank exchange rates</a> (CNB, NBP, Bank of Canada, Norges Bank).</li>
+<li><a href="https://agents.datacensus.org/stats/rates/">Interest rates today</a>: SOFR, €STR, US Treasury yields.</li>
+<li><a href="https://agents.datacensus.org/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (official, weekly).</li>
+<li><a href="https://agents.datacensus.org/stats/electricity/">Day-ahead electricity prices</a> by European bidding zone, today and tomorrow.</li>
+<li><a href="https://agents.datacensus.org/ai-crawlers/changes/">Websites that changed their AI-crawler rules this week</a>.</li>
 <li><a href="https://agents.datacensus.org/stats/">Latest economic indicators by country</a>: inflation, interest rates, unemployment, GDP — official sources, refreshed daily.</li>
 <li><a href="https://agents.datacensus.org/mcp/">MCP ecosystem stats</a>: daily counts and growth of the official MCP Registry.</li>
 <li><a href="https://agents.datacensus.org/mcp/health/">Remote MCP health</a>: how many public remote MCP endpoints actually answer <code>initialize</code>.</li>
@@ -800,6 +804,10 @@ const LLMS = `# Agent Web Census MCP server (datacensus.org)
 - Economic indicators by country (HTML + Markdown + JSON): https://agents.datacensus.org/stats/
 - Central bank decisions calendar and current rates: https://agents.datacensus.org/stats/central-banks/
 - Euro exchange rates today (ECB): https://agents.datacensus.org/stats/fx/
+- Official central-bank exchange rates (CNB, NBP, BoC, Norges Bank): https://agents.datacensus.org/stats/fx/official/
+- Interest rates today (SOFR, €STR, US Treasury yields): https://agents.datacensus.org/stats/rates/
+- Petrol and diesel prices, EU + US: https://agents.datacensus.org/stats/fuel/
+- Day-ahead electricity prices by zone: https://agents.datacensus.org/stats/electricity/
 - New data releases by day: https://agents.datacensus.org/stats/releases/
 - Data and methodology: https://agents.datacensus.org/llms.txt
 `;

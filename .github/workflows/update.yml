@@ -63,20 +63,29 @@ jobs:
       - name: Restore AI-crawler scan progress (per ISO week; a re-run resumes)
         uses: actions/cache/restore@v4
         with:
-          path: data/web/raw.jsonl
+          path: |
+            data/web/raw.jsonl
+            data/web/raw.complete
           key: webscan-${{ steps.wk.outputs.week }}-${{ github.run_id }}
           restore-keys: webscan-${{ steps.wk.outputs.week }}-
-      - name: Scan AI-crawler policies (weekly on Mondays, or on manual run)
-        timeout-minutes: 60
+      - name: Scan AI-crawler policies (weekly from Monday; resumable, continues on later runs until complete)
+        timeout-minutes: 50
         run: |
-          if [ "$(date -u +%u)" = "1" ] || [ "${{ inputs.scans }}" = "true" ] || [ ! -f data/web/latest.json ]; then
-            python3 scripts/scan_web.py --top 50000 --workers 64 --out data/web/raw.jsonl && python3 scripts/build_web_stats.py
+          N=$( [ -f data/web/raw.jsonl ] && wc -l < data/web/raw.jsonl || echo 0 )
+          # start on Mondays / manual scans / no data; continue on any day while this ISO week's scan is unfinished (raw restored from cache)
+          if [ "$(date -u +%u)" = "1" ] || [ "${{ inputs.scans }}" = "true" ] || [ ! -f data/web/latest.json ] || { [ "$N" -gt 0 ] && [ ! -f data/web/raw.complete ]; }; then
+            set +e
+            python3 scripts/scan_web.py --top 50000 --workers 64 --budget 2400 --out data/web/raw.jsonl; rc=$?
+            set -e
+            if [ "$rc" = "0" ]; then touch data/web/raw.complete; python3 scripts/build_web_stats.py; else echo "scan incomplete (rc=$rc); keeping last week's published data"; fi
           fi
       - name: Save AI-crawler scan progress (also after a timeout/failure)
         if: always() && hashFiles('data/web/raw.jsonl') != ''
         uses: actions/cache/save@v4
         with:
-          path: data/web/raw.jsonl
+          path: |
+            data/web/raw.jsonl
+            data/web/raw.complete
           key: webscan-${{ steps.wk.outputs.week }}-${{ github.run_id }}
       - name: Check remote MCP servers (daily rolling slice; full check on manual scans run or when no data)
         run: |

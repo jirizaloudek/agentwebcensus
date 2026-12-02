@@ -111,6 +111,7 @@ def main():
     ap.add_argument("--top", type=int, default=10000)
     ap.add_argument("--out", default="data/web/raw.jsonl")
     ap.add_argument("--workers", type=int, default=32)
+    ap.add_argument("--budget", type=int, default=0, help="stop after N seconds (resumable); exit code 3 = incomplete")
     a = ap.parse_args()
     outdir = os.path.dirname(a.out) or "."
     os.makedirs(outdir, exist_ok=True)
@@ -127,9 +128,15 @@ def main():
     lock = threading.Lock()
     t0 = time.time()
     n = 0
-    with open(a.out, "a") as out, ThreadPoolExecutor(a.workers) as ex:
+    incomplete = False
+    ex = ThreadPoolExecutor(a.workers)
+    with open(a.out, "a") as out:
         futs = [ex.submit(scan, r, d) for r, d in todo]
         for fu in as_completed(futs):
+            if a.budget and time.time() - t0 > a.budget and not incomplete:
+                incomplete = True
+                for f2 in futs: f2.cancel()  # running scans finish (<= ~30 s), queued ones are dropped
+            if fu.cancelled(): continue
             try:
                 rec = fu.result()
             except Exception as e:
@@ -140,7 +147,9 @@ def main():
             n += 1
             if n % 100 == 0:
                 print(f"{n}/{len(todo)} {time.time()-t0:.0f}s", file=sys.stderr)
-    print(f"done {n} in {time.time()-t0:.0f}s", file=sys.stderr)
+    ex.shutdown(wait=True)
+    print(f"done {n} in {time.time()-t0:.0f}s" + (" (INCOMPLETE: budget reached, resume next run)" if incomplete else ""), file=sys.stderr)
+    if incomplete: sys.exit(3)
 
 
 if __name__ == "__main__":

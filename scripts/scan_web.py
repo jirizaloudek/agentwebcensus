@@ -128,15 +128,17 @@ def main():
     lock = threading.Lock()
     t0 = time.time()
     n = 0
-    incomplete = False
+    incomplete = False  # kept for the final message
     ex = ThreadPoolExecutor(a.workers)
     with open(a.out, "a") as out:
         futs = [ex.submit(scan, r, d) for r, d in todo]
         for fu in as_completed(futs):
-            if a.budget and time.time() - t0 > a.budget and not incomplete:
-                incomplete = True
-                for f2 in futs: f2.cancel()  # running scans finish (<= ~30 s), queued ones are dropped
-            if fu.cancelled(): continue
+            if a.budget and time.time() - t0 > a.budget:
+                # stop now: in-flight threads can hang (e.g. DNS has no timeout), so do not wait for them
+                out.flush()
+                print(f"done {n} in {time.time()-t0:.0f}s (INCOMPLETE: budget reached, resume next run)", file=sys.stderr)
+                sys.stderr.flush()
+                os._exit(3)
             try:
                 rec = fu.result()
             except Exception as e:

@@ -48,10 +48,19 @@ def page(path, title, desc, body, updated, jsonld=None):
     css_fp = os.path.join(OUT, "style.css")
     if not os.path.exists(css_fp):
         os.makedirs(OUT, exist_ok=True); open(css_fp, "w").write(CSS)
+        open(os.path.join(OUT, "favicon.ico"), "wb").write(_favicon())
     fp = os.path.join(OUT, path.strip("/"), "index.html") if path.endswith("/") else os.path.join(OUT, path.strip("/"))
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     open(fp, "w").write(doc)
     PAGES.append((path, updated[:10]))
+
+def _favicon():
+    """16x16 ICO with an embedded PNG (dark-blue square), so /favicon.ico is not a 404."""
+    import struct, zlib
+    raw = b"".join(b"\x00" + bytes((31, 78, 160, 255)) * 16 for _ in range(16))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+    return struct.pack("<HHH", 0, 1, 1) + struct.pack("<BBBBHHII", 16, 16, 0, 0, 1, 32, len(png), 22) + png
 
 def kpis(items):
     return '<div class="kpis">' + "".join(f'<div class="kpi"><b>{e(fmt(v))}</b><span>{e(l)}</span></div>' for v, l in items) + "</div>"

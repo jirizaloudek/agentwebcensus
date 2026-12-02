@@ -2,6 +2,7 @@ name: daily-update
 on:
   schedule:
     - cron: "17 5 * * *"      # daily 05:17 UTC (full run)
+    - cron: "55 12 * * *"     # daily 12:55 UTC: tomorrow's day-ahead electricity prices (published ~12:45 CET)
     # Extra runs on central bank decision days only (gate job checks data/stats/cb_calendar.json):
     - cron: "10 4 * * *"      # BoJ / RBA (Asia morning)
     - cron: "25 12 * * *"     # Bank of England 12:00 UK
@@ -27,7 +28,7 @@ jobs:
         with: { sparse-checkout: data/stats/cb_calendar.json, sparse-checkout-cone-mode: false }
       - id: g
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "17 5 * * *" ]; then echo run=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "17 5 * * *" ] || [ "${{ github.event.schedule }}" = "55 12 * * *" ]; then echo run=true >> "$GITHUB_OUTPUT"; exit 0; fi
           if grep -q "\"$(date -u +%F)\"" data/stats/cb_calendar.json 2>/dev/null; then echo run=true >> "$GITHUB_OUTPUT"; else echo run=false >> "$GITHUB_OUTPUT"; fi
   update:
     needs: gate

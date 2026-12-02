@@ -232,6 +232,13 @@ body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
 {kpis([(T['servers'],'MCP servers (official registry)'),(G['new_servers_last_30d'],'new MCP servers, 30 days'),(D['remote_servers'],'remote MCP servers')])}
 <h2>MCP servers</h2><ul class="facts">{''.join(f'<li>{e(f)}</li>' for f in home_facts)}</ul><p><a href="/mcp/">All MCP statistics →</a></p>{web_part}
 {('<h2>Latest economic indicators</h2><ul class="facts">' + ''.join(f'<li>{e(x)}</li>' for x in ST['facts']) + f'</ul><p><a href="/stats/">Inflation, interest rates, unemployment &amp; GDP for {ST["countries"]} economies →</a> (refreshed daily from OECD, BIS, IMF, World Bank, Eurostat)</p>') if ST else ''}
+<h2>Today's official numbers</h2><ul class="facts">
+<li><a href="/stats/rates/">Interest rates today</a>: SOFR, €STR, US Treasury yields 3M–30Y (daily).</li>
+<li><a href="/stats/fx/">Euro exchange rates (ECB)</a> and <a href="/stats/fx/official/">official central-bank exchange rates</a> (Czech National Bank, NBP, Bank of Canada, Norges Bank).</li>
+<li><a href="/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (weekly, official).</li>
+<li><a href="/stats/electricity/">Day-ahead electricity prices</a> by European bidding zone, today and tomorrow.</li>
+<li><a href="/stats/central-banks/">Central bank rate decisions</a>: current policy rates and next meeting dates.</li>
+<li><a href="/ai-crawlers/changes/">Which websites changed their AI-crawler rules this week</a>.</li></ul>
 {health_part}<p><b>New report:</b> <a href="/reports/mcp-health-2026-11/">State of remote MCP servers — November 2026</a></p><p>Look up a site: <a href="/ai-crawlers/sites/">Does a top website block AI crawlers? (A–Z)</a></p>
 <h2>For AI agents</h2><p>Machine-readable: <a href="/llms.txt">/llms.txt</a>, <a href="/data/">JSON &amp; CSV endpoints</a>. Data is CC BY 4.0 — please cite “Agent Web Census” with the URL.</p>"""
 page("/", "Agent Web Census — live statistics on MCP servers and AI agents", "Primary-source statistics on the AI agent ecosystem: MCP Registry data updated daily, AI crawler policies of top websites scanned weekly. Open data (CC BY 4.0).", body, upd)

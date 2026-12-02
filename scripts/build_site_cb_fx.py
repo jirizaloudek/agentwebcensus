@@ -45,7 +45,7 @@ def build(upd, day):
         page(bpath, f"{B['name']} exchange rates today ({home}, {len(ccy)} currencies)", intro[:300], body, upd)
         bs.write_text(bpath + "index.md", bs.md_doc(f"{B['name']} official exchange rates ({home})", intro,
                       [f"| Pair | Currency | 1 unit in {home} | vs previous | vs 5 obs. ago | Page |", "|---|---|---|---|---|---|"] + md,
-                      BASE_URL + bpath, upd) + f"\nSource: {B['source']} ({B['source_url']}). {B['licence']} {NOTE}\n")
+                      BASE_URL + bpath, upd, upstream="each central bank's terms as stated on the page; CNB: Zdroj: ČNB, content not altered") + f"\nSource: {B['source']} ({B['source_url']}). {B['licence']} {NOTE}\n")
         brow.append([f'<a href="{bpath}">{e(B["name"])}</a>', home, bs.period_h(last), str(len(ccy))])
         bmd.append(f"| [{B['name']}]({BASE_URL}{bpath}) | {home} | {last} | {len(ccy)} |")
         # --- pair pages
@@ -79,7 +79,7 @@ def build(upd, day):
             page(u, title, facts[0] + " " + facts[1], body, upd)
             bs.write_text(u + "index.md", bs.md_doc(f"{c}/{home} official rate ({B['name']})", " ".join(facts[:2]),
                           [f"- {f}" for f in facts[2:]] + ["", f"| Date | 1 {c} in {home} |", "|---|---|"] + [f"| {d} | {fmt(x)} |" for d, x in reversed(ser[-30:])],
-                          BASE_URL + u, upd) + f"\nSource: {B['source']} ({B['source_url']}). {B['licence']} {NOTE}\n")
+                          BASE_URL + u, upd, upstream="each central bank's terms as stated on the page; CNB: Zdroj: ČNB, content not altered") + f"\nSource: {B['source']} ({B['source_url']}). {B['licence']} {NOTE}\n")
             npairs += 1
     intro = ("Official daily exchange rates set by central banks outside the euro area: Czech National Bank, National Bank of Poland, Bank of Canada, Norges Bank and the "
              "Central Bank of the Republic of Turkey. Each bank has a page with all its currencies and one page per currency pair (rate per 1 unit, change, range, last 30 days, "
@@ -89,7 +89,7 @@ def build(upd, day):
             'Licences: see each bank page (CNB, NBP, Bank of Canada: free reuse with attribution; Norges Bank: CC BY 4.0).</p>')
     page("/stats/fx/official/", "Official central bank exchange rates today (CNB, NBP, Bank of Canada, Norges Bank, CBRT)", intro[:300], body, upd)
     bs.write_text("/stats/fx/official/index.md", bs.md_doc("Official central bank exchange rates today", intro,
-                  ["| Bank | Home currency | Latest rates | Currencies |", "|---|---|---|---|"] + bmd, BASE_URL + "/stats/fx/official/", upd))
+                  ["| Bank | Home currency | Latest rates | Currencies |", "|---|---|---|---|"] + bmd, BASE_URL + "/stats/fx/official/", upd, upstream="each central bank's terms as stated on the page; CNB: Zdroj: ČNB, content not altered"))
     return {"banks": len(brow), "pairs": npairs}
 
 

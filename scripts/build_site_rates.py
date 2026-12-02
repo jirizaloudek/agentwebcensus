@@ -31,5 +31,5 @@ def build(upd, day):
             ". Rates are published with a lag of one business day; not financial advice.</p>")
     page("/stats/rates/", "Interest rates today: SOFR, €STR, US Treasury yields (daily)", intro[:300], body, upd)
     bs.write_text("/stats/rates/index.md", bs.md_doc("Interest rates today: SOFR, €STR and US Treasury yields", intro,
-                  ["| Rate | Latest | As of | vs previous | vs 5 obs. ago |", "|---|---|---|---|---|"] + md, BASE_URL + "/stats/rates/", upd))
+                  ["| Rate | Latest | As of | vs previous | vs 5 obs. ago |", "|---|---|---|---|---|"] + md, BASE_URL + "/stats/rates/", upd, upstream="New York Fed SOFR, ECB €STR, Federal Reserve H.15 via FRED: reuse with attribution"))
     return {"series": len(keys)}

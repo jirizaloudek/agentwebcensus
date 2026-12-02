@@ -77,7 +77,7 @@ def build(upd, day):
                 f'<p><a href="/stats/electricity/">All bidding zones</a>{cl} · <a href="{url}index.md">Markdown</a> · <a href="/data/stats-electricity.json">JSON</a> · {e(src)} {e(NOTE)}</p>')
         page(url, f"Electricity price today in {tit_name}: day-ahead {eur(a)} EUR/MWh ({today})", facts[0] + " " + facts[1], body, upd)
         bs.write_text(url + "index.md", bs.md_doc(h1, facts[0], [f"- {f}" for f in facts[1:]] + ["", f"## Hourly prices, {today}" + (f" and {tm}" if tm else "")] + hmd +
-                      ["", "## Daily averages, last 30 days (EUR/MWh)"] + [f"- {k}: {eur(davg[k])}" for k in ks[max(0, i - 29):i + 1]], BASE_URL + url, upd) + f"\n{src} {NOTE}\n")
+                      ["", "## Daily averages, last 30 days (EUR/MWh)"] + [f"- {k}: {eur(davg[k])}" for k in ks[max(0, i - 29):i + 1]], BASE_URL + url, upd, upstream="Bundesnetzagentur | SMARD.de via Energy-Charts (Fraunhofer ISE): CC BY 4.0") + f"\n{src} {NOTE}\n")
         irow.append([f'<a href="{url}">{e(Zn["name"])}</a>', e(cname), eur(a), eur(avg(days[tm]["h"])) if tm else "–", pc(chg) if chg is not None else "–",
                      f"{mn[0]} ({eur(mn[1])})", f"{mx[0]} ({eur(mx[1])})"])
         imd.append(f"| [{Zn['name']}]({BASE_URL}{url}) | {cname} | {eur(a)} | {eur(avg(days[tm]['h'])) if tm else '–'} | {pc(chg) if chg is not None else '–'} | {mn[0]} ({eur(mn[1])}) | {mx[0]} ({eur(mx[1])}) |")
@@ -90,6 +90,6 @@ def build(upd, day):
             f'Only zones whose licence permits redistribution with attribution are listed. {e(NOTE)}</p>')
     page("/stats/electricity/", "Electricity prices today by European bidding zone (day-ahead, EUR/MWh)", intro[:300], body, upd)
     bs.write_text("/stats/electricity/index.md", bs.md_doc("Electricity prices today by European bidding zone (day-ahead)", intro,
-                  ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)] + imd, BASE_URL + "/stats/electricity/", upd) +
+                  ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)] + imd, BASE_URL + "/stats/electricity/", upd, upstream="Bundesnetzagentur | SMARD.de via Energy-Charts (Fraunhofer ISE): CC BY 4.0") +
                   f"\nSource: Energy-Charts, Fraunhofer ISE (https://api.energy-charts.info/); Bundesnetzagentur | SMARD.de, CC BY 4.0. {NOTE}\n")
     return {"zones": n}

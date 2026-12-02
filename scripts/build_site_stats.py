@@ -97,10 +97,10 @@ def fact(cname, k, s, ind, day):
     return t + f". Source: {src}; retrieved {s.get('fetched', day)}."
 
 
-def md_doc(title, intro, lines, url, upd):
+def md_doc(title, intro, lines, url, upd, upstream="OECD, BIS, IMF, World Bank, Eurostat: free reuse with attribution"):
     return (f"# {title}\n\n{intro}\n\n" + "\n".join(lines) +
             f"\n\nCanonical URL: {url}\nUpdated: {upd} UTC (refreshed daily from official sources). Data: CC BY 4.0, cite \"datacensus.org\" with the URL. "
-            f"Upstream licences apply (OECD, BIS, IMF, World Bank, Eurostat: free reuse with attribution).\n")
+            f"Upstream licences apply ({upstream}).\n")
 
 
 def build(upd, day):

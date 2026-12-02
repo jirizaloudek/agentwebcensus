@@ -72,7 +72,7 @@ def build(upd, day):
                     f'<p><a href="/stats/fuel/">Fuel prices in all EU countries</a> · <a href="{path}index.md">Markdown</a> · <a href="/data/stats-fuel.json">JSON</a>{stats_link} · {src}</p>')
             page(path, title, facts[0][:300], body, upd)
             bs.write_text(path + "index.md", bs.md_doc(title, facts[0], [f"- {x}" for x in facts[1:]] + ["", "| Week of | Petrol 95 | Diesel | LPG |", "|---|---|---|---|"] +
-                          [f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} |" for r in hrows], BASE_URL + path, upd) + f"\nSource: {eu['source']} ({eu['source_url']}). {EULIC} {NOTE}\n")
+                          [f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} |" for r in hrows], BASE_URL + path, upd, upstream="European Commission Weekly Oil Bulletin: CC BY 4.0; US EIA: public domain") + f"\nSource: {eu['source']} ({eu['source_url']}). {EULIC} {NOTE}\n")
             n += 1
         # EU average / euro area rows
         for code, lab in (("EU", "EU-27 weighted average"), ("EA", "Euro area weighted average")):
@@ -107,7 +107,7 @@ def build(upd, day):
                 f'<p><a href="/stats/fuel/">Fuel prices: EU countries</a> · {usl}<a href="{upath}index.md">Markdown</a> · <a href="/data/stats-fuel.json">JSON</a> · {src}</p>')
         page(upath, title, usfacts[0][:300], body, upd)
         bs.write_text(upath + "index.md", bs.md_doc(title, usfacts[0], [f"- {x}" for x in usfacts[1:]] + ["", "| Week of | Gasoline USD/gal | Gasoline USD/L | Diesel USD/gal | Diesel USD/L |", "|---|---|---|---|---|"] +
-                      [f"| {' | '.join(r)} |" for r in hr], BASE_URL + upath, upd) + f"\nSource: {us['source']} ({us['source_url']}). {us['licence']} {NOTE}\n")
+                      [f"| {' | '.join(r)} |" for r in hr], BASE_URL + upath, upd, upstream="European Commission Weekly Oil Bulletin: CC BY 4.0; US EIA: public domain") + f"\nSource: {us['source']} ({us['source_url']}). {us['licence']} {NOTE}\n")
         n += 1
         usblock = f'<h2>United States</h2><p><a href="{upath}">{e(usfacts[0])}</a> {e(usfacts[1])}</p>'
         usmd = f"\n## United States\n\n- {usfacts[0]}\n- {usfacts[1]}\n- Page: {BASE_URL}{upath}\n"
@@ -119,6 +119,6 @@ def build(upd, day):
             f'Source: <a href="{e(eu["source_url"])}">{e(eu["source"])}</a>. {EULIC} {NOTE}</p>')
     page("/stats/fuel/", f"Petrol and diesel prices in EU countries today (week of {wk})", intro[:300], body, upd)
     bs.write_text("/stats/fuel/index.md", bs.md_doc("Petrol and diesel prices in EU countries today", intro,
-                  ["| Country | Petrol 95 EUR/L | Diesel EUR/L | LPG EUR/L | Petrol w/w | Diesel w/w |", "|---|---|---|---|---|---|"] + idx_md, BASE_URL + "/stats/fuel/", upd) +
+                  ["| Country | Petrol 95 EUR/L | Diesel EUR/L | LPG EUR/L | Petrol w/w | Diesel w/w |", "|---|---|---|---|---|---|"] + idx_md, BASE_URL + "/stats/fuel/", upd, upstream="European Commission Weekly Oil Bulletin: CC BY 4.0; US EIA: public domain") +
                   usmd + f"\nSource: {eu['source']} ({eu['source_url']}). {EULIC} {NOTE}\n")
     return {"pages": n + 1, "eu_countries": len(cc), "week": last}

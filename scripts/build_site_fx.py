@@ -46,7 +46,7 @@ def build(upd, day):
             f'Other central banks: <a href="/stats/fx/official/">official rates of CNB, NBP, Bank of Canada, Norges Bank and CBRT</a> · MCP tool <code>fx_rate</code> on <a href="https://datacensus.org/mcp">datacensus.org/mcp</a>. Source: {e(src)}. Reference rates, not transaction rates; not financial advice.</p>')
     page("/stats/fx/", "Euro exchange rates today (ECB reference rates, 30 currencies)", intro[:300], body, upd)
     bs.write_text("/stats/fx/index.md", bs.md_doc("Euro exchange rates today (ECB reference rates)", intro,
-                  ["| Code | Currency | 1 EUR = | vs prev. day | vs 5 days ago | Page |", "|---|---|---|---|---|---|"] + mdrows, BASE_URL + "/stats/fx/", upd))
+                  ["| Code | Currency | 1 EUR = | vs prev. day | vs 5 days ago | Page |", "|---|---|---|---|---|---|"] + mdrows, BASE_URL + "/stats/fx/", upd, upstream="European Central Bank euro reference rates: reuse with source attribution"))
     for c in ccy:
         ser = [(d, R[c][d]) for d in dates if d in R[c]]
         v = R[c][last]
@@ -72,5 +72,5 @@ def build(upd, day):
                 f'<p><a href="/stats/fx/">All euro exchange rates</a> · <a href="/stats/fx/eur-{c.lower()}/index.md">Markdown</a> · <a href="/data/stats-fx.json">JSON</a> · Source: {e(src)}. Reference rates, not transaction rates; not financial advice.</p>')
         page(f"/stats/fx/eur-{c.lower()}/", title, facts[0] + " " + facts[1], body, upd)
         bs.write_text(f"/stats/fx/eur-{c.lower()}/index.md", bs.md_doc(f"EUR/{c} exchange rate", " ".join(facts[:3]),
-                      facts[3:] + ["", "| Date | 1 EUR in " + c + " |", "|---|---|"] + [f"| {d} | {fmt(x)} |" for d, x in reversed(ser[-30:])], f"{BASE_URL}/stats/fx/eur-{c.lower()}/", upd))
+                      facts[3:] + ["", "| Date | 1 EUR in " + c + " |", "|---|---|"] + [f"| {d} | {fmt(x)} |" for d, x in reversed(ser[-30:])], f"{BASE_URL}/stats/fx/eur-{c.lower()}/", upd, upstream="European Central Bank euro reference rates: reuse with source attribution"))
     return {"currencies": len(ccy), "last": last}

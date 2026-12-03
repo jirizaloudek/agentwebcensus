@@ -79,6 +79,10 @@ def parse(bst, bpr, today):
         slot = "p" if r.get("isSelf") == "1" else "s"
         d = pr.setdefault(r["idImpianto"], {}).setdefault(slot, {})
         if fu not in d or day > d[fu][1]: d[fu] = [round(val, 3), day]
+    for i, slots in pr.items():  # typo pattern: identical Benzina and Gasolio price with the same date -> drop both
+        for d in slots.values():
+            if "Benzina" in d and "Gasolio" in d and d["Benzina"] == d["Gasolio"]:
+                d.pop("Benzina"); d.pop("Gasolio")
     sts, seen = [], set()
     for r in rows(bst):
         i = r.get("idImpianto")
@@ -97,17 +101,37 @@ def parse(bst, bpr, today):
         except (KeyError, ValueError): la = lo = None
         sts.append({"id": i, "a": re.sub(r"\s+", " ", r.get("Indirizzo", "")).strip(), "b": re.sub(r"\s+", " ", r.get("Bandiera", "")).strip(),
                     "city": com, "d": prov, "la": la, "lo": lo, "p": p, "s": s})
-    return sts
+    return filter_outliers(sts)
+
+
+LO, HI = 0.85, 1.35
+
+
+def filter_outliers(sts):
+    """Drop prices < 0.85x or > 1.35x the national median of that fuel (self-service/primary prices); also from served prices."""
+    dropped, bounds = {}, {}
+    for fu in FUELS:
+        v = [s["p"][fu][0] for s in sts if fu in s["p"]]
+        if v: m = statistics.median(v); bounds[fu] = (LO * m, HI * m)
+    for s in sts:
+        for k in ("p", "s"):
+            for fu in list(s[k]):
+                lo, hi = bounds.get(fu, (0, 1e9))
+                if not (lo <= s[k][fu][0] <= hi):
+                    del s[k][fu]; dropped[fu] = dropped.get(fu, 0) + 1
+    sts = [s for s in sts if s["p"]]
+    return sts, dropped
 
 
 def main():
     today = dt.datetime.now(dt.timezone.utc).date()
     try:
-        sts = parse(get(URL_ST), get(URL), today)
+        sts, dropped = parse(get(URL_ST), get(URL), today)
     except Exception as ex:  # noqa: BLE001
         print("fuel_it: fetch/parse failed:", ex); sys.exit(1)
     if len(sts) < MINST:
         print("fuel_it: only", len(sts), "stations, keeping old file"); sys.exit(1)
+    sts = [s for s in sts if slug(s["city"])]  # only stations that appear on a city page
     groups = {}
     for s in sts: groups.setdefault((slug(s["city"]), s["d"]), []).append(s)
     cities = {}
@@ -132,7 +156,7 @@ def main():
     out = {"generated": today.isoformat(), "source": "Ministero delle Imprese e del Made in Italy (MIMIT) – Osservaprezzi carburanti",
            "source_url": "https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti", "data_url": URL,
            "licence": "IODL 2.0 (Italian Open Data Licence)", "licence_url": "http://www.dati.gov.it/iodl/2.0/", "unit": "EUR per litre", "max_age_days": MAXAGE,
-           "self_service_kpis": True, "stations": len(sts), "national": aggs(sts), "provs": provs, "cities": dict(sorted(cities.items()))}
+           "self_service_kpis": True, "outliers_dropped": dropped, "stations": len(sts), "national": aggs(sts), "provs": provs, "cities": dict(sorted(cities.items()))}
     tmp = OUTF + ".tmp"
     json.dump(out, open(tmp, "w"), separators=(",", ":"), ensure_ascii=False)
     os.replace(tmp, OUTF)

@@ -79,17 +79,35 @@ def parse(b, today):
         except (TypeError, ValueError): la = lo = None
         if la is not None and not (-60 < la < 60 and -180 < lo < 180): la = lo = None
         sts.append({"id": p.get("id"), "a": re.sub(r"\s+", " ", (p.findtext("adresse") or "")).strip(), "cp": cp, "city": v, "d": d, "la": la, "lo": lo, "p": prices})
-    return sts
+    return filter_outliers(sts)
+
+
+LO, HI = 0.85, 1.35
+
+
+def filter_outliers(sts):
+    """Drop prices < 0.85x or > 1.35x the national median of that fuel."""
+    dropped, bounds = {}, {}
+    for fu in FUELS:
+        v = [s["p"][fu][0] for s in sts if fu in s["p"]]
+        if v: m = statistics.median(v); bounds[fu] = (LO * m, HI * m)
+    for s in sts:
+        for fu in list(s["p"]):
+            lo, hi = bounds[fu]
+            if not (lo <= s["p"][fu][0] <= hi):
+                del s["p"][fu]; dropped[fu] = dropped.get(fu, 0) + 1
+    return [s for s in sts if s["p"]], dropped
 
 
 def main():
     today = dt.datetime.now(dt.timezone.utc).date()
     try:
-        sts = parse(get(), today)
+        sts, dropped = parse(get(), today)
     except Exception as ex:  # noqa: BLE001
         print("fuel_fr: fetch/parse failed:", ex); sys.exit(1)
     if len(sts) < MINST:
         print("fuel_fr: only", len(sts), "stations, keeping old file"); sys.exit(1)
+    sts = [s for s in sts if slug(s["city"])]  # only stations that appear on a city page
     groups = {}
     for s in sts: groups.setdefault((slug(s["city"]), s["d"]), []).append(s)
     cities = {}
@@ -114,7 +132,7 @@ def main():
     out = {"generated": today.isoformat(), "source": "Ministère de l'Économie – prix-carburants.gouv.fr / data.economie.gouv.fr (instantaneous fuel prices, reported by stations)",
            "source_url": "https://www.prix-carburants.gouv.fr/", "data_url": URL, "licence": "Licence Ouverte v2.0 (Etalab)",
            "licence_url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/", "unit": "EUR per litre", "max_age_days": MAXAGE,
-           "stations": len(sts), "national": aggs(sts), "depts": depts, "cities": dict(sorted(cities.items()))}
+           "outliers_dropped": dropped, "stations": len(sts), "national": aggs(sts), "depts": depts, "cities": dict(sorted(cities.items()))}
     tmp = OUTF + ".tmp"
     json.dump(out, open(tmp, "w"), separators=(",", ":"), ensure_ascii=False)
     os.replace(tmp, OUTF)

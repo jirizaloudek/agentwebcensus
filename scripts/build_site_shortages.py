@@ -72,11 +72,11 @@ def build(upd, day):
     # index
     cur_l = sorted((d["name"], s, d) for s, d in drugs.items() if d["status"] == "Current")
     tot_p = sum(len(d["presentations"]) for d in drugs.values())
-    lead = (f"As of {asof} the FDA drug shortage database lists {cnt['Current']} drugs in current shortage, {cnt['To Be Discontinued']} drugs with discontinuation notices and "
+    lead = (f"As of {asof} the FDA drug shortage database lists {cnt['Current']} drugs in current shortage, {cnt['To Be Discontinued']} drugs with only discontinuation notices (drugs that are also in current shortage are counted as current) and "
             f"{cnt['Resolved']} resolved shortages ({tot_p:,} presentations in total; FDA data last updated {D['source_last_updated'] or asof}).")
     li = lambda s, d, extra="": f'<li><a href="/stats/drug-shortages/{s}/">{e(d["name"])}</a>{extra}</li>'
     body = (f"<h1>US drug shortages today (FDA database)</h1><p><b>{e(lead)}</b></p>"
-            + kpis([(cnt["Current"], "Drugs in current shortage"), (cnt["To Be Discontinued"], "To be discontinued"), (cnt["Resolved"], "Resolved"), (tot_p, "Presentations listed")])
+            + kpis([(cnt["Current"], "Drugs in current shortage"), (cnt["To Be Discontinued"], "Only discontinuation notices"), (cnt["Resolved"], "Resolved"), (tot_p, "Presentations listed")])
             + "<h2>Current shortages</h2><ul>" + "".join(li(s, d, f' <span class="meta">({sum(1 for p in d["presentations"] if p["status"] == "Current")} of {len(d["presentations"])} presentations, FDA update {e(d["latest_update"])})</span>') for _, s, d in cur_l) + "</ul>"
             + "<h2>All drugs A–Z</h2><ul>" + "".join(li(s, d, f' <span class="meta">({e(d["status"])})</span>') for s, d in sorted(drugs.items(), key=lambda kv: kv[1]["name"].lower())) + "</ul>"
             + f'<p>Source: <a href="{FDA}">FDA Drug Shortages</a> via openFDA. {e(MED)} <a href="/data/stats-drug-shortages.json">JSON</a> · {e(LIC)}</p>'

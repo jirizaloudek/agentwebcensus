@@ -4,7 +4,7 @@ import re
 from collections import OrderedDict
 from sitelib import *
 
-PER_INDEX = 2000
+PER_INDEX = 500
 WORDS = {"ok": "Working", "auth_required": "Auth required", "http_error": "HTTP error", "timeout": "Timeout", "dns_error": "DNS error",
          "tls_error": "TLS error", "conn_error": "Connection error", "invalid_response": "Invalid response"}
 FAIL = {"http_error": "an HTTP error", "timeout": "a timeout (no answer within 10 s)", "dns_error": "a DNS error (hostname did not resolve)",

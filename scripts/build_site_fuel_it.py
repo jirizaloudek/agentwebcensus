@@ -143,7 +143,8 @@ def build(day):
     drows = [[f'<a href="{ppath(d)}">{e(pl(d))}</a>', dd["stations"], dd["cities"], p3(dd["f"]["Gasolio"]["med"]) if "Gasolio" in dd["f"] else "–", p3(dd["f"]["Benzina"]["med"]) if "Benzina" in dd["f"] else "–"]
              for d, dd in sorted(D["provs"].items(), key=lambda kv: (pname(kv[0]), kv[0]))]
     lnk = " · ".join(f'<a href="{lpath(L, 0)}">{L.upper() if L != "0" else "0-9"}</a>' for L in sorted(pages))
-    first = (f"Fuel prices for {len(C):,} Italian comuni and {len(D['provs'])} provinces ({D['stations']:,} stations with a self-service or gas price in the last {W} days, {gen}). "
+    note += " Prices more than 15% below or 35% above the national median are treated as reporting errors and excluded."
+    first = (f"Fuel prices for {len(C):,} Italian comuni and {len(D['provs'])} provinces ({sum(len(c['st']) for c in C.values()):,} stations with a valid self-service or gas price in the last {W} days, {gen}). "
              f"Italy-wide self-service medians: diesel {p3(nat['Gasolio']['med'])} €/L, petrol {p3(nat['Benzina']['med'])} €/L.")
     body = (f"<h1>Fuel prices by comune and province in Italy</h1><p>{e(first)}</p><h2>Comuni A–Z</h2><p>{lnk}</p>"
             "<h2>Provinces (A–Z)</h2>" + table(["Province", "Stations", "Comuni", "Diesel median €/L", "Petrol median €/L"], drows, num_cols=(1, 2, 3, 4)) +

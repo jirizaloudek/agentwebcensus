@@ -65,7 +65,7 @@ def build(day):
         main = "Gazole" if "Gazole" in f else next(iter(f))
         s0 = ch[main]; ns = f[main]["n"]
         first = (f"On {gen} the cheapest {LABEL[main].split(' (')[0].lower() if main == 'Gazole' else SHORT[main]} ({'Gazole' if main == 'Gazole' else main}) in {name} was {p3(f[main]['min'])} €/L at {addr(s0)}; "
-                 f"median across {ns} station{'s' if ns != 1 else ''} {p3(f[main]['med'])} €/L.")
+                 f"median across {ns} station{'s' if ns != 1 else ''} reporting {main} {p3(f[main]['med'])} €/L.")
         if "E10" in f and main != "E10":
             first += f" Cheapest E10: {p3(f['E10']['min'])} €/L (median {p3(f['E10']['med'])})."
         tparts = [f"{SHORT[fu].lower() if fu == 'Gazole' else fu} {p3(f[fu]['min'])} €/L" for fu in ("Gazole", "E10") if fu in f] or [f"{main} {p3(f[main]['min'])} €/L"]
@@ -133,6 +133,7 @@ def build(day):
     drows = [[f'<a href="{dpath(d)}">{e(dl(d))}</a>', dd["stations"], dd["cities"], p3(dd["f"]["Gazole"]["med"]) if "Gazole" in dd["f"] else "–", p3(dd["f"]["E10"]["med"]) if "E10" in dd["f"] else "–"]
              for d, dd in sorted(D["depts"].items(), key=lambda kv: (dname(kv[0]), kv[0]))]
     lnk = " · ".join(f'<a href="{lpath(L, 0)}">{L.upper() if L != "0" else "0-9"}</a>' for L in sorted(pages))
+    note += " Prices more than 15% below or 35% above the national median are treated as reporting errors and excluded."
     first = (f"Fuel prices for {len(C):,} French cities and {len(D['depts'])} départements ({D['stations']:,} stations with a price in the last {W} days, {gen}). "
              f"France-wide medians: diesel {p3(nat['Gazole']['med'])} €/L, E10 {p3(nat['E10']['med'])} €/L.")
     body = (f"<h1>Fuel prices by city and département in France</h1><p>{e(first)}</p><h2>Cities A–Z</h2><p>{lnk}</p>"

@@ -24,9 +24,14 @@ def ago(obs, d, days):
     best = min(obs, key=lambda o: abs((dt.date.fromisoformat(o[0]) - t).days))
     return best if abs((dt.date.fromisoformat(best[0]) - t).days) <= 5 else None
 
-def sg(x, p=2, u=" pp"):
+def sg(x, p=1, u=" pp"):
     s = f"{x:+.{p}f}"
-    return ("0.00" + u if float(s) == 0 else s.replace("-", "−") + u)
+    return ("0.0" + u if float(s) == 0 else s.replace("-", "−") + u)
+
+def gap(d, pd):
+    """True if pd (YYYY-MM) is not the calendar month before d."""
+    y, m = int(d[:4]), int(d[5:7])
+    return pd != (f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}")
 
 def mortgage(D, upd):
     M = D.get("mortgage")
@@ -37,8 +42,8 @@ def mortgage(D, upd):
     hi = max(last52, key=lambda x: x[1]); lo = min(last52, key=lambda x: x[1])
     intro = (f"The average US 30-year fixed mortgage rate was {r30:.2f}% in the week of {dh}, {'down' if r30 < p[1] else 'up' if r30 > p[1] else 'unchanged'} "
              f"{'' if r30 == p[1] else f'{abs(r30 - p[1]):.2f} percentage points '}from {p[1]:.2f}% a week earlier"
-             + (f" and {sg(r30 - y[1], 2, ' points')} versus a year earlier ({y[1]:.2f}%)" if y else "") + f", according to the Freddie Mac Primary Mortgage Market Survey. "
-             f"The 15-year fixed rate was {r15:.2f}% ({sg(r15 - p[2], 2, ' points')} week on week). Freddie Mac publishes the survey every Thursday; the figure is dated by the week it covers.")
+             + (f" and {sg(r30 - y[1], 2, ' pp')} versus a year earlier ({y[1]:.2f}%)" if y else "") + f", according to the Freddie Mac Primary Mortgage Market Survey. "
+             f"The 15-year fixed rate was {r15:.2f}% ({sg(r15 - p[2], 2, ' pp')} week on week). Freddie Mac publishes the survey every Thursday; the figure is dated by the week it covers.")
     extra = f" Over the last 52 weeks the 30-year rate ranged from {lo[1]:.2f}% ({bs.period_h(lo[0])}) to {hi[1]:.2f}% ({bs.period_h(hi[0])})."
     sp = ""
     try:
@@ -50,7 +55,7 @@ def mortgage(D, upd):
     pts15 = [(bs.period_h(x[0]), x[2]) for x in o[-104:] if x[2] is not None]
     last12 = o[-12:][::-1]
     rows = [[bs.period_h(x[0]), f"{x[1]:.2f}%", "" if x[2] is None else f"{x[2]:.2f}%"] for x in last12]
-    kp = kpis([(f"{r30:.2f}%", f"30-year fixed, week of {dh}"), (f"{r15:.2f}%", "15-year fixed"), (sg(r30 - p[1]), "30-year, week on week")]) if True else ""
+    kp = kpis([(f"{r30:.2f}%", f"30-year fixed, week of {dh}"), (f"{r15:.2f}%", "15-year fixed"), (sg(r30 - p[1], 2), "30-year, week on week")]) if True else ""
     body = (f"<h1>US mortgage rates today (30-year and 15-year fixed, week of {e(dh)})</h1><p>{e(intro + extra + sp)}</p>" + kp +
             "<h2>30-year fixed, last two years</h2>" + line(pts, "30-year fixed mortgage rate, weekly, last 104 weeks") +
             "<h2>15-year fixed, last two years</h2>" + line(pts15, "15-year fixed mortgage rate, weekly, last 104 weeks") +
@@ -78,33 +83,38 @@ def unemployment(D, upd):
         d, v = obs[-1]; pm = obs[-2][1]
         y = next((x[1] for x in obs if x[0] == f"{int(d[:4]) - 1}{d[4:]}"), None)
         return d, v, v - pm, (None if y is None else v - y)
+    def mlab(obs):  # label for the month-on-month comparison
+        return f"vs {bs.period_h(obs[-2][0])}" if gap(obs[-1][0], obs[-2][0]) else "vs previous month"
     natv = chg(nat["obs"]) if nat and nat["obs"][-1][0] == cm else None
     n = 0; mh = bs.period_h(cm)
     rows, md = [], []
     for k in order:
         d, v, m, y = chg(S[k]["obs"])
-        rows.append([f'<a href="/stats/us-states/{slug[k]}/unemployment/">{e(S[k]["name"])}</a>', f"{v:.1f}%", str(rank[k]), sg(m, 1), "" if y is None else sg(y, 1)])
-        md.append(f"| {S[k]['name']} | {v:.1f}% | {rank[k]} | {sg(m, 1)} | {'' if y is None else sg(y, 1)} |")
+        rows.append([f'<a href="/stats/us-states/{slug[k]}/unemployment/">{e(S[k]["name"])}</a>', f"{v:.1f}%", str(rank[k]), sg(m, 1), "n/a" if y is None else sg(y, 1)])
+        md.append(f"| {S[k]['name']} | {v:.1f}% | {rank[k]} | {sg(m, 1)} | {'n/a' if y is None else sg(y, 1)} |")
     nt = f" The national rate was {natv[1]:.1f}%." if natv else ""
     top, bot = order[0], order[-1]
     intro = (f"State unemployment rates for {mh} (seasonally adjusted, BLS Local Area Unemployment Statistics): {S[bot]['name']} had the lowest rate at {S[bot]['obs'][-1][1]:.1f}% and "
              f"{S[top]['name']} the highest at {S[top]['obs'][-1][1]:.1f}% among the 50 states and DC.{nt} Table sorted from highest to lowest; changes in percentage points.")
-    hdr = ["State", "Rate", "Rank (1 = highest)", "vs previous month", "vs year earlier"]
-    body = (f"<h1>US state unemployment rates ({e(mh)})</h1><p>{e(intro)}</p>" + table(hdr, rows, num_cols=(1, 2, 3, 4)) +
+    hdr = ["State", "Rate", "Rank (1 = highest)", mlab(S[order[0]]["obs"]), "vs year earlier"]
+    fn = ""
+    if any(chg(S[k]["obs"])[3] is None for k in order):
+        fn = '<p class="meta">n/a: no value for the same month a year earlier. October 2025 was not published by BLS (federal government shutdown).</p>'
+    body = (f"<h1>US state unemployment rates ({e(mh)})</h1><p>{e(intro)}</p>" + table(hdr, rows, num_cols=(1, 2, 3, 4)) + fn +
             f'<p>Source: {e(SRC_U)}. National context: <a href="/stats/united-states/unemployment/">United States unemployment</a> · <a href="/stats/mortgage-rates/">US mortgage rates</a> · '
             'Machine-readable: <a href="/data/stats-us-extra.json">/data/stats-us-extra.json</a> · Markdown: <a href="/stats/us-states/index.md">index.md</a>. State estimates are model-based and revised annually.</p>')
     page("/stats/us-states/", f"US state unemployment rates, {mh} (all 50 states and DC)", intro[:300], body, upd)
-    bs.write_text("/stats/us-states/index.md", bs.md_doc(f"US state unemployment rates ({mh})", intro, ["| State | Rate | Rank | m/m | y/y |", "|---|---|---|---|---|"] + md,
+    bs.write_text("/stats/us-states/index.md", bs.md_doc(f"US state unemployment rates ({mh})", intro, ["| State | Rate | Rank | m/m | y/y |", "|---|---|---|---|---|"] + md + (["", "n/a: no value for the same month a year earlier. October 2025 was not published by BLS (federal government shutdown)."] if fn else []),
                   BASE_URL + "/stats/us-states/", upd, upstream="BLS LAUS via FRED: public domain"))
     n += 1
     for k in order:
         o = S[k]["obs"]; d, v, m, y = chg(o); nm = S[k]["name"]
         dirn = "unchanged" if m == 0 else ("down" if m < 0 else "up")
-        first = (f"The unemployment rate in {nm} was {v:.1f}% in {mh} (seasonally adjusted), {dirn}{'' if m == 0 else f' {abs(m):.1f} percentage points'} from the previous month"
-                 + (f" and {sg(y, 1, ' points')} versus {bs.period_h(f'{int(d[:4]) - 1}{d[4:]}')}" if y is not None else "") +
+        first = (f"The unemployment rate in {nm} was {v:.1f}% in {mh} (seasonally adjusted), {dirn}{'' if m == 0 else f' {abs(m):.1f} percentage points'} from {bs.period_h(o[-2][0]) if gap(d, o[-2][0]) else 'the previous month'}"
+                 + (f" and {sg(y, 1, ' pp')} versus {bs.period_h(f'{int(d[:4]) - 1}{d[4:]}')}" if y is not None else "") +
                  f". {nm} ranks {rank[k]} of {len(order)} (1 = highest unemployment among the 50 states and DC)." + nt)
-        l13 = o[-13:][::-1]; prev = {o[i][0]: o[i - 1][1] for i in range(1, len(o))}
-        trs = [[bs.period_h(x[0]), f"{x[1]:.1f}%", sg(x[1] - prev[x[0]], 1) if x[0] in prev else ""] for x in l13]
+        l13 = o[-13:][::-1]; prev = {o[i][0]: o[i - 1][1] for i in range(1, len(o))}; pdate = {o[i][0]: o[i - 1][0] for i in range(1, len(o))}
+        trs = [[bs.period_h(x[0]), f"{x[1]:.1f}%", (sg(x[1] - prev[x[0]], 1) + (f" (vs {bs.period_h(pdate[x[0]])})" if gap(x[0], pdate[x[0]]) else "")) if x[0] in prev else ""] for x in l13]
         pg = f"/stats/us-states/{slug[k]}/unemployment/"
         body = (f"<h1>{e(nm)} unemployment rate ({e(mh)})</h1><p>{e(first)}</p>" + kpis([(f"{v:.1f}%", f"{nm}, {mh}"), (f"{natv[1]:.1f}%" if natv else "–", "United States")]) +
                 bs.chart(o[-36:], f"{nm} unemployment rate, last 36 months", "%") +

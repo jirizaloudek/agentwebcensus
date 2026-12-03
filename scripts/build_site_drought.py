@@ -15,6 +15,12 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+def sz(x):
+    """Signed integer without a minus sign for values that round to zero."""
+    t = f"{x:+.0f}"
+    return "0" if float(t) == 0 else t
+
+
 def pc(v):
     if v is None: return "–"
     if v == 0: return "0%"
@@ -89,7 +95,7 @@ def build(day):
         name, w = c["n"], c["w"]; cur = w[0]; place = f"{name}, {st}"; sname = S[st]["name"]
         w4 = w[i4] if i4 else None; w12 = w[i12] if i12 else None
         first = sentence(place, cur, w4, mapd, d4s)
-        ch = f"{cur[1] - w4[1]:+.0f} pts" if w4 else "n/a"
+        ch = f"{sz(cur[1] - w4[1])} pts" if w4 else "n/a"
         kp = [(worst_label(cur), f"Worst category present ({mapd})"), (pc(cur[1]), "In drought (D1 or worse)"), (pc(cur[0]), "Dry or worse (D0+)"), (ch, f"Change in D1+ vs {d4s}" if d4s else "Change vs 4 weeks")]
         rows = [[dates[i], pc(x[0]), pc(x[1]), pc(x[2]), pc(x[3]), pc(x[4])] if x else [dates[i], "–", "–", "–", "–", "–"] for i, x in enumerate(w)]
         tbl = table(["Map date", "D0+ dry", "D1+ drought", "D2+ severe", "D3+ extreme", "D4 exceptional"], rows, num_cols=(1, 2, 3, 4, 5))
@@ -99,6 +105,9 @@ def build(day):
         sa = S[st]["w"][0]
         near = [f2 for f2 in bys[st] if f2 != fp]
         pos = bys[st].index(fp) + 1
+        ties = sum(1 for f2 in bys[st] if f2 != fp and C[f2]["w"][0][1] == cur[1])
+        rank_txt = (f"{e(name)} is tied with {ties} other count{'y' if ties == 1 else 'ies'} in {e(sname)} at {pc(cur[1])} in drought (of {len(bys[st])} counties)." if ties
+                    else f"{e(name)} ranks {pos} of {len(bys[st])} counties in {e(sname)} by share in drought.")
         nl = "".join(f'<li><a href="{cp(f2)}">{e(C[f2]["n"])}</a>: {pc(C[f2]["w"][0][1])} in drought</li>' for f2 in near[:6]) if cur[1] > 0 else "".join(f'<li><a href="{cp(f2)}">{e(C[f2]["n"])}</a>: {pc(C[f2]["w"][0][1])} in drought</li>' for f2 in near[:6])
         title = f"Is {place} in drought? {pc(cur[1])} in drought, map of {mapd}"
         ld = {"@context": "https://schema.org", "@type": "Dataset", "name": f"U.S. Drought Monitor: {name}, {sname} ({st}), weekly drought area, latest map {mapd}",
@@ -110,7 +119,7 @@ def build(day):
         body = (f"<h1>Is {e(place)} in drought?</h1><p>{e(first)}</p>" + kpis(kp) + trend +
                 f"<h2>Last {len(dates)} weekly maps</h2>{tbl}<p class=\"meta\">{NOTE}</p>"
                 f"<p>{e(sname)} overall: {pc(sa[1])} in drought (D1+), {pc(sa[0])} dry or worse (D0+). "
-                f'{e(name)} ranks {pos} of {len(bys[st])} counties in {e(sname)} by share in drought.</p>'
+                f'{rank_txt}</p>'
                 f'<p><a href="{sp(st)}">Drought in {e(sname)}, all counties</a> · <a href="/stats/drought/">U.S. drought by state</a> · <a href="/data/stats-drought.json">JSON data</a></p>'
                 + (f"<h2>Other counties in {e(sname)}</h2><ul>{nl}</ul>" if near else "") +
                 cite_box(cite) + f'<p class="meta">{srcline}</p>')
@@ -125,7 +134,7 @@ def build(day):
         wk = [[dates[i], pc(x[0]), pc(x[1]), pc(x[2]), pc(x[3]), pc(x[4])] for i, x in enumerate(w) if x]
         for ci, chunk in enumerate(chunks):
             rows = [[f'<a href="{cp(k)}">{e(C[k]["n"])}</a>', pc(C[k]["w"][0][1]), pc(C[k]["w"][0][2]), pc(C[k]["w"][0][3]), pc(C[k]["w"][0][0]), worst_label(C[k]["w"][0]),
-                     (f'{C[k]["w"][0][1] - C[k]["w"][i4][1]:+.0f}' if i4 and C[k]["w"][i4] else "–")] for k in chunk]
+                     (sz(C[k]["w"][0][1] - C[k]["w"][i4][1]) if i4 and C[k]["w"][i4] else "–")] for k in chunk]
             pn = " · ".join((f"<b>{j + 1}</b>" if j == ci else f'<a href="{sp(st, j)}">{j + 1}</a>') for j in range(len(chunks))) if len(chunks) > 1 else ""
             pt = f" (page {ci + 1})" if ci else ""
             title = f"Drought in {sname}: {pc(cur[1])} of the state in drought, by county ({mapd}){pt}"
@@ -147,7 +156,7 @@ def build(day):
     first = (f"On the U.S. Drought Monitor map of {mapd}, {nd:,} of {cnt:,} U.S. counties (and county equivalents) had some area in drought (D1 or worse). "
              f"{sum(1 for c in C.values() if c['w'][0][1] >= 50):,} had at least half of their area in drought. Look up your county below.")
     srows = [[f'<a href="{sp(st)}">{e(sd["name"])}</a>', pc(sd["w"][0][1]), pc(sd["w"][0][2]), pc(sd["w"][0][3]), pc(sd["w"][0][0]),
-              (f'{sd["w"][0][1] - sd["w"][i4][1]:+.0f}' if i4 and sd["w"][i4] else "–")] for st, sd in sorted(S.items(), key=lambda kv: (-kv[1]["w"][0][1], kv[1]["name"]))]
+              (sz(sd["w"][0][1] - sd["w"][i4][1]) if i4 and sd["w"][i4] else "–")] for st, sd in sorted(S.items(), key=lambda kv: (-kv[1]["w"][0][1], kv[1]["name"]))]
     top = sorted(C, key=key)[:25]
     trows = [[f'<a href="{cp(k)}">{e(C[k]["n"])}, {e(C[k]["s"])}</a>', pc(C[k]["w"][0][1]), pc(C[k]["w"][0][2]), pc(C[k]["w"][0][3]), pc(C[k]["w"][0][4])] for k in top]
     title = f"Is my county in drought? U.S. Drought Monitor by state and county ({mapd})"

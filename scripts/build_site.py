@@ -188,6 +188,11 @@ if os.path.exists("data/stats/fuel.json"):
     except Exception as ex:  # noqa: BLE001
         print("France city fuel pages skipped:", ex)
     try:
+        import build_site_fuel_it
+        print("Italy comune fuel pages:", build_site_fuel_it.build(day))
+    except Exception as ex:  # noqa: BLE001
+        print("Italy comune fuel pages skipped:", ex)
+    try:
         import build_site_drought
         print("drought pages:", build_site_drought.build(day))
     except Exception as ex:  # noqa: BLE001
@@ -259,7 +264,7 @@ body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
 <h2>Today's official numbers</h2><ul class="facts">
 <li><a href="/stats/rates/">Interest rates today</a>: SOFR, €STR, US Treasury yields 3M–30Y (daily).</li>
 <li><a href="/stats/fx/">Euro exchange rates (ECB)</a> and <a href="/stats/fx/official/">official central-bank exchange rates</a> (Czech National Bank, NBP, Bank of Canada, Norges Bank).</li>
-<li><a href="/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (weekly, official), and <a href="/stats/fuel/france/cities/">daily in every French city</a>.</li>
+<li><a href="/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (weekly, official), and daily in every <a href="/stats/fuel/france/cities/">French city</a> and <a href="/stats/fuel/italy/cities/">Italian comune</a>.</li>
 <li><a href="/recalls/vehicles/">US vehicle safety recalls</a> by make, model and model year (NHTSA).</li>
 <li><a href="/stats/drought/">US drought by county</a>: is your county in drought? U.S. Drought Monitor, weekly.</li>
 <li><a href="/stats/drug-shortages/">US drug shortages</a>: is a medicine in shortage? FDA status per drug (daily).</li>
@@ -305,6 +310,7 @@ if ST:
         f"- [Petrol and diesel prices today: EU countries (European Commission Weekly Oil Bulletin) and US (EIA), one page per country]({BASE_URL}/stats/fuel/) (JSON: {BASE_URL}/data/stats-fuel.json)",
         f"- [US vehicle recalls by make, model and year (NHTSA)]({BASE_URL}/recalls/vehicles/) (JSON per make: {BASE_URL}/data/recalls/toyota.json)",
         f"- [Fuel prices today in every French city (station prices from prix-carburants.gouv.fr, Licence Ouverte), one page per city]({BASE_URL}/stats/fuel/france/cities/) (JSON: {BASE_URL}/data/stats-fuel-fr.json)",
+        f"- [Fuel prices today in every Italian comune (MIMIT Osservaprezzi carburanti, IODL 2.0), one page per comune]({BASE_URL}/stats/fuel/italy/cities/) (JSON: {BASE_URL}/data/stats-fuel-it.json)",
         f"- [US drought by county and state (U.S. Drought Monitor, weekly), one page per county]({BASE_URL}/stats/drought/) (JSON: {BASE_URL}/data/stats-drought.json)",
         f"- [US drug shortages: FDA status per drug, one page per drug]({BASE_URL}/stats/drug-shortages/) (JSON: {BASE_URL}/data/stats-drug-shortages.json)",
         f"- [Is <MCP server> working/available? one page per registry server: remote endpoints get an initialize check, package-only servers an npm/PyPI availability check]({BASE_URL}/mcp/servers/)",

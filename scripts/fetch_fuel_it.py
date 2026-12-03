@@ -12,6 +12,7 @@ UA = {"User-Agent": "AgentWebCensusBot/0.1 (+https://agents.datacensus.org/about
 OUTF = "data/stats/fuel_it.json"
 FUELS = ["Benzina", "Gasolio", "GPL", "Metano"]
 MAXAGE, MINST = 8, 15000
+RANGE = {"Benzina": (1.3, 3.5), "Gasolio": (1.3, 3.5), "GPL": (0.4, 2.0), "Metano": (0.8, 3.5)}  # drop obvious typos
 SMALL = {"di", "del", "della", "dei", "degli", "delle", "dello", "dell", "d", "e", "ed", "in", "sul", "sulla", "sull", "sui", "al", "alla", "alle", "allo", "a", "da", "con", "su", "nel", "nella", "l", "la", "le", "il", "lo"}
 
 
@@ -74,7 +75,7 @@ def parse(bst, bpr, today):
         try:
             val = float(r["prezzo"].replace(",", ".")); m = re.match(r"(\d\d)/(\d\d)/(\d{4})", r["dtComu"]); day = f"{m[3]}-{m[2]}-{m[1]}"
         except (KeyError, ValueError, TypeError): continue
-        if not (0.3 < val < 5 and cutoff <= day <= tod): continue
+        if not (RANGE[fu][0] < val < RANGE[fu][1] and cutoff <= day <= tod): continue
         slot = "p" if r.get("isSelf") == "1" else "s"
         d = pr.setdefault(r["idImpianto"], {}).setdefault(slot, {})
         if fu not in d or day > d[fu][1]: d[fu] = [round(val, 3), day]
@@ -88,7 +89,7 @@ def parse(bst, bpr, today):
         p, s = dict(pr[i].get("p", {})), dict(pr[i].get("s", {}))
         for fu in ("GPL", "Metano"):  # no self/served distinction for gas fuels
             if fu not in p and fu in s: p[fu] = s.pop(fu)
-        s = {fu: v for fu, v in s.items() if fu not in ("GPL", "Metano")}
+        s = {fu: v for fu, v in s.items() if fu not in ("GPL", "Metano") and (fu not in p or p[fu][0] != v[0])}  # keep served price only if it differs
         if not p: continue
         try:
             la, lo = round(float(r["Latitudine"]), 5), round(float(r["Longitudine"]), 5)

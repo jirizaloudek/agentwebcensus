@@ -145,7 +145,8 @@ if os.path.exists("data/health/latest.json"):
         import build_site_servers
         build_site_servers.build(json.load(open("data/health/servers.json")), SV if os.path.exists("data/mcp/servers.json") else [], upd, day,
                                  json.load(open("data/health/packages.json")) if os.path.exists("data/health/packages.json") else None,
-                                 json.load(open("data/health/npm_mcp.json")) if os.path.exists("data/health/npm_mcp.json") else None)
+                                 json.load(open("data/health/npm_mcp.json")) if os.path.exists("data/health/npm_mcp.json") else None,
+                                 json.load(open("data/health/pypi_mcp.json")) if os.path.exists("data/health/pypi_mcp.json") else None)
 
 # ---------- reports (static analyses) ----------
 if os.path.exists("data/reports/mcp-health-2026-11.json"):

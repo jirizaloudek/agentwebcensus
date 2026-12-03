@@ -106,6 +106,7 @@ def build(W, domains, upd, day):
              f"{short}: {dom} (Tranco rank {d['r']}) blocks {nf} of {len(ai)} tracked AI crawlers site-wide in robots.txt (scan of {gen}). GPTBot: {WORDS.get(bm.get('GPTBot'), 'not named').lower()}; ClaudeBot: {WORDS.get(bm.get('ClaudeBot'), 'not named').lower()}.",
              body, gen)
 
+    n_unread = build_unreadable(domains, gen, mon, ai, scope)
     code = lambda d, b: {"F": "blocked", "P": "partial", "A": "allowed", "*": "blocked (* rule)"}.get(d["b"].get(b), "not named")
     INDEX_N = 5000
     idx = [d for d in sel if d["r"] <= INDEX_N]
@@ -133,7 +134,36 @@ def build(W, domains, upd, day):
     C = W.get("changes_since_previous_scan")
     if C:
         build_changes_page(W, domains, C, gen, mon, ai, scope)
-    return len(sel)
+    return len(sel) + n_unread
+
+UNREAD = {  # robots.txt status -> (short answer, explanation)
+    "notfound": ("No (no robots.txt)", "No — as of {gen}, {dom} has no robots.txt (the file returned “not found”), so it does not block any AI crawler through robots.txt. Under RFC 9309 a missing robots.txt means crawlers may access the whole site; the site could still block bots by other means (firewall, CDN bot management, terms of service)."),
+    "invalid": ("No (no valid robots.txt)", "Probably not — as of {gen}, {dom}/robots.txt returned content that is not a valid robots.txt (typically an HTML page), so it contains no rules blocking AI crawlers; crawlers generally treat this like a missing robots.txt. The site could still block bots by other means (firewall, CDN bot management)."),
+    "403": ("Unclear (bots refused, HTTP 403)", "Unclear — as of {gen}, {dom} refused our crawler's request for robots.txt with HTTP 403 (Forbidden). That usually means a firewall or CDN bot protection blocks automated clients, which often affects AI crawlers too. Under RFC 9309 an unavailable robots.txt (4xx) itself imposes no rules, so we cannot tell which AI crawlers it names."),
+    "401": ("Unclear (HTTP 401)", "Unclear — as of {gen}, {dom} answered our request for robots.txt with HTTP 401 (authentication required), so we could not read its rules. Automated clients appear to be challenged; under RFC 9309 an unavailable robots.txt (4xx) imposes no rules."),
+    "429": ("Unclear (rate-limited)", "Unclear — as of {gen}, {dom} rate-limited our request for robots.txt (HTTP 429), so we could not read its rules. Sites that rate-limit unknown bots often limit AI crawlers as well."),
+}
+
+def build_unreadable(domains, gen, mon, ai, scope):
+    """Short dated pages for scanned domains whose robots.txt could not be read: the status itself answers the question."""
+    n = 0
+    for d in domains["domains"]:
+        rb = d.get("rb")
+        if rb not in UNREAD: continue
+        dom = d["d"]; short, tmpl = UNREAD[rb]
+        ans = tmpl.format(gen=gen, dom=dom)
+        CITE = f"Agent Web Census, “Does {dom} block AI crawlers?”, {BASE_URL}/ai-crawlers/site/{dom}/, robots.txt scan of {gen} ({scope})."
+        body = f"""<h1>Does {e(dom)} block AI crawlers?</h1>
+<p><b>{e(ans)}</b></p>
+{kpis([(f"#{d['r']}", "Tranco rank"), (short, "robots.txt result on " + gen), ("yes" if d.get("l") else "no", "llms.txt present (format check)")])}
+<ul class="facts"><li>robots.txt request result: {e(rb if rb not in ("notfound", "invalid") else {"notfound": "not found (404/410)", "invalid": "HTTP 200 but not a robots.txt"}[rb])}.</li>
+<li>AI crawlers tracked: {len(ai)} (GPTBot, ClaudeBot, Google-Extended, CCBot, PerplexityBot, …) — see <a href="/ai-crawlers/">AI crawler statistics</a>.</li>
+<li>Live file: <a href="https://{e(dom)}/robots.txt" rel="nofollow noopener">https://{e(dom)}/robots.txt</a> (it may have changed since {gen}).</li></ul>
+<p class="meta">One request for robots.txt per weekly scan from GitHub Actions, identifying as a bot. A different client (a browser, or a crawler the site allow-lists) can get a different answer. robots.txt is voluntary (RFC 9309). <a href="/ai-crawlers/sites/">All sites</a> · <a href="/about/#methodology">methodology</a>.</p>
+{cite_box(e(CITE))}"""
+        page(f"/ai-crawlers/site/{dom}/", f"Does {dom} block AI crawlers? {short} ({mon})", ans[:300], body, gen)
+        n += 1
+    return n
 
 def build_changes_page(W, domains, C, gen, mon, ai, scope):
     prev = C["previous_scan"]

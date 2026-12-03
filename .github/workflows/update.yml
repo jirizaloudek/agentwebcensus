@@ -111,7 +111,9 @@ jobs:
         run: python3 scripts/fetch_recalls.py
       - name: Build site
         id: build
-        run: python3 scripts/build_site.py
+        run: |
+          python3 scripts/build_site.py
+          echo "site size: $(du -sb site | cut -f1) bytes, $(find site -type f | wc -l) files"  # GitHub Pages limit: 1 GB
       - name: IndexNow key file
         run: python3 scripts/indexnow.py --key-only
       - name: Upload site for GitHub Pages

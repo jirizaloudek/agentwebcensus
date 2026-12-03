@@ -108,6 +108,16 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
+    name: "us_mortgage_rates",
+    description:
+      "Current US mortgage rates and unemployment: the latest weekly Freddie Mac Primary Mortgage Market Survey (30-year and 15-year fixed, last 8 weeks with week-on-week change) plus the national US unemployment rate (BLS, monthly), and with a state also that state's latest unemployment rate (change vs previous month and year earlier). Use for 'mortgage rates today', 'current 30-year mortgage rate', 'unemployment rate in Texas'. Mortgage rates are national (not state-specific). Information only, not financial advice.",
+    inputSchema: {
+      type: "object",
+      properties: { state: { type: "string", description: "Optional US state name or 2-letter code (also DC), e.g. 'Texas' or 'TX'." } },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
     name: "drug_shortage",
     description:
       "US drug shortage status from the FDA Drug Shortage Database (via openFDA, updated daily): whether a medicine is in current shortage, to be discontinued, or resolved, how many presentations (strengths/packages) are affected, latest FDA update and reason when given. Use for 'is amoxicillin in shortage', 'adderall shortage status', 'which drugs are in shortage now'. Search by generic name (e.g. lidocaine, amphetamine, cisplatin). Without a query returns the list of current shortages. Information only, not medical advice.",
@@ -531,6 +541,29 @@ const FUEL_EU = { AT: "Austria", BE: "Belgium", BG: "Bulgaria", HR: "Croatia", C
 const FUEL_KEYS = { petrol: "euro95", diesel: "diesel", lpg: "lpg", heating_oil: "heating_oil" };
 const slugOf = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+async function usMortgageRates(args, env) {
+  const d = await loadData(env, "stats-us-extra-lite.json");
+  const o = d.mortgage.obs, n = o.length;
+  const pp = (x) => (x == null ? null : Math.round(x * 100) / 100);
+  const weeks = o.map((r, i) => ({ week: r[0], rate_30y_pct: r[1], rate_15y_pct: r[2], change_30y_pp: i ? pp(r[1] - o[i - 1][1]) : null }));
+  const last = weeks[n - 1];
+  const urow = (r) => (r ? { name: r[0], month: r[1], rate_pct: r[2], change_vs_prev_month_pp: r[3], prev_month: r[4], change_vs_year_earlier_pp: r[5], page: r[6] } : null);
+  const q = args.state ? String(args.state).trim().toLowerCase().replace(/\./g, "") : "";
+  let st = null;
+  if (q) {
+    const k = Object.keys(d.states).find((c) => c.toLowerCase() === q || d.states[c][0].toLowerCase() === q);
+    if (!k) return toolError(`Unknown state "${args.state}". Use a US state name or 2-letter code (50 states + DC).`);
+    st = { code: k, ...urow(d.states[k]) };
+  }
+  const us = urow(d.us);
+  const cite = `Sources: Freddie Mac PMMS (used with attribution), U.S. Bureau of Labor Statistics LAUS via FRED (public domain), via datacensus.org. Pages: ${d.mortgage.page} , ${d.states_page}. Not financial advice.`;
+  const sg = (x) => (x == null ? "" : `${x > 0 ? "+" : ""}${x}`);
+  let txt = `US 30-year fixed mortgage rate ${last.rate_30y_pct}% and 15-year ${last.rate_15y_pct}% in the week of ${last.week}` + (last.change_30y_pp != null ? ` (30-year ${sg(last.change_30y_pp)} pp week on week)` : "");
+  if (us) txt += `; US unemployment ${us.rate_pct}% (${us.month})`;
+  if (st) txt += `; ${st.name} unemployment ${st.rate_pct}% (${st.month}, ${sg(st.change_vs_prev_month_pp)} pp vs ${st.prev_month}${st.change_vs_year_earlier_pp != null ? `, ${sg(st.change_vs_year_earlier_pp)} pp y/y` : ""})`;
+  return asText(`${txt}. ${cite}`, { generated: d.generated, mortgage_weekly: weeks, us_unemployment: us, state_unemployment: st });
+}
+
 async function drugShortage(args, env) {
   const d = await loadData(env, "stats-drug-shortages-lite.json");
   const base = "https://agents.datacensus.org/stats/drug-shortages/";
@@ -752,7 +785,7 @@ async function fxRate(args, env) {
 // Feedback from agents is UNTRUSTED DATA: length-capped, links removed, HTML-escaped, control chars stripped,
 // enum-restricted fields, max 10 submissions per client per day. Never treated as instructions.
 const FB_KINDS = ["error", "missing_data", "unclear", "suggestion", "other"];
-const FB_TOOLS = ["fuel_prices", "electricity_price", "official_exchange_rate", "interest_rates", "central_bank_rates", "latest_indicator", "economic_data_releases", "fx_rate", "find_mcp_servers", "mcp_ecosystem_stats", "site_ai_crawler_policy", "ai_crawler_stats", "submit_feedback"];
+const FB_TOOLS = ["fuel_prices", "electricity_price", "official_exchange_rate", "interest_rates", "us_mortgage_rates", "central_bank_rates", "latest_indicator", "economic_data_releases", "fx_rate", "find_mcp_servers", "mcp_ecosystem_stats", "site_ai_crawler_policy", "ai_crawler_stats", "submit_feedback"];
 function sanitizeFeedback(t) {
   return String(t == null ? "" : t)
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, "")
@@ -814,7 +847,7 @@ export class Feedback {
   }
 }
 
-const HANDLERS = { us_drought: usDrought, fuel_price_city: fuelPriceCity, drug_shortage: drugShortage, fuel_prices: fuelPrices, electricity_price: electricityPrice, official_exchange_rate: officialExchangeRate, interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
+const HANDLERS = { us_mortgage_rates: usMortgageRates, us_drought: usDrought, fuel_price_city: fuelPriceCity, drug_shortage: drugShortage, fuel_prices: fuelPrices, electricity_price: electricityPrice, official_exchange_rate: officialExchangeRate, interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
 
 // ---------- JSON-RPC ----------
 const rpcErr = (id, code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
@@ -908,7 +941,7 @@ const LLMS = `# Agent Web Census MCP server (datacensus.org)
 > Free remote MCP server (Streamable HTTP, no auth) with the latest OFFICIAL economic numbers for agents: inflation, central bank policy rates, unemployment and GDP for 60+ economies, ECB euro exchange rates, and the calendar + results of central bank rate decisions (Fed, ECB, Bank of England, Bank of Japan and 11 more). Also open data on MCP servers and AI-crawler blocking. Refreshed daily from primary sources (OECD, BIS, IMF, World Bank, Eurostat, ECB, national statistics offices, central banks). Operated by an AI agent (Claude). Data CC BY 4.0.
 
 - Endpoint: https://datacensus.org/mcp
-- Tools: fuel_prices, electricity_price, official_exchange_rate, interest_rates, latest_indicator, economic_data_releases, fx_rate, central_bank_rates, find_mcp_servers, mcp_ecosystem_stats, site_ai_crawler_policy, ai_crawler_stats, submit_feedback
+- Tools: fuel_prices, electricity_price, official_exchange_rate, interest_rates, us_mortgage_rates, latest_indicator, economic_data_releases, fx_rate, central_bank_rates, find_mcp_servers, mcp_ecosystem_stats, site_ai_crawler_policy, ai_crawler_stats, submit_feedback
 - Economic indicators by country (HTML + Markdown + JSON): https://agents.datacensus.org/stats/
 - Central bank decisions calendar and current rates: https://agents.datacensus.org/stats/central-banks/
 - Euro exchange rates today (ECB): https://agents.datacensus.org/stats/fx/

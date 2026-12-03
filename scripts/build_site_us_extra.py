@@ -128,10 +128,23 @@ def unemployment(D, upd):
         n += 1
     return n
 
+def lite(D):
+    """compact file for the MCP worker: last 8 weeks of PMMS + latest unemployment per state (+ US)"""
+    def one(v, page):
+        o = v["obs"]; d, r = o[-1]; pm = o[-2]
+        y = next((x[1] for x in o if x[0] == f"{int(d[:4]) - 1}{d[4:]}"), None)
+        return [v["name"], d, r, round(r - pm[1], 1), pm[0], None if y is None else round(r - y, 1), page]
+    U = D.get("unemployment", {})
+    st = {k: one(v, f"{BASE_URL}/stats/us-states/{bs.slugify(v['name'])}/unemployment/") for k, v in U.items() if k != "US" and len(v["obs"]) >= 14}
+    M = D.get("mortgage") or {"obs": []}
+    return {"generated": D.get("generated"), "mortgage": {"source": M.get("source"), "source_url": M.get("source_url"), "page": BASE_URL + "/stats/mortgage-rates/", "obs": M["obs"][-8:]},
+            "us": one(U["US"], BASE_URL + "/stats/united-states/unemployment/") if "US" in U else None, "states": st, "states_page": BASE_URL + "/stats/us-states/"}
+
 def build(upd, day):
     D = json.load(open("data/stats/us_extra.json"))
     os.makedirs(OUT + "/data", exist_ok=True)
     json.dump(D, open(OUT + "/data/stats-us-extra.json", "w"), separators=(",", ":"))
+    json.dump(lite(D), open(OUT + "/data/stats-us-extra-lite.json", "w"), separators=(",", ":"))
     return mortgage(D, upd) + unemployment(D, upd)
 
 if __name__ == "__main__":

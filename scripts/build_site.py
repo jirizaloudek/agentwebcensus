@@ -229,6 +229,14 @@ if os.path.exists("data/stats/electricity.json"):
     except Exception as ex:  # noqa: BLE001
         print("electricity pages skipped:", ex)
 
+# ---------- UK electricity carbon intensity (data/stats/carbon_uk.json) ----------
+if os.path.exists("data/stats/carbon_uk.json"):
+    try:
+        import build_site_carbon_uk
+        print("carbon UK pages:", build_site_carbon_uk.build(upd, day))
+    except Exception as ex:  # noqa: BLE001
+        print("carbon UK pages skipped:", ex)
+
 # ---------- daily rates: SOFR, ESTR, US Treasury yields ----------
 if os.path.exists("data/stats/rates.json"):
     try:
@@ -281,6 +289,7 @@ body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
 <li><a href="/stats/drug-shortages/">US drug shortages</a>: is a medicine in shortage? FDA status per drug (daily).</li>
 <li><a href="/mcp/servers/">Is this MCP server working?</a> Rolling check of every server in the official MCP Registry (remote endpoints and npm/PyPI packages).</li>
 <li><a href="/stats/electricity/">Day-ahead electricity prices</a> by European bidding zone, today and tomorrow.</li>
+<li><a href="/stats/carbon-intensity/uk/">Carbon intensity of UK electricity by region</a> now, with the greenest 3-hour window (Carbon Intensity API).</li>
 <li><a href="/stats/central-banks/">Central bank rate decisions</a>: current policy rates and next meeting dates.</li>
 <li><a href="/ai-crawlers/changes/">Which websites changed their AI-crawler rules this week</a>.</li></ul>
 {health_part}<p><b>New report:</b> <a href="/reports/mcp-health-2026-11/">State of remote MCP servers — November 2026</a></p><p>Look up a site: <a href="/ai-crawlers/sites/">Does a top website block AI crawlers? (A–Z)</a></p>
@@ -329,6 +338,7 @@ if ST:
         f"- [Interest rates today: SOFR, €STR, US Treasury yields]({BASE_URL}/stats/rates/) (JSON: {BASE_URL}/data/stats-rates.json)",
         f"- [Official central bank exchange rates (CNB, NBP, Bank of Canada, Norges Bank, CBRT), one page per currency pair]({BASE_URL}/stats/fx/official/) (JSON: {BASE_URL}/data/stats-cb-fx.json)",
         f"- [Electricity prices today by European bidding zone (day-ahead wholesale, EUR/MWh), one page per zone]({BASE_URL}/stats/electricity/) (JSON: {BASE_URL}/data/stats-electricity.json)",
+        f"- [Carbon intensity of UK electricity by region now (gCO2/kWh, 48 h forecast, greenest 3-hour window), one page per region]({BASE_URL}/stats/carbon-intensity/uk/) (JSON: {BASE_URL}/data/stats-carbon-uk.json)",
         f"- [Euro exchange rates today, 29 currencies, ECB reference rates]({BASE_URL}/stats/fx/) (JSON: {BASE_URL}/data/stats-fx.json)",
         f"- [New economic data releases]({BASE_URL}/stats/releases/): which countries published new inflation, rate, unemployment or GDP numbers, by day (JSON: {BASE_URL}/data/stats-releases.json)"]
 llms += ["", "## Reports", f"- [State of remote MCP servers — November 2026]({BASE_URL}/reports/mcp-health-2026-11/): liveness by age, publisher, host type; protocol versions; tools"]

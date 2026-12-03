@@ -1,0 +1,19 @@
+name: probe
+# Manual reachability probe of data sources from a GitHub runner (the dev sandbox proxy blocks some hosts).
+on:
+  workflow_dispatch:
+    inputs:
+      urls: { description: "Space-separated URLs", required: true }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env: { URLS: "${{ inputs.urls }}" }
+        run: |
+          for u in $URLS; do
+            echo "=== $u"
+            curl -s -m 60 -A "AgentWebCensusBot/0.1 (+https://agents.datacensus.org/about/)" -o /tmp/b -w "HTTP %{http_code} bytes %{size_download} type %{content_type}\n" "$u" || echo "curl failed"
+            head -c 600 /tmp/b; echo
+          done

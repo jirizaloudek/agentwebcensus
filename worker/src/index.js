@@ -1,3 +1,4 @@
+import { handleSiteRoute } from "./livecheck.js";
 // Agent Web Census MCP server: stateless Streamable HTTP (JSON responses only), no dependencies.
 const SERVER_INFO = { name: "datacensus", version: "0.3.0" };
 const SUPPORTED = ["2025-06-18", "2025-03-26", "2025-11-25"];
@@ -947,6 +948,7 @@ function classify(req, path) {
 
 export default {
   async fetch(request, env, ctx) {
+    if (new URL(request.url).hostname === "agents.datacensus.org") return handleSiteRoute(request, ctx);  // static site + live AI-crawler lookup
     const res = await inner.fetch(request, env, ctx);
     try {
       const ua = request.headers.get("user-agent") || "";

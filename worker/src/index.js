@@ -873,6 +873,8 @@ async function handleRpc(msg, env, request) {
       const args = (params.arguments && typeof params.arguments === "object") ? params.arguments : {};
       // usage metric only: tool name + argument keys + short UA; no argument values, no IP
       try { console.log("TOOL_CALL " + JSON.stringify({ tool: name, args: Object.keys(args).slice(0, 5), ua: String((request && request.headers.get("user-agent")) || "").slice(0, 40) })); } catch (_) {}
+      // tool-call metric (Analytics Engine): tool name + client UA prefix + client name from initialize is not available here; no IP, no argument values
+      try { if (env.analytics) env.analytics.writeDataPoint({ blobs: ["tool_call", name, String((request && request.headers.get("user-agent")) || "").slice(0, 60)], doubles: [1], indexes: ["tool_call"] }); } catch (_) {}
       try { return { jsonrpc: "2.0", id: msg.id, result: await h(args, env, request) }; }
       catch (e) { return { jsonrpc: "2.0", id: msg.id, result: toolError(`Tool failed: ${e.message}`) }; }
     }

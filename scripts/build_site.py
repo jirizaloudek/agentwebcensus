@@ -193,6 +193,11 @@ if os.path.exists("data/stats/fuel.json"):
     except Exception as ex:  # noqa: BLE001
         print("Italy comune fuel pages skipped:", ex)
     try:
+        import build_site_us_extra
+        print("US mortgage + state unemployment pages:", build_site_us_extra.build(upd, day))
+    except Exception as ex:  # noqa: BLE001
+        print("US extra pages skipped:", ex)
+    try:
         import build_site_drought
         print("drought pages:", build_site_drought.build(day))
     except Exception as ex:  # noqa: BLE001
@@ -266,6 +271,7 @@ body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
 <li><a href="/stats/fx/">Euro exchange rates (ECB)</a> and <a href="/stats/fx/official/">official central-bank exchange rates</a> (Czech National Bank, NBP, Bank of Canada, Norges Bank).</li>
 <li><a href="/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (weekly, official), and daily in every <a href="/stats/fuel/france/cities/">French city</a> and <a href="/stats/fuel/italy/cities/">Italian comune</a>.</li>
 <li><a href="/recalls/vehicles/">US vehicle safety recalls</a> by make, model and model year (NHTSA).</li>
+<li><a href="/stats/mortgage-rates/">US mortgage rates today</a> (Freddie Mac, weekly) and <a href="/stats/us-states/">unemployment rate by US state</a> (BLS, monthly).</li>
 <li><a href="/stats/drought/">US drought by county</a>: is your county in drought? U.S. Drought Monitor, weekly.</li>
 <li><a href="/stats/drug-shortages/">US drug shortages</a>: is a medicine in shortage? FDA status per drug (daily).</li>
 <li><a href="/mcp/servers/">Is this MCP server working?</a> Rolling check of every server in the official MCP Registry (remote endpoints and npm/PyPI packages).</li>
@@ -311,6 +317,7 @@ if ST:
         f"- [US vehicle recalls by make, model and year (NHTSA)]({BASE_URL}/recalls/vehicles/) (JSON per make: {BASE_URL}/data/recalls/toyota.json)",
         f"- [Fuel prices today in every French city (station prices from prix-carburants.gouv.fr, Licence Ouverte), one page per city]({BASE_URL}/stats/fuel/france/cities/) (JSON: {BASE_URL}/data/stats-fuel-fr.json)",
         f"- [Fuel prices today in every Italian comune (MIMIT Osservaprezzi carburanti, IODL 2.0), one page per comune]({BASE_URL}/stats/fuel/italy/cities/) (JSON: {BASE_URL}/data/stats-fuel-it.json)",
+        f"- [US mortgage rates today: 30-year and 15-year fixed (Freddie Mac PMMS, weekly)]({BASE_URL}/stats/mortgage-rates/) and [unemployment rate by US state (BLS LAUS via FRED, monthly)]({BASE_URL}/stats/us-states/) (JSON: {BASE_URL}/data/stats-us-extra.json)",
         f"- [US drought by county and state (U.S. Drought Monitor, weekly), one page per county]({BASE_URL}/stats/drought/) (JSON: {BASE_URL}/data/stats-drought.json)",
         f"- [US drug shortages: FDA status per drug, one page per drug]({BASE_URL}/stats/drug-shortages/) (JSON: {BASE_URL}/data/stats-drug-shortages.json)",
         f"- [Is <MCP server> working/available? one page per registry server: remote endpoints get an initialize check, package-only servers an npm/PyPI availability check]({BASE_URL}/mcp/servers/)",

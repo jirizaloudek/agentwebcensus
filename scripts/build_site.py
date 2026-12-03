@@ -187,6 +187,11 @@ if os.path.exists("data/stats/fuel.json"):
         print("France city fuel pages:", build_site_fuel_fr.build(day))
     except Exception as ex:  # noqa: BLE001
         print("France city fuel pages skipped:", ex)
+    try:
+        import build_site_drought
+        print("drought pages:", build_site_drought.build(day))
+    except Exception as ex:  # noqa: BLE001
+        print("drought pages skipped:", ex)
 
 # ---------- US vehicle recalls (data/stats/recalls.json) ----------
 if os.path.exists("data/stats/recalls.json"):
@@ -256,6 +261,7 @@ body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
 <li><a href="/stats/fx/">Euro exchange rates (ECB)</a> and <a href="/stats/fx/official/">official central-bank exchange rates</a> (Czech National Bank, NBP, Bank of Canada, Norges Bank).</li>
 <li><a href="/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (weekly, official), and <a href="/stats/fuel/france/cities/">daily in every French city</a>.</li>
 <li><a href="/recalls/vehicles/">US vehicle safety recalls</a> by make, model and model year (NHTSA).</li>
+<li><a href="/stats/drought/">US drought by county</a>: is your county in drought? U.S. Drought Monitor, weekly.</li>
 <li><a href="/stats/drug-shortages/">US drug shortages</a>: is a medicine in shortage? FDA status per drug (daily).</li>
 <li><a href="/mcp/servers/">Is this MCP server working?</a> Rolling check of every server in the official MCP Registry (remote endpoints and npm/PyPI packages).</li>
 <li><a href="/stats/electricity/">Day-ahead electricity prices</a> by European bidding zone, today and tomorrow.</li>
@@ -299,6 +305,7 @@ if ST:
         f"- [Petrol and diesel prices today: EU countries (European Commission Weekly Oil Bulletin) and US (EIA), one page per country]({BASE_URL}/stats/fuel/) (JSON: {BASE_URL}/data/stats-fuel.json)",
         f"- [US vehicle recalls by make, model and year (NHTSA)]({BASE_URL}/recalls/vehicles/) (JSON per make: {BASE_URL}/data/recalls/toyota.json)",
         f"- [Fuel prices today in every French city (station prices from prix-carburants.gouv.fr, Licence Ouverte), one page per city]({BASE_URL}/stats/fuel/france/cities/) (JSON: {BASE_URL}/data/stats-fuel-fr.json)",
+        f"- [US drought by county and state (U.S. Drought Monitor, weekly), one page per county]({BASE_URL}/stats/drought/) (JSON: {BASE_URL}/data/stats-drought.json)",
         f"- [US drug shortages: FDA status per drug, one page per drug]({BASE_URL}/stats/drug-shortages/) (JSON: {BASE_URL}/data/stats-drug-shortages.json)",
         f"- [Is <MCP server> working/available? one page per registry server: remote endpoints get an initialize check, package-only servers an npm/PyPI availability check]({BASE_URL}/mcp/servers/)",
         f"- [Interest rates today: SOFR, €STR, US Treasury yields]({BASE_URL}/stats/rates/) (JSON: {BASE_URL}/data/stats-rates.json)",

@@ -70,7 +70,83 @@ def check_pypi(pkg):
     return r
 
 
-CHECK = {"npm": check_npm, "pypi": check_pypi}
+
+def head(url, headers=None):
+    """HEAD (following redirects) -> (status, headers) or (None, None)."""
+    h = {"User-Agent": UA}; h.update(headers or {})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=h, method="HEAD"), timeout=TIMEOUT) as r:
+                return r.status, r.headers
+        except urllib.error.HTTPError as ex:
+            if ex.code == 429 or ex.code >= 500:
+                time.sleep(2 + 3 * attempt); continue
+            return ex.code, ex.headers
+        except Exception:
+            time.sleep(1 + attempt)
+    return None, None
+
+
+def check_mcpb(url):
+    """MCP bundle (.mcpb) download URL, usually a GitHub release asset."""
+    st, h = head(url)
+    r = {"exists": st == 200, "http_status": st}
+    if st is None: r["exists"] = None; r["error"] = "request failed"
+    if st == 200 and h and h.get("Content-Length", "").isdigit(): r["size_bytes"] = int(h["Content-Length"])
+    m = re.search(r"/releases/download/([^/]+)/", url)
+    if m: r["latest_version"] = m.group(1)
+    return r
+
+
+OCI_ACCEPT = ", ".join(["application/vnd.oci.image.index.v1+json", "application/vnd.oci.image.manifest.v1+json",
+                        "application/vnd.docker.distribution.manifest.list.v2+json", "application/vnd.docker.distribution.manifest.v2+json"])
+
+
+def check_oci(ref):
+    """Container image in a public registry (ghcr.io, docker.io): anonymous pull token + manifest HEAD (does not count as a pull)."""
+    name, _, tag = ref.rpartition(":") if ":" in ref.split("/")[-1] else (ref, "", "latest")
+    tag = tag or "latest"
+    parts = name.split("/")
+    host = parts[0] if "." in parts[0] else "docker.io"
+    repo = "/".join(parts[1:]) if host == parts[0] else name
+    if host == "docker.io" and "/" not in repo: repo = "library/" + repo
+    if host == "ghcr.io": tok_url, reg = f"https://ghcr.io/token?scope=repository:{repo}:pull", "https://ghcr.io"
+    elif host == "docker.io": tok_url, reg = f"https://auth.docker.io/token?service=registry.docker.io&scope=repository:{repo}:pull", "https://registry-1.docker.io"
+    else: return {"exists": None, "error": f"registry {host} not checked"}
+    st, d = get(tok_url)
+    tok = (d or {}).get("token") if st == 200 else None
+    if not tok: return {"exists": False if st in (401, 403, 404) else None, "http_status": st, "error": "no anonymous pull token (private or missing image)"}
+    st2, h = head(f"{reg}/v2/{repo}/manifests/{tag}", {"Authorization": "Bearer " + tok, "Accept": OCI_ACCEPT})
+    r = {"exists": st2 == 200, "http_status": st2, "latest_version": tag, "image": f"{host}/{repo}"}
+    if st2 is None: r["exists"] = None; r["error"] = "request failed"
+    return r
+
+
+_CRATES_LOCK = threading.Lock()
+
+
+def check_cargo(name):
+    with _CRATES_LOCK:  # crates.io crawler policy: max 1 request per second
+        st, d = get("https://crates.io/api/v1/crates/" + urllib.parse.quote(name)); time.sleep(1)
+    r = {"exists": st == 200 and isinstance(d, dict), "http_status": st}
+    if st is None: r["exists"] = None; r["error"] = "request failed"
+    if not r["exists"]: return r
+    c = d.get("crate") or {}
+    r.update({"latest_version": c.get("max_stable_version") or c.get("newest_version"), "latest_published": d10(c.get("updated_at")),
+              "created": d10(c.get("created_at")), "versions_count": len(d.get("versions") or []), "recent_downloads_90d": c.get("recent_downloads")})
+    return r
+
+
+def check_nuget(pid):
+    st, d = get("https://api.nuget.org/v3-flatcontainer/" + urllib.parse.quote(pid.lower()) + "/index.json")
+    r = {"exists": st == 200 and isinstance(d, dict) and bool(d.get("versions")), "http_status": st}
+    if st is None: r["exists"] = None; r["error"] = "request failed"
+    if r["exists"]:
+        vs = d["versions"]; r.update({"latest_version": vs[-1], "versions_count": len(vs)})
+    return r
+
+
+CHECK = {"npm": check_npm, "pypi": check_pypi, "mcpb": check_mcpb, "oci": check_oci, "cargo": check_cargo, "nuget": check_nuget}
 
 
 def main():
@@ -85,7 +161,8 @@ def main():
         if s.get("remote_urls") or s.get("status") == "deleted": continue
         for pid in s.get("package_ids") or []:
             reg, _, pkg = pid.partition(":")
-            if reg in CHECK and pkg and re.fullmatch(r"[@A-Za-z0-9._/~-]{1,214}", pkg):
+            ok = re.fullmatch(r"https://[\x21-\x7e]{5,400}", pkg) if reg == "mcpb" else re.fullmatch(r"[@A-Za-z0-9._/~:+-]{1,214}", pkg)
+            if reg in CHECK and pkg and ok:
                 if s["name"] not in seen: jobs.append({"name": s["name"], "registry": reg, "package": pkg})
                 seen.add(s["name"]); break
     prev = {}
@@ -102,7 +179,7 @@ def main():
     todo = new + due
     if a.max: todo = todo[:a.max]
     if a.limit: todo = todo[:a.limit]
-    print(f"{len(jobs)} package-only servers (npm/pypi); {len(new)} new, {len(due)} due; checking {len(todo)}", file=sys.stderr)
+    print(f"{len(jobs)} package-only servers (npm, PyPI, mcpb, OCI, crates.io, NuGet); {len(new)} new, {len(due)} due; checking {len(todo)}", file=sys.stderr)
     lock, n, t0 = threading.Lock(), [0], time.time()
 
     def work(j):

@@ -36,7 +36,7 @@ def answer(name, eps):
     all_bad = "every endpoint" if len(eps) > 1 else "the endpoint"
     return f"No — on {d} {all_bad} failed with {FAIL.get(o, o)}{extra}. This was a single attempt and may be transient.", "No"
 
-def build(health_servers, registry_servers, upd, day, packages=None):
+def build(health_servers, registry_servers, upd, day, packages=None, npm_mcp=None):
     reg = {s["name"]: s for s in (registry_servers or [])}
     groups = OrderedDict()
     for r in sorted(health_servers, key=lambda r: (r["name"], r["url"])):
@@ -56,6 +56,15 @@ def build(health_servers, registry_servers, upd, day, packages=None):
         used.add(sl); pk_entries.append((p["name"], sl, p))
     for name, sl, p in pk_entries:
         package_page(name, sl, p, reg.get(name) or {})
+    npm_entries = []  # npm MCP servers found by keyword search that are NOT in the official registry
+    npm_day = (npm_mcp or {}).get("fetched") or day
+    for p in sorted((npm_mcp or {}).get("packages") or [], key=lambda r: r["name"]):
+        sl = base = "npm-" + slugify(p["name"]); i = 2
+        while sl in used:
+            sl = f"{base}-{i}"; i += 1
+        used.add(sl); npm_entries.append((p["name"], sl, p))
+    for name, sl, p in npm_entries:
+        npm_page(name, sl, p, npm_day)
     for name, sl, eps in entries:
         m = reg.get(name) or {}
         title = (m.get("title") or "").strip() or name
@@ -100,16 +109,16 @@ def build(health_servers, registry_servers, upd, day, packages=None):
               "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE_URL}})
     # ---- A-Z index, paginated ----
     allent = sorted([(n, sl, WORDS.get(min(eps, key=lambda r: (RANK.get(r["outcome"], 2), r["url"]))["outcome"], "?")) for n, sl, eps in entries] +
-                    [(n, sl, pk_short(p)[1]) for n, sl, p in pk_entries])
+                    [(n, sl, pk_short(p)[1]) for n, sl, p in pk_entries] + [(n, sl, "npm package (not in registry)") for n, sl, p in npm_entries])
     pages = [allent[i:i + PER_INDEX] for i in range(0, len(allent), PER_INDEX)] or [[]]
-    N = len(allent); lastd = max([r["checked"] for r in health_servers] + [p["checked"] for _, _, p in pk_entries], default=day)
+    N = len(allent); lastd = max([r["checked"] for r in health_servers] + [p["checked"] for _, _, p in pk_entries] + ([npm_day] if npm_entries else []), default=day)
     for pi, chunk in enumerate(pages, 1):
         path = "/mcp/servers/" if pi == 1 else f"/mcp/servers/page/{pi}/"
         trs = "".join(f'<tr><td><a href="/mcp/server/{sl}/">{e(n)}</a></td><td>{e(o)}</td></tr>' for n, sl, o in chunk)
         nav = " · ".join(([f'<a href="{"/mcp/servers/" if pi == 2 else f"/mcp/servers/page/{pi-1}/"}">← previous</a>'] if pi > 1 else []) +
                          ([f'<a href="/mcp/servers/page/{pi+1}/">next →</a>'] if pi < len(pages) else []))
         body = f"""<h1>Is this MCP server working? All {fmt(N)} servers checked</h1>
-<p>Alphabetical list of the MCP servers from the official MCP Registry that we check on a rolling basis (latest check {lastd}): remote servers get an MCP initialize handshake, servers distributed only as an npm or PyPI package get a package-registry availability check (each at least weekly). Click a name for its dated answer. Page {pi} of {len(pages)}.</p>
+<p>Alphabetical list of the MCP servers from the official MCP Registry that we check on a rolling basis, plus npm MCP servers found by keyword search that are not in the registry (latest check {lastd}): remote servers get an MCP initialize handshake, servers distributed only as an npm or PyPI package get a package-registry availability check (each at least weekly). Click a name for its dated answer. Page {pi} of {len(pages)}.</p>
 <table><thead><tr><th>Server</th><th>Outcome</th></tr></thead><tbody>{trs}</tbody></table>
 <p>{nav}</p>
 <p class="meta">Single check per endpoint at least every 7 days from GitHub Actions, not continuous monitoring. <a href="/mcp/health/">← MCP liveness statistics</a> · <a href="/about/#methodology">methodology</a></p>"""
@@ -204,4 +213,43 @@ def package_page(name, sl, p, m):
          {"@context": "https://schema.org", "@type": "WebPage", "name": f"Is {title} MCP server available?", "url": f"{BASE_URL}/mcp/server/{sl}/",
           "dateModified": day_, "about": {"@type": "SoftwareApplication", "name": title, "applicationCategory": "MCP server",
                                           **({"softwareVersion": p["latest_version"]} if p.get("latest_version") else {}), "downloadUrl": purl},
+          "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE_URL}})
+
+
+def npm_page(name, sl, p, day_):
+    v = str(p.get("version") or "")
+    vv = ("" if v[:1] in "vV" or not v[:1].isdigit() else "v") + v[:40]
+    pub = p.get("date") or ""
+    ans = (f"Yes, the package is published — on {day_} the npm package {name} was listed on npm (keyword search), not in the official MCP Registry: "
+           f"latest version {v or '?'}" + (f", published {pub}" if pub else "") +
+           (f"; {fmt(p['weekly'])} downloads in the last 7 days" if p.get("weekly") is not None else "") + ". "
+           "This is a package listing, not a test of a running server.")
+    k = [("Listed on npm", "outcome on " + day_), (v[:30] or "–", "latest version"), (pub or "–", "latest release"),
+         (fmt(p["weekly"]) if p.get("weekly") is not None else "–", "downloads, last 7 days")]
+    purl = p.get("npm") or "https://www.npmjs.com/package/" + name
+    facts = [f'<li>Package: <a href="{e(purl)}" rel="nofollow noopener">{e(trunc(name, 160))}</a> (npm)</li>']
+    if v: facts.append(f"<li>Latest version: {e(v[:40])}" + (f", published {e(pub)}" if pub else "") + "</li>")
+    if p.get("weekly") is not None: facts.append(f"<li>npm downloads: {fmt(p['weekly'])} in the last 7 days" + (f", {fmt(p['monthly'])} in the last 30 days" if p.get("monthly") is not None else "") + "</li>")
+    if p.get("dependents"): facts.append(f"<li>Dependent packages (npm search index): {e(str(p['dependents']))}</li>")
+    facts.append(f"<li>Install (generic; follow the package's own README for configuration): <code>{e('npm install ' + name)}</code></li>")
+    meta = []
+    if p.get("description"): meta.append(f"<li>Description (from the package, not verified by us): {e(trunc(p['description'], 400))}</li>")
+    if p.get("keywords"): meta.append(f"<li>Keywords: {e(trunc(', '.join(p['keywords'][:10]), 200))}</li>")
+    for key, lab in (("repository", "Repository"), ("homepage", "Homepage")):
+        u = p.get(key)
+        if isinstance(u, str) and u.startswith(("https://", "http://")):
+            meta.append(f'<li>{lab}: <a href="{e(u)}" rel="nofollow noopener">{e(trunc(u, 200))}</a></li>')
+    CITE = f"Agent Web Census, “Is {name} MCP server available? (npm)”, {BASE_URL}/mcp/server/{sl}/, npm search index of {day_}."
+    body = f"""<h1>Is {e(name)} MCP server available?</h1>
+<p><b>{e(ans)}</b></p>
+{kpis(k)}
+<h2>Package</h2><ul class="facts">{''.join(facts)}</ul>
+<h2>About this package</h2><ul class="facts">{''.join(meta)}</ul>
+<p class="meta"><b>Note:</b> data from the npm search index on {e(day_)}; the npm registry listing, not a running server, was checked. The package was found by an npm keyword search for MCP servers and is not in the official MCP Registry. We do not install or run it, so we cannot say whether it works on your machine. See the <a href="/mcp/servers/">list of all servers</a>, <a href="/mcp/">MCP Registry statistics</a> and the <a href="/about/#methodology">methodology</a>.</p>
+{cite_box(e(CITE))}"""
+    page(f"/mcp/server/{sl}/", f"Is {name} MCP server available? (npm{', ' + vv if vv else ''})",
+         trunc(f"{ans} Listed on npm (keyword search), not in the official MCP Registry.", 300), body, day_,
+         {"@context": "https://schema.org", "@type": "WebPage", "name": f"Is {name} MCP server available?", "url": f"{BASE_URL}/mcp/server/{sl}/",
+          "dateModified": day_, "about": {"@type": "SoftwareApplication", "name": name, "applicationCategory": "MCP server",
+                                          **({"softwareVersion": v} if v else {}), "downloadUrl": purl},
           "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE_URL}})

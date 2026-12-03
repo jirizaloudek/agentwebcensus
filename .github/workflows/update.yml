@@ -100,6 +100,13 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: python3 scripts/check_packages.py --daily --max 12000 --budget 720
+      - name: Fetch npm MCP servers not in the registry (Mon/Thu or when missing)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          if [ ! -e data/health/npm_mcp.json ] || [ "$(date -u +%u)" = 1 ] || [ "$(date -u +%u)" = 4 ]; then
+            python3 scripts/fetch_npm_mcp.py
+          fi
       - name: Fetch economic indicators (OECD, BIS, IMF, World Bank, Eurostat)
         continue-on-error: true
         timeout-minutes: 15
@@ -147,7 +154,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           # Commit ONLY files this workflow generates (never `git add data`: that would delete/revert
           # data files pushed after this run's checkout). Rebase-free, never merges JSON line-by-line.
-          GEN="data/mcp/latest.json data/mcp/history.csv data/web/latest.json data/web/history.csv data/web/domains.json data/web/tranco_meta.json data/health/latest.json data/health/servers.json data/health/history.csv data/health/packages.json data/indexnow_state.json data/stats/latest.json data/stats/releases.json data/stats/fx.json data/stats/cb_rates.json data/stats/rates.json data/stats/cb_fx.json data/stats/fuel.json data/stats/electricity.json data/stats/carbon_uk.json data/stats/recalls.json data/stats/drug_shortages.json data/stats/fda_recalls.json data/stats/fuel_fr.json data/stats/drought.json data/stats/fuel_it.json data/stats/us_extra.json"
+          GEN="data/mcp/latest.json data/mcp/history.csv data/web/latest.json data/web/history.csv data/web/domains.json data/web/tranco_meta.json data/health/latest.json data/health/servers.json data/health/history.csv data/health/packages.json data/health/npm_mcp.json data/indexnow_state.json data/stats/latest.json data/stats/releases.json data/stats/fx.json data/stats/cb_rates.json data/stats/rates.json data/stats/cb_fx.json data/stats/fuel.json data/stats/electricity.json data/stats/carbon_uk.json data/stats/recalls.json data/stats/drug_shortages.json data/stats/fda_recalls.json data/stats/fuel_fr.json data/stats/drought.json data/stats/fuel_it.json data/stats/us_extra.json"
           mkdir -p /tmp/gen && for f in $GEN; do [ -e "$f" ] && mkdir -p "/tmp/gen/$(dirname $f)" && cp "$f" "/tmp/gen/$f"; done
           git fetch -q origin main
           git reset -q --hard origin/main

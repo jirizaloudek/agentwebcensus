@@ -11,7 +11,7 @@ import argparse, datetime, json, os, re, sys, threading, time, urllib.parse, url
 from concurrent.futures import ThreadPoolExecutor
 
 UA = "AgentWebCensusBot/0.1 (+https://agents.datacensus.org/about/; MCP package availability check, each package at most once a week)"
-TIMEOUT, CONC, CAP = 20, 16, 8 * 1024 * 1024
+TIMEOUT, CONC, CAP = 15, 32, 8 * 1024 * 1024
 TODAY = datetime.date.today().isoformat()
 
 

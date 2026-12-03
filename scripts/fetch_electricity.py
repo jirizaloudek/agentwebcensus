@@ -35,7 +35,12 @@ def offset(ts):
 
 def fetch(bzn, start, end):
     url = f"https://api.energy-charts.info/price?bzn={bzn}&start={start}&end={end}"
-    d = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read())
+    for attempt in range(4):  # the API rate-limits bursts (HTTP 429): back off and retry
+        try:
+            d = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()); break
+        except urllib.error.HTTPError as ex:
+            if ex.code != 429 or attempt == 3: raise
+            time.sleep(15 * (attempt + 1))
     if d.get("unit") != "EUR / MWh": raise ValueError("unexpected unit " + str(d.get("unit")))
     if "CC BY 4.0" not in (d.get("license_info") or ""): raise ValueError("licence not CC BY 4.0: " + str(d.get("license_info")))
     hours = {}  # unix hour start -> [values]
@@ -69,7 +74,7 @@ if __name__ == "__main__":
         except Exception as ex:  # noqa: BLE001
             print(f"electricity {bzn} failed:", ex)
             if bzn in old.get("zones", {}): out[bzn] = old["zones"][bzn]
-        time.sleep(1)
+        time.sleep(4)
     if ok < 3:
         print("electricity: too few zones, keeping old file"); sys.exit(0)
     json.dump({"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "unit": "EUR/MWh", "timezone": "CET/CEST (Europe/Berlin)",

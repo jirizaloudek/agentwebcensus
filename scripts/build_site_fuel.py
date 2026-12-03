@@ -65,6 +65,8 @@ def build(upd, day):
                               eur(C[code]["lpg"][dd]) if dd in C[code].get("lpg", {}) else "–"])
             chart = bs.chart(ser(code, "euro95"), f"Petrol price in {name}, EUR per litre", "EUR")
             title = f"Petrol and diesel prices in {name} today (week of {wk})"
+            if code == "FR" and os.path.exists("data/stats/fuel_fr.json"):
+                chart += '<p><b>By city:</b> <a href="/stats/fuel/france/cities/">fuel prices today in every French city (5,000+ towns, station prices from prix-carburants.gouv.fr)</a>.</p>'
             stats_link = f' · <a href="/stats/{slug}/">{e(name)}: inflation, interest rates, GDP</a>' if code in iso2slug else ""
             src = f'Source: <a href="{e(eu["source_url"])}">{e(eu["source"])}</a>. {EULIC} {NOTE}'
             body = (f"<h1>{e(title)}</h1><p>{e(facts[0])}</p><ul class=\"facts\">" + "".join(f"<li>{e(x)}</li>" for x in facts) + "</ul>" + chart +

@@ -36,7 +36,7 @@ def answer(name, eps):
     all_bad = "every endpoint" if len(eps) > 1 else "the endpoint"
     return f"No — on {d} {all_bad} failed with {FAIL.get(o, o)}{extra}. This was a single attempt and may be transient.", "No"
 
-def build(health_servers, registry_servers, upd, day):
+def build(health_servers, registry_servers, upd, day, packages=None):
     reg = {s["name"]: s for s in (registry_servers or [])}
     groups = OrderedDict()
     for r in sorted(health_servers, key=lambda r: (r["name"], r["url"])):
@@ -47,6 +47,15 @@ def build(health_servers, registry_servers, upd, day):
         while sl in used:
             sl = f"{base}-{i}"; i += 1
         used.add(sl); entries.append((name, sl, eps))
+    pk_entries = []  # package-only servers (no remote endpoint): availability of the npm/PyPI package
+    for p in sorted(packages or [], key=lambda r: r["name"]):
+        if p["name"] in groups: continue
+        sl = base = slugify(p["name"]); i = 2
+        while sl in used:
+            sl = f"{base}-{i}"; i += 1
+        used.add(sl); pk_entries.append((p["name"], sl, p))
+    for name, sl, p in pk_entries:
+        package_page(name, sl, p, reg.get(name) or {})
     for name, sl, eps in entries:
         m = reg.get(name) or {}
         title = (m.get("title") or "").strip() or name
@@ -90,18 +99,93 @@ def build(health_servers, registry_servers, upd, day):
               "dateModified": day_, "about": {"@type": "SoftwareApplication", "name": title, "applicationCategory": "MCP server"},
               "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE_URL}})
     # ---- A-Z index, paginated ----
-    pages = [entries[i:i + PER_INDEX] for i in range(0, len(entries), PER_INDEX)] or [[]]
-    N = len(entries); lastd = max((r["checked"] for r in health_servers), default=day)
+    allent = sorted([(n, sl, WORDS.get(min(eps, key=lambda r: (RANK.get(r["outcome"], 2), r["url"]))["outcome"], "?")) for n, sl, eps in entries] +
+                    [(n, sl, pk_short(p)[1]) for n, sl, p in pk_entries])
+    pages = [allent[i:i + PER_INDEX] for i in range(0, len(allent), PER_INDEX)] or [[]]
+    N = len(allent); lastd = max([r["checked"] for r in health_servers] + [p["checked"] for _, _, p in pk_entries], default=day)
     for pi, chunk in enumerate(pages, 1):
         path = "/mcp/servers/" if pi == 1 else f"/mcp/servers/page/{pi}/"
-        trs = "".join(f'<tr><td><a href="/mcp/server/{sl}/">{e(n)}</a></td><td>{WORDS.get(min(eps, key=lambda r: (RANK.get(r["outcome"], 2), r["url"]))["outcome"], "?")}</td></tr>' for n, sl, eps in chunk)
+        trs = "".join(f'<tr><td><a href="/mcp/server/{sl}/">{e(n)}</a></td><td>{e(o)}</td></tr>' for n, sl, o in chunk)
         nav = " · ".join(([f'<a href="{"/mcp/servers/" if pi == 2 else f"/mcp/servers/page/{pi-1}/"}">← previous</a>'] if pi > 1 else []) +
                          ([f'<a href="/mcp/servers/page/{pi+1}/">next →</a>'] if pi < len(pages) else []))
-        body = f"""<h1>Is this MCP server working? All {fmt(N)} remote servers checked</h1>
-<p>Alphabetical list of the remote MCP servers from the official MCP Registry that our rolling liveness check (every endpoint at least weekly) tested (latest check {lastd}). Click a name for its dated answer. Page {pi} of {len(pages)}.</p>
+        body = f"""<h1>Is this MCP server working? All {fmt(N)} servers checked</h1>
+<p>Alphabetical list of the MCP servers from the official MCP Registry that we check on a rolling basis (latest check {lastd}): remote servers get an MCP initialize handshake, servers distributed only as an npm or PyPI package get a package-registry availability check (each at least weekly). Click a name for its dated answer. Page {pi} of {len(pages)}.</p>
 <table><thead><tr><th>Server</th><th>Outcome</th></tr></thead><tbody>{trs}</tbody></table>
 <p>{nav}</p>
 <p class="meta">Single check per endpoint at least every 7 days from GitHub Actions, not continuous monitoring. <a href="/mcp/health/">← MCP liveness statistics</a> · <a href="/about/#methodology">methodology</a></p>"""
-        page(path, f"Is this MCP server working? Status of {fmt(N)} remote MCP servers" + (f" (page {pi})" if pi > 1 else ""),
-             f"Alphabetical list of {fmt(N)} remote MCP servers from the official registry with the result of our rolling liveness check ({lastd}).", body, lastd)
+        page(path, f"Is this MCP server working? Status of {fmt(N)} MCP servers" + (f" (page {pi})" if pi > 1 else ""),
+             f"Alphabetical list of {fmt(N)} MCP servers (remote endpoints and npm/PyPI packages) from the official registry with the result of our rolling liveness check ({lastd}).", body, lastd)
     return N
+
+
+PKG_URL = {"npm": "https://www.npmjs.com/package/{}", "pypi": "https://pypi.org/project/{}/"}
+PKG_NAME = {"npm": "npm", "pypi": "PyPI"}
+
+
+def pk_short(p):
+    if p.get("exists") and p.get("deprecated"): return "Deprecated", "Package deprecated" if p["registry"] == "npm" else "Package yanked"
+    if p.get("exists"): return "Yes", "Package available"
+    if p.get("exists") is False and p.get("http_status") == 404: return "No", "Package not found"
+    return "Unknown", "Check failed"
+
+
+def pk_answer(p):
+    R, pkg, d = PKG_NAME[p["registry"]], p["package"], p["checked"]
+    if p.get("exists"):
+        s = f"on {d} the {R} package {pkg} was available: latest version {p.get('latest_version')}"
+        if p.get("latest_published"): s += f", published {p['latest_published']}"
+        s += f" ({p.get('versions_count')} version{'s' if p.get('versions_count') != 1 else ''} since {p.get('created') or '?'})"
+        if p.get("weekly_downloads") is not None: s += f"; {fmt(p['weekly_downloads'])} npm downloads in the last 7 days"
+        s += "."
+        if p.get("deprecated"):
+            return ("Probably not — " if p["registry"] == "npm" else "Probably not — ") + s[0].upper() + s[1:] + (" Its latest version is marked deprecated by the author." if p["registry"] == "npm" else " All files of its latest release are yanked.")
+        return "Yes, the package is published — " + s + " This server has no hosted endpoint; it runs locally on your machine."
+    if p.get("exists") is False and p.get("http_status") == 404:
+        return f"No — on {d} the {R} package {pkg} listed in the MCP Registry was not found (HTTP 404){' (it was unpublished)' if p.get('unpublished') else ''}, so this server cannot be installed from {R} as registered."
+    return f"Unknown — on {d} the {R} registry did not answer our request for {pkg}{' (HTTP ' + str(p['http_status']) + ')' if p.get('http_status') else ''}; we will retry on the next check."
+
+
+def package_page(name, sl, p, m):
+    title = (m.get("title") or "").strip() or name
+    R, pkg, day_ = PKG_NAME[p["registry"]], p["package"], p["checked"]
+    ans = pk_answer(p); short = pk_short(p)
+    purl = PKG_URL[p["registry"]].format(pkg)
+    k = [(short[1], "outcome on " + day_), (p.get("latest_version") or "–", "latest version"), (p.get("latest_published") or "–", "latest release"),
+         (p.get("weekly_downloads") if p.get("weekly_downloads") is not None else (p.get("versions_count") or "–"),
+          "downloads, last 7 days" if p.get("weekly_downloads") is not None else "versions published")]
+    facts = [f'<li>Package: <a href="{e(purl)}" rel="nofollow noopener">{e(pkg)}</a> on {R}</li>']
+    for key, lab in (("latest_version", "Latest version"), ("latest_published", "Latest version published"), ("created", "First published on " + R),
+                     ("versions_count", "Versions published"), ("license", "License (as declared in the package)"), ("node_engine", "Node.js engine requirement"),
+                     ("requires_python", "Python requirement")):
+        if p.get(key) not in (None, ""): facts.append(f"<li>{lab}: {e(fmt(p[key]) if isinstance(p[key], int) else str(p[key]))}</li>")
+    if p.get("weekly_downloads") is not None: facts.append(f"<li>npm downloads, last 7 days: {fmt(p['weekly_downloads'])} (api.npmjs.org)</li>")
+    if p.get("exists"):
+        cmd = (f"npx -y {pkg}" if p.get("has_bin") else f"npm install {pkg}") if p["registry"] == "npm" else f"pip install {pkg}"
+        facts.append(f"<li>Install (generic; follow the server's own README for configuration): <code>{e(cmd)}</code></li>")
+    meta = [f"<li>Registry name: <code>{e(name)}</code></li>"]
+    if m.get("description"): meta.append(f"<li>Description (from the registry, not verified by us): {e(trunc(m['description']))}</li>")
+    v = m.get("repository")
+    if isinstance(v, str) and v.startswith(("https://", "http://")):
+        meta.append(f'<li>Repository: <a href="{e(v)}" rel="nofollow noopener">{e(trunc(v, 200))}</a></li>')
+    if m.get("first_published"): meta.append(f"<li>First listed in the MCP Registry: {e(m['first_published'])}; registry versions: {e(str(m.get('versions', '?')))}</li>")
+    from urllib.parse import quote
+    meta.append(f'<li><a href="https://registry.modelcontextprotocol.io/v0/servers?search={quote(name, safe="")}" rel="nofollow noopener">Look up in the official MCP Registry</a></li>')
+    prevh = ""
+    if p.get("prev_checked"):
+        ch = "unchanged" if p.get("prev_version") == p.get("latest_version") and p.get("prev_exists") == p.get("exists") else "changed"
+        pv = f"version {p['prev_version']}" if p.get("prev_version") else ("available" if p.get("prev_exists") else "not available")
+        prevh = f"<p>Previous check on {e(p['prev_checked'])}: {e(pv)} ({ch}).</p>"
+    CITE = f"Agent Web Census, “Is {title} MCP server available?”, {BASE_URL}/mcp/server/{sl}/, package check of {day_}."
+    body = f"""<h1>Is {e(title)} MCP server available?</h1>
+<p><b>{e(ans)}</b></p>{prevh}
+{kpis(k)}
+<h2>Package check</h2><ul class="facts">{''.join(facts)}</ul>
+<h2>About this server</h2><ul class="facts">{''.join(meta)}</ul>
+<p class="meta"><b>Note:</b> this server is listed in the official MCP Registry only as an installable {R} package (no hosted endpoint), so we check the package, not a running server: one metadata request to the {R} registry{' plus the npm download counter' if p['registry'] == 'npm' else ''}, repeated at least every 7 days. We do not install or run the package, so we cannot say whether it works on your machine. See the <a href="/mcp/servers/">list of all checked servers</a>, <a href="/mcp/">MCP Registry statistics</a> and the <a href="/about/#methodology">methodology</a>.</p>
+{cite_box(e(CITE))}"""
+    page(f"/mcp/server/{sl}/", f"Is {title} MCP server available? ({short[1]}, {('v' + str(p['latest_version']) + ', ') if p.get('latest_version') else ''}checked {day_})",
+         trunc(f"{ans} Weekly {R} package check of the MCP server {name} from the official MCP Registry.", 300), body, day_,
+         {"@context": "https://schema.org", "@type": "WebPage", "name": f"Is {title} MCP server available?", "url": f"{BASE_URL}/mcp/server/{sl}/",
+          "dateModified": day_, "about": {"@type": "SoftwareApplication", "name": title, "applicationCategory": "MCP server",
+                                          **({"softwareVersion": p["latest_version"]} if p.get("latest_version") else {}), "downloadUrl": purl},
+          "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE_URL}})

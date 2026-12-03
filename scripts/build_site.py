@@ -143,7 +143,8 @@ if os.path.exists("data/health/latest.json"):
     build_site_health.build(json.load(open("data/health/latest.json")), json.load(open("data/health/servers.json")), upd, day)
     if os.path.exists("data/health/servers.json"):
         import build_site_servers
-        build_site_servers.build(json.load(open("data/health/servers.json")), SV if os.path.exists("data/mcp/servers.json") else [], upd, day)
+        build_site_servers.build(json.load(open("data/health/servers.json")), SV if os.path.exists("data/mcp/servers.json") else [], upd, day,
+                                 json.load(open("data/health/packages.json")) if os.path.exists("data/health/packages.json") else None)
 
 # ---------- reports (static analyses) ----------
 if os.path.exists("data/reports/mcp-health-2026-11.json"):
@@ -181,6 +182,11 @@ if os.path.exists("data/stats/fuel.json"):
         print("fuel pages:", build_site_fuel.build(upd, day))
     except Exception as ex:  # noqa: BLE001
         print("fuel pages skipped:", ex)
+    try:
+        import build_site_fuel_fr
+        print("France city fuel pages:", build_site_fuel_fr.build(day))
+    except Exception as ex:  # noqa: BLE001
+        print("France city fuel pages skipped:", ex)
 
 # ---------- US vehicle recalls (data/stats/recalls.json) ----------
 if os.path.exists("data/stats/recalls.json"):
@@ -189,6 +195,11 @@ if os.path.exists("data/stats/recalls.json"):
         print("recalls pages:", build_site_recalls.build(upd, day))
     except Exception as ex:  # noqa: BLE001
         print("recalls pages skipped:", ex)
+    try:
+        import build_site_shortages
+        print("drug shortage pages:", build_site_shortages.build(upd, day))
+    except Exception as ex:  # noqa: BLE001
+        print("drug shortage pages skipped:", ex)
 
 # ---------- day-ahead electricity prices (data/stats/electricity.json) ----------
 if os.path.exists("data/stats/electricity.json"):
@@ -243,8 +254,10 @@ body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
 <h2>Today's official numbers</h2><ul class="facts">
 <li><a href="/stats/rates/">Interest rates today</a>: SOFR, €STR, US Treasury yields 3M–30Y (daily).</li>
 <li><a href="/stats/fx/">Euro exchange rates (ECB)</a> and <a href="/stats/fx/official/">official central-bank exchange rates</a> (Czech National Bank, NBP, Bank of Canada, Norges Bank).</li>
-<li><a href="/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (weekly, official).</li>
+<li><a href="/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (weekly, official), and <a href="/stats/fuel/france/cities/">daily in every French city</a>.</li>
 <li><a href="/recalls/vehicles/">US vehicle safety recalls</a> by make, model and model year (NHTSA).</li>
+<li><a href="/stats/drug-shortages/">US drug shortages</a>: is a medicine in shortage? FDA status per drug (daily).</li>
+<li><a href="/mcp/servers/">Is this MCP server working?</a> Rolling check of every server in the official MCP Registry (remote endpoints and npm/PyPI packages).</li>
 <li><a href="/stats/electricity/">Day-ahead electricity prices</a> by European bidding zone, today and tomorrow.</li>
 <li><a href="/stats/central-banks/">Central bank rate decisions</a>: current policy rates and next meeting dates.</li>
 <li><a href="/ai-crawlers/changes/">Which websites changed their AI-crawler rules this week</a>.</li></ul>
@@ -285,6 +298,9 @@ if ST:
         f"- [Central bank rate decisions: calendar of next meetings + current policy rates (Fed, ECB, BoE, BoJ, ...)]({BASE_URL}/stats/central-banks/) (JSON: {BASE_URL}/data/stats-central-banks.json)",
         f"- [Petrol and diesel prices today: EU countries (European Commission Weekly Oil Bulletin) and US (EIA), one page per country]({BASE_URL}/stats/fuel/) (JSON: {BASE_URL}/data/stats-fuel.json)",
         f"- [US vehicle recalls by make, model and year (NHTSA)]({BASE_URL}/recalls/vehicles/) (JSON per make: {BASE_URL}/data/recalls/toyota.json)",
+        f"- [Fuel prices today in every French city (station prices from prix-carburants.gouv.fr, Licence Ouverte), one page per city]({BASE_URL}/stats/fuel/france/cities/) (JSON: {BASE_URL}/data/stats-fuel-fr.json)",
+        f"- [US drug shortages: FDA status per drug, one page per drug]({BASE_URL}/stats/drug-shortages/) (JSON: {BASE_URL}/data/stats-drug-shortages.json)",
+        f"- [Is <MCP server> working/available? one page per registry server: remote endpoints get an initialize check, package-only servers an npm/PyPI availability check]({BASE_URL}/mcp/servers/)",
         f"- [Interest rates today: SOFR, €STR, US Treasury yields]({BASE_URL}/stats/rates/) (JSON: {BASE_URL}/data/stats-rates.json)",
         f"- [Official central bank exchange rates (CNB, NBP, Bank of Canada, Norges Bank, CBRT), one page per currency pair]({BASE_URL}/stats/fx/official/) (JSON: {BASE_URL}/data/stats-cb-fx.json)",
         f"- [Electricity prices today by European bidding zone (day-ahead wholesale, EUR/MWh), one page per zone]({BASE_URL}/stats/electricity/) (JSON: {BASE_URL}/data/stats-electricity.json)",

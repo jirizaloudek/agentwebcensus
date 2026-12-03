@@ -75,9 +75,10 @@ def build(W, domains, upd, day):
             short = "No"
         if nf and d["s"]:
             ans += " It also has a blanket rule blocking all other crawlers."
-        rows = []
+        rows, unnamed = [], []
         for b in cat:
             c = bm.get(b)
+            if c is None: unnamed.append(b); continue  # compact: only crawlers named in robots.txt get a row
             rows.append([b, cat[b]["operator"], cat[b]["purpose"] + (" (comparison, not AI)" if b not in ai else ""), WORDS.get(c, NOT_NAMED)])
         cs = d.get("cs")
         cs_txt = ", ".join(f"{k}={v}" for k, v in sorted(cs.items())) if cs else "none found"
@@ -93,8 +94,8 @@ def build(W, domains, upd, day):
         body = f"""<h1>Does {e(dom)} block AI crawlers?</h1>
 <p><b>{e(ans)}</b></p>
 {kpis([(f"#{d['r']}", "Tranco rank"), (nf, f"of {len(ai)} AI crawlers blocked site-wide"), (np_ + na, "partially restricted or explicitly allowed"), ("yes" if d["l"] else "no", "llms.txt present (format check)")])}
-<h2>Status of each crawler</h2>{table(['Crawler','Operator','Purpose','Status in robots.txt'], rows)}
-<p class="meta">“Not named” means no group in the robots.txt names the crawler, so the <code>User-agent: *</code> rules apply{' (here the * group blocks the whole site)' if d['s'] else ''}.</p>
+<h2>Status of each crawler</h2>{table(['Crawler','Operator','Purpose','Status in robots.txt'], rows) if rows else ''}
+<p>{"Not named" if rows else "None of the tracked crawlers is named"}{(' (the <code>User-agent: *</code> rules apply' + (', which block the whole site' if d['s'] else '') + '): ' + e(', '.join(unnamed)) + '.') if unnamed else '.'}</p>
 <h2>Other signals</h2><ul class="facts"><li>llms.txt: {llms}.</li><li>Content-Signal directive (Cloudflare): {e(cs_txt)}.</li><li>Blanket block of all bots (<code>User-agent: *</code> / <code>Disallow: /</code>): {'yes' if d['s'] else 'no'}.</li><li>AI crawlers named in robots.txt: {d['n']} of {len(ai)}.</li>
 <li>Live file: <a href="https://{e(dom)}/robots.txt" rel="nofollow noopener">https://{e(dom)}/robots.txt</a></li></ul>
 {exc}

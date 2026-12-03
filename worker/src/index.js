@@ -1,4 +1,4 @@
-import { handleSiteRoute } from "./livecheck.js";
+import { handleSiteRoute, liveCheck } from "./livecheck.js";
 // Agent Web Census MCP server: stateless Streamable HTTP (JSON responses only), no dependencies.
 const SERVER_INFO = { name: "datacensus", version: "0.3.0" };
 const SUPPORTED = ["2025-06-18", "2025-03-26", "2025-11-25"];
@@ -48,7 +48,7 @@ const TOOLS = [
   {
     name: "site_ai_crawler_policy",
     description:
-      "Which AI crawlers does a website block in robots.txt? Looks up a domain in our scan of the top 10,000 websites (Tranco list) and returns, per AI bot (GPTBot, ClaudeBot, Google-Extended, PerplexityBot, ...), whether it is blocked, partly restricted or explicitly allowed, plus llms.txt presence.",
+      "Which AI crawlers does a website block in robots.txt? Looks up a domain in our weekly scan of the top 50,000 websites (Tranco list) — any other domain is checked live — and returns, per AI bot (GPTBot, ClaudeBot, Google-Extended, PerplexityBot, ...), whether it is blocked, partly restricted or explicitly allowed, plus llms.txt presence.",
     inputSchema: {
       type: "object",
       properties: { domain: { type: "string", description: "Domain or URL, e.g. 'nytimes.com' or 'https://www.nytimes.com/section'." } },
@@ -394,9 +394,11 @@ async function siteAiCrawlerPolicy(args, env) {
   const idx = await loadData(env, `sites/${/^[a-z0-9]$/.test(c0) ? c0 : "_"}.json`);  // errors propagate: never claim "not in scan" when data failed to load
   const row = idx.domains[domain];
   if (!row) {
+    const live = await liveCheck(domain, true);  // not in the weekly scan: one live robots.txt (+ llms.txt) request
+    if (live) return asText(`${live.answer} (Live check: ${domain} is not in our weekly scan of the top websites.) Page: https://agents.datacensus.org/ai-crawlers/site/${domain}/ ${ATTRIBUTION}.`, live);
     return asText(
-      `${domain} is not in our scan of the top 10,000 websites (scan date ${idx.date}). Fetch https://${domain}/robots.txt yourself and look for user-agents such as GPTBot, ClaudeBot, Google-Extended, PerplexityBot. ${ATTRIBUTION}.`,
-      { domain, in_scan: false, scan_date: idx.date, suggestion: `https://${domain}/robots.txt` }
+      `${domain} is not in our weekly scan (scan date ${idx.date}) and did not answer a live request for robots.txt (DNS or connection failure). ${ATTRIBUTION}.`,
+      { domain, in_scan: false, scan_date: idx.date, reachable: false }
     );
   }
   const [rank, rb, flags, ...bots] = row;

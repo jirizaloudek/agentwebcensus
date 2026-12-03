@@ -69,7 +69,7 @@ function html(dom, title, desc, body, day) {
 <footer>Agent Web Census is built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. All data is open (CC BY 4.0).</footer></body></html>`;
 }
 
-export async function liveCheck(dom) {
+export async function liveCheck(dom, raw = false) {
   const now = new Date().toISOString(); const day = now.slice(0, 16).replace("T", " ");
   let host = dom, rb = await get(`https://${dom}/robots.txt`);
   if ((rb.status === 0 || rb.status === 530) && !dom.startsWith("www.")) { const r2 = await get(`https://www.${dom}/robots.txt`); if (r2.status) { host = "www." + dom; rb = r2; } }
@@ -80,11 +80,11 @@ export async function liveCheck(dom) {
   const head = `<h1>Does ${esc(dom)} block AI crawlers?</h1>`;
   const live = `<li>Live file: <a href="https://${esc(host)}/robots.txt" rel="nofollow noopener">https://${esc(host)}/robots.txt</a> (HTTP ${rb.status})</li><li>llms.txt: ${llms ? "present (format check)" : "not found"}.</li>`;
   const note = `<p class="meta"><b>Note:</b> ${esc(dom)} is not in our weekly scan of the Tranco top 50,000, so this answer comes from a single live request made when this page was opened, identifying as a bot. robots.txt is a voluntary standard (RFC 9309) and a site may also block bots by other means. See <a href="/ai-crawlers/">AI crawler statistics</a> and the <a href="/about/#methodology">methodology</a>.</p>`;
-  let ans, short, rows = "";
+  let ans, short, rows = "", st = null, star = false;
   if (rb.status === 200 && rb.body.trim() && !looksHtml(rb.body)) {
     const g = parseRobots(rb.body);
-    const star = (() => { const r = rulesFor(g, "*"); return !!r && classifyRules(r) === "F"; })();
-    const st = {}; for (const b of Object.keys(BOTS)) { const r = rulesFor(g, b.toLowerCase()); st[b] = r ? classifyRules(r) : ""; }
+    star = (() => { const r = rulesFor(g, "*"); return !!r && classifyRules(r) === "F"; })();
+    st = {}; for (const b of Object.keys(BOTS)) { const r = rulesFor(g, b.toLowerCase()); st[b] = r ? classifyRules(r) : ""; }
     const nf = AI.filter((b) => st[b] === "F").length, np = AI.filter((b) => st[b] === "P").length, na = AI.filter((b) => st[b] === "A").length;
     const named = ["GPTBot", "ClaudeBot"].filter((b) => st[b] === "F");
     if (nf) { ans = `Yes — on ${day} UTC, ${dom}'s robots.txt blocked ${nf} of the ${AI.length} AI crawlers we track site-wide${named.length ? ", including " + named.join(" and ") : ""}.`; short = "Yes"; }
@@ -99,6 +99,11 @@ export async function liveCheck(dom) {
     ans = `Probably not — on ${day} UTC, ${dom}/robots.txt returned content that is not a valid robots.txt (e.g. an HTML page), so it contains no rules for AI crawlers.`; short = "No (no valid robots.txt)";
   } else {
     ans = `Unclear — on ${day} UTC, ${dom} answered our request for robots.txt with HTTP ${rb.status}, so we could not read its rules. A 401/403/429 usually means bot protection that often affects AI crawlers too.`; short = `Unclear (HTTP ${rb.status})`;
+  }
+  if (raw) {
+    const W = { F: "blocked site-wide", P: "partially restricted", A: "explicitly allowed" };
+    return { domain: dom, in_scan: false, live_check_utc: day, robots_txt_http_status: rb.status, star_blocks_all: star, llms_txt: llms, answer: ans,
+      bots: st ? Object.fromEntries(Object.entries(st).filter(([, v]) => v).map(([b, v]) => [b, W[v]])) : null };
   }
   const body = `${head}<p><b>${esc(ans)}</b></p>${rows}<h2>Signals</h2><ul class="facts">${live}</ul>${note}`;
   return html(dom, `Does ${dom} block AI crawlers? ${short} (live check)`, ans.slice(0, 300), body, day);

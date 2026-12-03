@@ -87,6 +87,11 @@ def build(day):
         if c["s"] in S: bys.setdefault(c["s"], []).append(fp)
     key = lambda fp: (-C[fp]["w"][0][1], -C[fp]["w"][0][2], -C[fp]["w"][0][3], -C[fp]["w"][0][4], C[fp]["n"], fp)
     for st in bys: bys[st].sort(key=key)
+    # compact file for the MCP worker: fips -> [county, ST, D0+, D1+, D2+, D3+, D4+, D1+ 4 weeks ago, page]
+    lite = {"map_date": mapd, "d4_date": d4s, "states": {k: v["name"] for k, v in S.items()},
+            "counties": {fp: [c["n"], c["s"]] + list(c["w"][0] or [None] * 5) + [(c["w"][i4] or [None, None])[1] if i4 else None, cp(fp)]
+                         for fp, c in C.items() if c["s"] in S and c["w"] and c["w"][0]}}
+    json.dump(lite, open(OUT + "/data/stats-drought-lite.json", "w"), separators=(",", ":"))
 
     # ---- county pages ----
     for fp, c in sorted(C.items()):

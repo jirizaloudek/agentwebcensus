@@ -132,6 +132,19 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
+    name: "us_drought",
+    description:
+      "Is a US county in drought? Latest weekly U.S. Drought Monitor map (NDMC/USDA/NOAA, published Thursdays): share of the county's area in each category D0 (abnormally dry) to D4 (exceptional drought), cumulative, plus the change vs 4 weeks earlier. Use for 'is Los Angeles County in drought', 'drought in Travis County Texas', 'drought status Harris County'. Give county (and state for disambiguation); without county returns the worst-affected counties of the state.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        county: { type: "string", description: "County name, e.g. 'Los Angeles', 'Harris County', 'Miami-Dade'." },
+        state: { type: "string", description: "US state 2-letter code or name, e.g. CA, Texas." },
+      },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
     name: "fuel_prices",
     description:
       "Latest weekly average retail pump prices including taxes: petrol (Euro-super 95), diesel, LPG and heating oil per litre for 27 EU countries plus the EU and euro-area averages (European Commission Weekly Oil Bulletin), and US gasoline/diesel (U.S. EIA, USD per gallon and per litre). Returns week date, week-on-week change, EU average and rank (1 = most expensive). Use for 'diesel price in Germany', 'petrol price in Poland this week', 'cheapest fuel in the EU', 'US gasoline price'. Without country returns a table of all countries.",
@@ -563,6 +576,28 @@ async function fuelPriceCity(args, env) {
   return asText(`Fuel prices in ${o.city} (${o.region}), ${C[fr][0]}, data of ${d.generated}, EUR per litre (Metano per kg): ${sum}. ${C[fr][2]}, via datacensus.org. Page: ${o.page}`, out);
 }
 
+async function usDrought(args, env) {
+  const d = await loadData(env, "stats-drought-lite.json");
+  const base = "https://agents.datacensus.org";
+  const cite = `Source: U.S. Drought Monitor (NDMC, USDA, NOAA, NASA), map of ${d.map_date}, courtesy of NDMC via https://droughtmonitor.unl.edu; via datacensus.org. Percentages are cumulative shares of the county area.`;
+  let st = String(args.state || "").trim();
+  if (st.length > 2) { const e = Object.entries(d.states).find(([, n]) => n.toLowerCase() === st.toLowerCase()); st = e ? e[0] : st; }
+  st = st.toUpperCase();
+  const q = String(args.county || "").toLowerCase().replace(/\b(county|parish|borough|census area|municipality)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const norm = (n) => n.toLowerCase().replace(/\b(county|parish|borough|census area|municipality|city and borough)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const row = ([fp, c]) => ({ fips: fp, county: c[0], state: c[1], map_date: d.map_date, d0_or_worse_pct: c[2], in_drought_d1_or_worse_pct: c[3], d2_or_worse_pct: c[4], d3_or_worse_pct: c[5], d4_pct: c[6], in_drought_4_weeks_earlier_pct: c[7], page: base + c[8] });
+  let hits = Object.entries(d.counties).filter(([, c]) => (!st || c[1] === st) && (!q || norm(c[0]) === q));
+  if (q && !hits.length) hits = Object.entries(d.counties).filter(([, c]) => (!st || c[1] === st) && norm(c[0]).startsWith(q));
+  if (!q && !st) return toolError("Give a county (and state) or a state.");
+  if (!q) hits.sort((a, b) => (b[1][3] || 0) - (a[1][3] || 0));
+  if (!hits.length) return toolError(`No county matching '${args.county || ""}'${st ? " in " + st : ""}.`);
+  const out = hits.slice(0, q ? 10 : 15).map(row);
+  const o = out[0];
+  const summ = q ? `${o.county}, ${o.state}: ${o.in_drought_d1_or_worse_pct}% of the area in drought (D1 or worse) on the map of ${d.map_date}` + (o.in_drought_4_weeks_earlier_pct != null ? ` (4 weeks earlier: ${o.in_drought_4_weeks_earlier_pct}%)` : "") + `; ${o.d0_or_worse_pct}% at least abnormally dry.` + (out.length > 1 ? ` ${out.length} matches.` : "")
+                 : `Counties of ${st} with the largest share in drought, map of ${d.map_date}.`;
+  return asText(`${summ} ${cite}`, out);
+}
+
 async function fuelPrices(args, env) {
   const d = await loadData(env, "stats-fuel.json");
   const eu = d.eu, us = d.us;
@@ -779,7 +814,7 @@ export class Feedback {
   }
 }
 
-const HANDLERS = { fuel_price_city: fuelPriceCity, drug_shortage: drugShortage, fuel_prices: fuelPrices, electricity_price: electricityPrice, official_exchange_rate: officialExchangeRate, interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
+const HANDLERS = { us_drought: usDrought, fuel_price_city: fuelPriceCity, drug_shortage: drugShortage, fuel_prices: fuelPrices, electricity_price: electricityPrice, official_exchange_rate: officialExchangeRate, interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
 
 // ---------- JSON-RPC ----------
 const rpcErr = (id, code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });

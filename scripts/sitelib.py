@@ -36,7 +36,7 @@ def page(path, title, desc, body, updated, jsonld=None):
     ld = f'<script type="application/ld+json">{ldj}</script>' if jsonld else ""
     doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="article">
+<meta property="og:title" content="{e(title)}"><meta property="og:type" content="article">
 <meta name="robots" content="index,follow,max-snippet:-1"><link rel="alternate" type="text/plain" href="{BASE_URL}/llms.txt" title="llms.txt">
 <link rel="stylesheet" href="/style.css">{ld}</head><body>
 <header><a class="brand" href="/">{SITE_NAME}</a><nav><a href="/stats/">Economy</a><a href="/mcp/">MCP servers</a><a href="/mcp/health/">MCP uptime</a><a href="/ai-crawlers/">AI crawlers</a><a href="/ai-crawlers/sites/">Sites A–Z</a><a href="/reports/">Reports</a><a href="/data/">Data &amp; API</a><a href="/about/">About</a></nav></header>
@@ -65,9 +65,11 @@ def _favicon():
 def kpis(items):
     return '<div class="kpis">' + "".join(f'<div class="kpi"><b>{e(fmt(v))}</b><span>{e(l)}</span></div>' for v, l in items) + "</div>"
 
+NC = ' class="n"'
+
 def table(headers, rows, num_cols=()):
-    h = "".join(f'<th class="{"n" if i in num_cols else ""}">{e(x)}</th>' for i, x in enumerate(headers))
-    b = "".join("<tr>" + "".join(f'<td class="{"n" if i in num_cols else ""}">{c if str(c).startswith("<a") else e(fmt(c))}</td>' for i, c in enumerate(r)) + "</tr>" for r in rows)
+    h = "".join(f'<th{NC if i in num_cols else ""}>{e(x)}</th>' for i, x in enumerate(headers))
+    b = "".join("<tr>" + "".join(f'<td{NC if i in num_cols else ""}>{c if str(c).startswith("<a") else e(fmt(c))}</td>' for i, c in enumerate(r)) + "</tr>" for r in rows)
     return f"<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>"
 
 def hbar(items, title, unit=""):

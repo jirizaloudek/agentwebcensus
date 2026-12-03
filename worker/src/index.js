@@ -107,6 +107,16 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
+    name: "drug_shortage",
+    description:
+      "US drug shortage status from the FDA Drug Shortage Database (via openFDA, updated daily): whether a medicine is in current shortage, to be discontinued, or resolved, how many presentations (strengths/packages) are affected, latest FDA update and reason when given. Use for 'is amoxicillin in shortage', 'adderall shortage status', 'which drugs are in shortage now'. Search by generic name (e.g. lidocaine, amphetamine, cisplatin). Without a query returns the list of current shortages. Information only, not medical advice.",
+    inputSchema: {
+      type: "object",
+      properties: { drug: { type: "string", description: "Generic drug name or part of it, e.g. 'lidocaine'. Omit for all current shortages." } },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
     name: "fuel_prices",
     description:
       "Latest weekly average retail pump prices including taxes: petrol (Euro-super 95), diesel, LPG and heating oil per litre for 27 EU countries plus the EU and euro-area averages (European Commission Weekly Oil Bulletin), and US gasoline/diesel (U.S. EIA, USD per gallon and per litre). Returns week date, week-on-week change, EU average and rank (1 = most expensive). Use for 'diesel price in Germany', 'petrol price in Poland this week', 'cheapest fuel in the EU', 'US gasoline price'. Without country returns a table of all countries.",
@@ -493,6 +503,23 @@ const FUEL_EU = { AT: "Austria", BE: "Belgium", BG: "Bulgaria", HR: "Croatia", C
 const FUEL_KEYS = { petrol: "euro95", diesel: "diesel", lpg: "lpg", heating_oil: "heating_oil" };
 const slugOf = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+async function drugShortage(args, env) {
+  const d = await loadData(env, "stats-drug-shortages-lite.json");
+  const base = "https://agents.datacensus.org/stats/drug-shortages/";
+  const cite = `Source: U.S. FDA Drug Shortage Database via openFDA (CC0), data as of ${d.fetched}; via datacensus.org. Not medical advice; ask a pharmacist.`;
+  const row = (r) => ({ drug: r[1], status: r[2], latest_fda_update: r[3], presentations_current_shortage: r[4], presentations_listed: r[5], reason: r[6] || null, category: r[7] || null, page: base + r[0] + "/" });
+  const q = args.drug ? String(args.drug).toLowerCase().trim() : "";
+  if (!q) {
+    const cur = d.drugs.filter((r) => r[2] === "Current").map(row);
+    return asText(`${cur.length} drugs are in current shortage in the US (FDA, as of ${d.fetched}). ${cite} Page: ${base}`, cur);
+  }
+  const words = q.split(/\s+/).filter(Boolean);
+  const hits = d.drugs.filter((r) => words.every((w) => r[1].toLowerCase().includes(w))).map(row);
+  if (!hits.length) return asText(`No entry matching "${args.drug}" in the FDA drug shortage database as of ${d.fetched} (not listed = no reported shortage or discontinuation). ${cite} Index: ${base}`, []);
+  const summ = hits.slice(0, 5).map((h) => `${h.drug}: ${h.status}${h.status === "Current" ? ` (${h.presentations_current_shortage} of ${h.presentations_listed} presentations)` : ""}, FDA update ${h.latest_fda_update}`).join("; ");
+  return asText(`${summ}. ${cite}`, hits.slice(0, 25));
+}
+
 async function fuelPrices(args, env) {
   const d = await loadData(env, "stats-fuel.json");
   const eu = d.eu, us = d.us;
@@ -709,7 +736,7 @@ export class Feedback {
   }
 }
 
-const HANDLERS = { fuel_prices: fuelPrices, electricity_price: electricityPrice, official_exchange_rate: officialExchangeRate, interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
+const HANDLERS = { drug_shortage: drugShortage, fuel_prices: fuelPrices, electricity_price: electricityPrice, official_exchange_rate: officialExchangeRate, interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
 
 // ---------- JSON-RPC ----------
 const rpcErr = (id, code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });

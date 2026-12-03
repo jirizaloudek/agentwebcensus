@@ -31,6 +31,11 @@ def build(upd, day):
     drugs = D["drugs"]; asof = D["fetched"]
     os.makedirs(OUT + "/data", exist_ok=True)
     shutil.copyfile("data/stats/drug_shortages.json", OUT + "/data/stats-drug-shortages.json")
+    # compact file for the MCP worker (10 ms CPU budget): one row per drug
+    lite = {"fetched": D["fetched"], "source_last_updated": D.get("source_last_updated"), "drugs": [
+        [s, d["name"], d["status"], d.get("latest_update"), sum(1 for p in d["presentations"] if p["status"] == "Current"), len(d["presentations"]),
+         next((p["reason"] for p in d["presentations"] if p.get("reason")), "")[:120], (d.get("categories") or [""])[0]] for s, d in sorted(D["drugs"].items())]}
+    json.dump(lite, open(OUT + "/data/stats-drug-shortages-lite.json", "w"), separators=(",", ":"))
     cnt = {"Current": 0, "To Be Discontinued": 0, "Resolved": 0}
     for s, d in drugs.items(): cnt[d["status"]] += 1
     for s, d in sorted(drugs.items()):

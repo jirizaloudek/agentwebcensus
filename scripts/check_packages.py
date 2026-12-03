@@ -96,7 +96,7 @@ def main():
     new = [j for j in jobs if j["name"] not in prev or prev[j["name"]].get("package") != j["package"]]
     newn = {j["name"] for j in new}
     stale = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    due = [j for j in jobs if j["name"] not in newn and (not a.daily or zlib.crc32(j["package"].encode()) % 7 == slot
+    due = [j for j in jobs if j["name"] not in newn and prev[j["name"]].get("checked") != TODAY and (not a.daily or zlib.crc32(j["package"].encode()) % 7 == slot
                                                         or (prev[j["name"]].get("checked") or "") < stale)]
     due.sort(key=lambda j: prev[j["name"]].get("checked") or "")  # oldest check first
     todo = new + due

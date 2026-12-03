@@ -23,7 +23,8 @@ def main():
             new[path] = h
             if old.get(path) != h: changed.append(BASE_URL + path)
     # non-/mcp/server/ pages first, so the long tail never starves important pages
-    changed.sort(key=lambda u: u.startswith(BASE_URL + "/mcp/server/"))  # stable
+    # priority: never-submitted URLs first (new pages must get discovered), then other pages, /mcp/server/ last
+    changed.sort(key=lambda u: (u[len(BASE_URL):] in old, u.startswith(BASE_URL + "/mcp/server/")))  # stable
     todo, deferred = changed[:CAP], changed[CAP:]
     if "--dry" in sys.argv:
         print("changed:", len(changed), "| would submit:", len(todo), "| deferred:", len(deferred)); return

@@ -798,6 +798,9 @@ const HOME = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <li><a href="https://agents.datacensus.org/stats/rates/">Interest rates today</a>: SOFR, €STR, US Treasury yields.</li>
 <li><a href="https://agents.datacensus.org/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (official, weekly).</li>
 <li><a href="https://agents.datacensus.org/stats/electricity/">Day-ahead electricity prices</a> by European bidding zone, today and tomorrow.</li>
+<li><a href="https://agents.datacensus.org/stats/fuel/france/cities/">Fuel prices today in every French city</a> (station prices, prix-carburants.gouv.fr).</li>
+<li><a href="https://agents.datacensus.org/stats/drug-shortages/">US drug shortages</a>: FDA status per drug, daily.</li>
+<li><a href="https://agents.datacensus.org/mcp/servers/">Is this MCP server working?</a> Every server in the official MCP Registry, checked weekly.</li>
 <li><a href="https://agents.datacensus.org/ai-crawlers/changes/">Websites that changed their AI-crawler rules this week</a>.</li>
 <li><a href="https://agents.datacensus.org/stats/">Latest economic indicators by country</a>: inflation, interest rates, unemployment, GDP — official sources, refreshed daily.</li>
 <li><a href="https://agents.datacensus.org/mcp/">MCP ecosystem stats</a>: daily counts and growth of the official MCP Registry.</li>

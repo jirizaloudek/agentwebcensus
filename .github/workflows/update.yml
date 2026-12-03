@@ -99,7 +99,7 @@ jobs:
       - name: Check package-only MCP servers (npm/PyPI availability; new + rolling 1/7 daily)
         continue-on-error: true
         timeout-minutes: 25
-        run: python3 scripts/check_packages.py --daily --max 12000
+        run: python3 scripts/check_packages.py --daily --max 12000 --budget 480
       - name: Fetch economic indicators (OECD, BIS, IMF, World Bank, Eurostat)
         continue-on-error: true
         timeout-minutes: 15

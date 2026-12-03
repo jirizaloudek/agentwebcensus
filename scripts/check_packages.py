@@ -77,6 +77,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--servers", default="data/mcp/servers.json"); ap.add_argument("--out", default="data/health/packages.json")
     ap.add_argument("--daily", action="store_true"); ap.add_argument("--max", type=int, default=0); ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--budget", type=int, default=0, help="stop starting new checks after this many seconds (unchecked ones wait for the next run)")
     a = ap.parse_args()
     S = json.load(open(a.servers))
     jobs, seen = [], set()
@@ -94,7 +95,10 @@ def main():
     slot = datetime.date.today().toordinal() % 7
     new = [j for j in jobs if j["name"] not in prev or prev[j["name"]].get("package") != j["package"]]
     newn = {j["name"] for j in new}
-    due = [j for j in jobs if j["name"] not in newn and (not a.daily or zlib.crc32(j["package"].encode()) % 7 == slot)]
+    stale = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+    due = [j for j in jobs if j["name"] not in newn and (not a.daily or zlib.crc32(j["package"].encode()) % 7 == slot
+                                                        or (prev[j["name"]].get("checked") or "") < stale)]
+    due.sort(key=lambda j: prev[j["name"]].get("checked") or "")  # oldest check first
     todo = new + due
     if a.max: todo = todo[:a.max]
     if a.limit: todo = todo[:a.limit]
@@ -102,15 +106,19 @@ def main():
     lock, n, t0 = threading.Lock(), [0], time.time()
 
     def work(j):
+        if a.budget and time.time() - t0 > a.budget: return None
         try: r = CHECK[j["registry"]](j["package"])
         except Exception as ex: r = {"exists": None, "error": f"internal: {ex}"[:100]}
         with lock:
             n[0] += 1
-            if n[0] % 500 == 0: print(f"{n[0]}/{len(todo)} {time.time()-t0:.0f}s", file=sys.stderr)
+            if n[0] % 500 == 0 or r.get("http_status") == 429: print(f"{n[0]}/{len(todo)} {time.time()-t0:.0f}s", file=sys.stderr)
         return {**j, **r, "checked": TODAY}
 
     with ThreadPoolExecutor(CONC) as ex:
         results = list(ex.map(work, todo))
+    skipped = sum(1 for r in results if r is None)
+    results = [r for r in results if r is not None]
+    if skipped: print(f"budget reached: {skipped} checks left for the next run", file=sys.stderr)
     for r in results:
         if r.get("exists") is None and r["name"] in prev: continue  # network failure: keep last good record
         p = prev.get(r["name"])

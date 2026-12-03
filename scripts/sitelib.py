@@ -35,14 +35,12 @@ def page(path, title, desc, body, updated, jsonld=None):
     ldj = json.dumps(jsonld).replace("</", "<\\/") if jsonld else ""
     ld = f'<script type="application/ld+json">{ldj}</script>' if jsonld else ""
     doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{e(title)}"><meta property="og:type" content="article">
-<meta name="robots" content="index,follow,max-snippet:-1"><link rel="alternate" type="text/plain" href="{BASE_URL}/llms.txt" title="llms.txt">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta name="robots" content="max-snippet:-1">
 <link rel="stylesheet" href="/style.css">{ld}</head><body>
-<header><a class="brand" href="/">{SITE_NAME}</a><nav><a href="/stats/">Economy</a><a href="/mcp/">MCP servers</a><a href="/mcp/health/">MCP uptime</a><a href="/ai-crawlers/">AI crawlers</a><a href="/ai-crawlers/sites/">Sites A–Z</a><a href="/reports/">Reports</a><a href="/data/">Data &amp; API</a><a href="/about/">About</a></nav></header>
+<header><a class="brand" href="/">{SITE_NAME}</a><nav><a href="/stats/">Economy</a><a href="/mcp/">MCP servers</a><a href="/ai-crawlers/">AI crawlers</a><a href="/reports/">Reports</a><a href="/data/">Data</a><a href="/about/">About</a></nav></header>
 <main>{body}
-<p class="meta">Last updated: <time datetime="{updated}">{updated}</time> (UTC). Numbers are recomputed automatically from primary sources; see <a href="/about/#methodology">methodology</a>.</p>
-</main><footer>{SITE_NAME} is built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. All data is open (CC BY 4.0). Corrections: open an issue on GitHub.</footer>{beacon}</body></html>"""
+<p class="meta">Updated <time datetime="{updated}">{updated}</time> (UTC), recomputed automatically from primary sources (<a href="/about/#methodology">methodology</a>).</p>
+</main><footer>Built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. Open data, CC BY 4.0.</footer>{beacon}</body></html>"""
     if PREFIX:
         doc = doc.replace('href="/', f'href="{PREFIX}/').replace("href='/", f"href='{PREFIX}/")
     css_fp = os.path.join(OUT, "style.css")

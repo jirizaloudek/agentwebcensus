@@ -117,6 +117,20 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
+    name: "fuel_price_city",
+    description:
+      "Today's retail fuel prices in a French city or Italian comune, from official station-level open data (France: prix-carburants.gouv.fr, Licence Ouverte; Italy: MIMIT Osservaprezzi carburanti, IODL 2.0, self-service prices): cheapest and median price per fuel (France: Gazole, E10, SP95, SP98, E85, GPLc; Italy: Benzina, Gasolio, GPL, Metano), number of stations, address of the cheapest station and its price date. Use for 'diesel price in Lyon today', 'cheapest petrol in Milano', 'prix gazole Toulouse', 'prezzo benzina Roma oggi'.",
+    inputSchema: {
+      type: "object",
+      required: ["country", "city"],
+      properties: {
+        country: { type: "string", description: "FR (France) or IT (Italy)." },
+        city: { type: "string", description: "City / comune name, e.g. 'Lyon', 'Marseille', 'Milano', 'Roma'." },
+      },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
     name: "fuel_prices",
     description:
       "Latest weekly average retail pump prices including taxes: petrol (Euro-super 95), diesel, LPG and heating oil per litre for 27 EU countries plus the EU and euro-area averages (European Commission Weekly Oil Bulletin), and US gasoline/diesel (U.S. EIA, USD per gallon and per litre). Returns week date, week-on-week change, EU average and rank (1 = most expensive). Use for 'diesel price in Germany', 'petrol price in Poland this week', 'cheapest fuel in the EU', 'US gasoline price'. Without country returns a table of all countries.",
@@ -520,6 +534,34 @@ async function drugShortage(args, env) {
   return asText(`${summ}. ${cite}`, hits.slice(0, 25));
 }
 
+function citySlug(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+async function fuelPriceCity(args, env) {
+  const cc = String(args.country || "").trim().toLowerCase();
+  const C = { fr: ["France", "fuel/france", "Source: Ministère de l'Économie, prix-carburants.gouv.fr (Licence Ouverte v2.0)"], it: ["Italy", "fuel/italy", "Source: MIMIT Osservaprezzi carburanti (IODL 2.0); self-service prices"] };
+  const fr = { france: "fr", fr: "fr", italy: "it", italia: "it", it: "it" }[cc];
+  if (!fr) return toolError("country must be FR (France) or IT (Italy)");
+  const q = citySlug(args.city);
+  if (!q) return toolError("city is required");
+  let d;
+  try { d = await loadData(env, `fuel-city/${fr}/${q[0]}.json`); } catch (_) { return toolError(`No ${C[fr][0]} city starting with '${args.city}'.`); }
+  const keys = Object.keys(d.cities);
+  let hits = keys.filter((k) => k.replace(/-[0-9a-z]{2,3}$/, "") === q);
+  if (!hits.length) hits = keys.filter((k) => k.startsWith(q + "-") || k.startsWith(q));
+  hits = hits.sort((a, b) => d.cities[b][2] && d.cities[a][2] ? Object.values(d.cities[b][2])[0][2] - Object.values(d.cities[a][2])[0][2] : 0).slice(0, 5);
+  if (!hits.length) return toolError(`No station prices for '${args.city}' in ${C[fr][0]} (data of ${d.generated}). Try the official spelling.`);
+  const out = hits.map((k) => {
+    const [name, region, f] = d.cities[k];
+    const fuels = {};
+    for (const [fu, v] of Object.entries(f)) fuels[fu] = { cheapest_eur_per_unit: v[0], median: v[1], stations: v[2], cheapest_station_address: v[3], cheapest_price_date: v[4] };
+    return { city: name, region, fuels, page: `https://agents.datacensus.org/stats/${C[fr][1]}/${k}/` };
+  });
+  const o = out[0], sum = Object.entries(o.fuels).slice(0, 3).map(([fu, v]) => `${fu} from ${v.cheapest_eur_per_unit} (median ${v.median}, ${v.stations} stations)`).join("; ");
+  return asText(`Fuel prices in ${o.city} (${o.region}), ${C[fr][0]}, data of ${d.generated}, EUR per litre (Metano per kg): ${sum}. ${C[fr][2]}, via datacensus.org. Page: ${o.page}`, out);
+}
+
 async function fuelPrices(args, env) {
   const d = await loadData(env, "stats-fuel.json");
   const eu = d.eu, us = d.us;
@@ -736,7 +778,7 @@ export class Feedback {
   }
 }
 
-const HANDLERS = { drug_shortage: drugShortage, fuel_prices: fuelPrices, electricity_price: electricityPrice, official_exchange_rate: officialExchangeRate, interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
+const HANDLERS = { fuel_price_city: fuelPriceCity, drug_shortage: drugShortage, fuel_prices: fuelPrices, electricity_price: electricityPrice, official_exchange_rate: officialExchangeRate, interest_rates: interestRates, central_bank_rates: centralBankRates, submit_feedback: submitFeedback, fx_rate: fxRate, economic_data_releases: economicDataReleases, latest_indicator: latestIndicator,  find_mcp_servers: findMcpServers, mcp_ecosystem_stats: mcpEcosystemStats, site_ai_crawler_policy: siteAiCrawlerPolicy, ai_crawler_stats: aiCrawlerStats };
 
 // ---------- JSON-RPC ----------
 const rpcErr = (id, code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });

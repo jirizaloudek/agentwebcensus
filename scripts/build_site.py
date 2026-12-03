@@ -198,6 +198,11 @@ if os.path.exists("data/stats/fuel.json"):
     except Exception as ex:  # noqa: BLE001
         print("US extra pages skipped:", ex)
     try:
+        import build_fuel_city_shards
+        print("fuel city shards:", build_fuel_city_shards.build())
+    except Exception as ex:  # noqa: BLE001
+        print("fuel city shards skipped:", ex)
+    try:
         import build_site_drought
         print("drought pages:", build_site_drought.build(day))
     except Exception as ex:  # noqa: BLE001

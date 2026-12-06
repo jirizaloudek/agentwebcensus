@@ -1,26 +1,26 @@
 {
- "generated_at": "2026-12-05T20:58:49+00:00",
+ "generated_at": "2026-12-06T06:54:05+00:00",
  "source": "https://registry.modelcontextprotocol.io/v0/servers (official MCP Registry, full crawl)",
  "license": "CC BY 4.0 \u2014 cite as: MCP Census (mcpcensus), data from the official MCP Registry",
  "totals": {
-  "servers": 83536,
-  "version_records": 325527,
-  "active": 82216,
-  "deprecated": 1239,
-  "namespaces": 50883,
-  "avg_versions_per_server": 3.9,
+  "servers": 83936,
+  "version_records": 326455,
+  "active": 82689,
+  "deprecated": 1247,
+  "namespaces": 51042,
+  "avg_versions_per_server": 3.89,
   "median_versions_per_server": 1.0,
   "first_server_published": "2025-09-08"
  },
  "growth": {
-  "new_servers_last_24h": 849,
-  "new_servers_last_7d": 6482,
-  "new_7d_first_published_on_or_after": "2026-11-29",
-  "new_servers_last_30d": 26678,
-  "version_publishes_last_7d": 25245,
-  "version_publishes_last_30d": 109137,
-  "servers_updated_last_30d": 36513,
-  "last_full_month_mom_growth_pct": 57.3,
+  "new_servers_last_24h": 1070,
+  "new_servers_last_7d": 6167,
+  "new_7d_first_published_on_or_after": "2026-11-30",
+  "new_servers_last_30d": 26924,
+  "version_publishes_last_7d": 25475,
+  "version_publishes_last_30d": 109306,
+  "servers_updated_last_30d": 36618,
+  "last_full_month_mom_growth_pct": 57.2,
   "monthly": [
    {
     "month": "2025-09",
@@ -54,60 +54,56 @@
    },
    {
     "month": "2026-03",
-    "new": 1901,
-    "cumulative": 4586
+    "new": 1900,
+    "cumulative": 4585
    },
    {
     "month": "2026-04",
-    "new": 2523,
-    "cumulative": 7109
+    "new": 2520,
+    "cumulative": 7105
    },
    {
     "month": "2026-05",
-    "new": 2996,
-    "cumulative": 10105
+    "new": 2994,
+    "cumulative": 10099
    },
    {
     "month": "2026-06",
-    "new": 3809,
-    "cumulative": 13914
+    "new": 3808,
+    "cumulative": 13907
    },
    {
     "month": "2026-07",
-    "new": 5035,
-    "cumulative": 18949
+    "new": 5032,
+    "cumulative": 18939
    },
    {
     "month": "2026-08",
-    "new": 6505,
-    "cumulative": 25454
+    "new": 6499,
+    "cumulative": 25438
    },
    {
     "month": "2026-09",
-    "new": 11817,
-    "cumulative": 37271
+    "new": 11812,
+    "cumulative": 37250
    },
    {
     "month": "2026-10",
-    "new": 16182,
-    "cumulative": 53453
+    "new": 16171,
+    "cumulative": 53421
    },
    {
     "month": "2026-11",
-    "new": 25455,
-    "cumulative": 78908
+    "new": 25416,
+    "cumulative": 78837
    },
    {
     "month": "2026-12",
-    "new": 4628,
-    "cumulative": 83536
+    "new": 5099,
+    "cumulative": 83936
    }
   ],
   "daily_last_60": [
-   {
-    "date": "2026-10-07",
-    "new": 383
-   },
    {
     "date": "2026-10-08",
     "new": 431
@@ -118,7 +114,7 @@
    },
    {
     "date": "2026-10-10",
-    "new": 373
+    "new": 372
    },
    {
     "date": "2026-10-11",
@@ -138,15 +134,15 @@
    },
    {
     "date": "2026-10-15",
-    "new": 604
+    "new": 603
    },
    {
     "date": "2026-10-16",
-    "new": 588
+    "new": 587
    },
    {
     "date": "2026-10-17",
-    "new": 578
+    "new": 577
    },
    {
     "date": "2026-10-18",
@@ -154,11 +150,11 @@
    },
    {
     "date": "2026-10-19",
-    "new": 566
+    "new": 567
    },
    {
     "date": "2026-10-20",
-    "new": 645
+    "new": 644
    },
    {
     "date": "2026-10-21",
@@ -170,7 +166,7 @@
    },
    {
     "date": "2026-10-23",
-    "new": 548
+    "new": 547
    },
    {
     "date": "2026-10-24",
@@ -178,7 +174,7 @@
    },
    {
     "date": "2026-10-25",
-    "new": 465
+    "new": 464
    },
    {
     "date": "2026-10-26",
@@ -194,11 +190,11 @@
    },
    {
     "date": "2026-10-29",
-    "new": 671
+    "new": 670
    },
    {
     "date": "2026-10-30",
-    "new": 548
+    "new": 546
    },
    {
     "date": "2026-10-31",
@@ -206,7 +202,7 @@
    },
    {
     "date": "2026-11-01",
-    "new": 744
+    "new": 743
    },
    {
     "date": "2026-11-02",
@@ -218,35 +214,35 @@
    },
    {
     "date": "2026-11-04",
-    "new": 656
+    "new": 655
    },
    {
     "date": "2026-11-05",
-    "new": 538
+    "new": 537
    },
    {
     "date": "2026-11-06",
-    "new": 566
+    "new": 564
    },
    {
     "date": "2026-11-07",
-    "new": 552
+    "new": 551
    },
    {
     "date": "2026-11-08",
-    "new": 1309
+    "new": 1307
    },
    {
     "date": "2026-11-09",
-    "new": 958
+    "new": 957
    },
    {
     "date": "2026-11-10",
-    "new": 848
+    "new": 847
    },
    {
     "date": "2026-11-11",
-    "new": 748
+    "new": 746
    },
    {
     "date": "2026-11-12",
@@ -258,7 +254,7 @@
    },
    {
     "date": "2026-11-14",
-    "new": 513
+    "new": 512
    },
    {
     "date": "2026-11-15",
@@ -266,7 +262,7 @@
    },
    {
     "date": "2026-11-16",
-    "new": 826
+    "new": 825
    },
    {
     "date": "2026-11-17",
@@ -282,27 +278,27 @@
    },
    {
     "date": "2026-11-20",
-    "new": 1317
+    "new": 1316
    },
    {
     "date": "2026-11-21",
-    "new": 520
+    "new": 519
    },
    {
     "date": "2026-11-22",
-    "new": 601
+    "new": 596
    },
    {
     "date": "2026-11-23",
-    "new": 2019
+    "new": 2018
    },
    {
     "date": "2026-11-24",
-    "new": 866
+    "new": 864
    },
    {
     "date": "2026-11-25",
-    "new": 1303
+    "new": 1302
    },
    {
     "date": "2026-11-26",
@@ -310,90 +306,94 @@
    },
    {
     "date": "2026-11-27",
-    "new": 910
+    "new": 904
    },
    {
     "date": "2026-11-28",
-    "new": 763
+    "new": 762
    },
    {
     "date": "2026-11-29",
-    "new": 783
+    "new": 779
    },
    {
     "date": "2026-11-30",
-    "new": 1071
+    "new": 1068
    },
    {
     "date": "2026-12-01",
-    "new": 894
+    "new": 891
    },
    {
     "date": "2026-12-02",
-    "new": 895
+    "new": 892
    },
    {
     "date": "2026-12-03",
-    "new": 1026
+    "new": 1028
    },
    {
     "date": "2026-12-04",
-    "new": 1053
+    "new": 1043
    },
    {
     "date": "2026-12-05",
-    "new": 760
+    "new": 888
+   },
+   {
+    "date": "2026-12-06",
+    "new": 357
    }
   ]
  },
  "deployment": {
-  "remote_servers": 57837,
-  "remote_pct": 69.2,
-  "package_servers": 30541,
-  "package_pct": 36.6,
-  "remote_and_package": 5609,
+  "remote_servers": 58178,
+  "remote_pct": 69.3,
+  "package_servers": 30605,
+  "package_pct": 36.5,
+  "remote_and_package": 5614,
   "remote_transport": {
-   "streamable-http": 57092,
-   "sse": 1143
+   "streamable-http": 57433,
+   "sse": 1142
   },
   "package_registry": {
-   "npm": 21190,
-   "pypi": 6192,
-   "oci": 2240,
-   "mcpb": 2200,
+   "npm": 21229,
+   "pypi": 6208,
+   "oci": 2255,
+   "mcpb": 2207,
    "nuget": 202,
-   "cargo": 195
+   "cargo": 194
   },
   "package_transport": {
-   "stdio": 30166,
-   "streamable-http": 681,
+   "stdio": 30229,
+   "streamable-http": 682,
    "sse": 33
   },
-  "unique_remote_hosts": 44805,
-  "packages_requiring_env_vars": 14088,
+  "unique_remote_hosts": 45110,
+  "packages_requiring_env_vars": 14115,
   "packages_requiring_env_vars_pct": 46.1
  },
  "metadata_quality": {
-  "with_repository_pct": 62.1,
-  "github_hosted_repo_pct": 62.0,
+  "with_repository_pct": 62.2,
+  "github_hosted_repo_pct": 62.1,
   "with_icon_pct": 22.3,
-  "with_website_pct": 68.2,
+  "with_website_pct": 68.3,
   "with_title_pct": 78.5,
   "median_description_chars": 91.0
  },
  "concentration": {
-  "top10_publishers_share_pct": 17.2,
-  "top100_publishers_share_pct": 24.4,
-  "publishers_with_one_server": 46115,
+  "top10_publishers_share_pct": 17.3,
+  "top100_publishers_share_pct": 24.5,
+  "publishers_with_one_server": 46269,
   "publishers_with_100plus": 26
  },
  "namespaces": {
   "by_kind": {
-   "io.github.*": 44206,
-   "com.*": 17311,
-   "other": 14467,
-   "io.*": 3796,
-   "ai.*": 3756
+   "io.github.*": 44476,
+   "com.*": 17367,
+   "other": 14524,
+   "io.*": 3799,
+   "ai.*": 3770
   },
   "top_25": [
    {
@@ -417,16 +417,16 @@
     "servers": 1120
    },
    {
-    "namespace": "io.github.CloudCorpRecords",
-    "servers": 607
+    "namespace": "io.github.theluckystrike",
+    "servers": 749
    },
    {
-    "namespace": "io.github.theluckystrike",
-    "servers": 599
+    "namespace": "io.github.CloudCorpRecords",
+    "servers": 619
    },
    {
     "namespace": "dev.cotlet",
-    "servers": 493
+    "servers": 492
    },
    {
     "namespace": "io.github.Evozim",
@@ -501,19 +501,19 @@
  "categories": {
   "method": "keyword match on name/title/description; a server may be in several categories",
   "counts": {
-   "search & web": 11005,
-   "ai & media generation": 6370,
-   "finance & crypto": 4894,
-   "productivity & docs": 4298,
-   "dev tools & code": 4271,
-   "marketing & seo": 3979,
-   "memory & knowledge": 3495,
-   "commerce": 3437,
-   "maps & travel": 3226,
-   "security": 3108,
-   "cloud & infra": 1777,
-   "database": 1306
+   "search & web": 11056,
+   "ai & media generation": 6394,
+   "finance & crypto": 4926,
+   "productivity & docs": 4315,
+   "dev tools & code": 4292,
+   "marketing & seo": 3997,
+   "memory & knowledge": 3510,
+   "commerce": 3452,
+   "maps & travel": 3261,
+   "security": 3133,
+   "cloud & infra": 1792,
+   "database": 1314
   },
-  "uncategorized": 43581
+  "uncategorized": 43767
  }
 }

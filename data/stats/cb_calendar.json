@@ -133,9 +133,13 @@
     "2027-02-03",
     "2027-03-24",
     "2027-05-05",
-    "2027-06-22"
+    "2027-06-22",
+    "2027-08-19",
+    "2027-09-23",
+    "2027-10-28",
+    "2027-12-16"
    ],
-   "notes": "Date = publication of decision (meeting is the day before: 2026-12-15, 2027-02-02, 03-23, 05-04, 06-21). Calendar published only through June 2027 at time of reading. Dec 2026 date confirmed from official calendar page riksbank.se/.../calendar-2026/2026-12-162/."
+   "notes": "Dates are publication days (day after the monetary policy meeting: 15 Dec 2026, 2 Feb, 23 Mar, 4 May, 21 Jun, 18 Aug, 22 Sep, 27 Oct, 15 Dec 2027). Months 1,4,7,11 of 2027 have no meeting."
   },
   "NOR": {
    "bank": "Norges Bank",
@@ -211,7 +215,7 @@
     "2027-04-22",
     "2027-06-10"
    ],
-   "notes": "CBRT pages list dates in pairs (e.g. 2026-12-10 and 2026-12-17; 2027-01-21 and 2027-01-28) without labelling; first of each pair taken as the decision date (second = MPC summary, published within 5 working days), by inference. 2027 H2 not published at time of reading. Announcement time 14:00 per CBRT framework page. 2026 page: .../Monetary+Policy+Committee/2026."
+   "notes": "Only H1 2027 (4 meetings) is published as of 2026-12-06; H2 2027 not yet published. Decision dates = first date of each pair (second is the MPC summary). Announcement time not stated on the page."
   },
   "MEX": {
    "bank": "Banco de Mexico",
@@ -221,7 +225,7 @@
    "meetings": [
     "2026-12-17"
    ],
-   "notes": "Official 2026 calendar PDF (8 dates); 2027 calendar not yet published at time of reading. Banxico reserves right to act off-schedule."
+   "notes": "2027 announcement calendar NOT found on official site as of 2026-12-06 (only the 2026 calendar; it says Dec 2026 minutes on 2027-01-07). Third-party 2027 dates exist (MNI) but are unverified and excluded."
   },
   "KOR": {
    "bank": "Bank of Korea",
@@ -335,6 +339,100 @@
     "2026-12-15"
    ],
    "notes": "2027 Board meeting dates not yet published (Publications calendar 2026 only). Only Dec 2026 meeting."
+  },
+  "BRA": {
+   "bank": "Banco Central do Brasil",
+   "rate_name": "Selic target rate",
+   "calendar_url": "https://www.bcb.gov.br/en/about/bcb-calendar?agenda=Reuni%C3%B5es+do+Copom%2CRelat%C3%B3rio+de+Pol%C3%ADtica+Monet%C3%A1ria%2CAtas+e+Comunicados+do+Copom&tituloAgenda=Copom+meetings+Calendar",
+   "announcement_time_local": null,
+   "meetings": [
+    "2026-12-09",
+    "2027-01-27",
+    "2027-03-17",
+    "2027-04-28",
+    "2027-06-16",
+    "2027-08-04",
+    "2027-09-22",
+    "2027-10-27",
+    "2027-12-08"
+   ],
+   "notes": "Dates = Day 2 (announcement day). 18:30 America/Sao_Paulo is reported by press, not stated in the official calendar data I read, so left null."
+  },
+  "HUN": {
+   "bank": "Magyar Nemzeti Bank",
+   "rate_name": "Base rate",
+   "calendar_url": "https://www.mnb.hu/monetaris-politika/a-monetaris-tanacs/a-monetaris-tanacs-ulesezesi-rendje-a-korabbi-evekbol/a-monetaris-tanacs-2027-evi-ulesrendje",
+   "announcement_time_local": null,
+   "meetings": [
+    "2026-12-15",
+    "2027-02-16",
+    "2027-03-23",
+    "2027-05-04",
+    "2027-06-22",
+    "2027-08-03",
+    "2027-09-21",
+    "2027-11-09",
+    "2027-12-14"
+   ],
+   "notes": "Only (K) rate-setting meetings listed; (NK) non-rate meetings excluded. Time not stated in source."
+  },
+  "COL": {
+   "bank": "Banco de la República (Colombia)",
+   "rate_name": "Tasa de intervención",
+   "calendar_url": "https://www.banrep.gov.co/en/board-of-directors-calendar",
+   "announcement_time_local": null,
+   "meetings": [
+    "2026-12-18"
+   ],
+   "notes": "No 2027 rate-decision dates published on the calendar as of 2026-12-06. Bank says rate decisions happen in Jan, Mar, Apr, Jun, Jul, Sep, Oct, Dec (end of month) but no exact dates, so none listed."
+  },
+  "SRB": {
+   "bank": "National Bank of Serbia",
+   "rate_name": "Key policy rate",
+   "calendar_url": "https://nbs.rs/en/ciljevi-i-funkcije/monetarna-politika/sednica-izvrsnog-odbora/",
+   "announcement_time_local": null,
+   "meetings": [
+    "2026-12-10"
+   ],
+   "notes": "Page read via WebFetch (curl blocked by WAF). Only 2026 calendar published; no 2027 dates yet."
+  },
+  "CHL": {
+   "bank": "Banco Central de Chile",
+   "rate_name": "Tasa de Política Monetaria (TPM)",
+   "calendar_url": "https://www.bcentral.cl/en/news-and-publications/press/monetary-and-financial-policy-calendar",
+   "announcement_time_local": "18:00 America/Santiago",
+   "meetings": [
+    "2026-12-15",
+    "2027-01-26",
+    "2027-03-30",
+    "2027-04-27",
+    "2027-06-15",
+    "2027-07-27",
+    "2027-08-31",
+    "2027-10-26",
+    "2027-12-14"
+   ],
+   "notes": "MEDIUM confidence: bcentral.cl is behind Incapsula bot protection (curl and WebFetch got empty page), so text came from a search-tool excerpt of the official page/PDF, not read directly. Announcement = last day of meeting; 2-day meetings Jan/Apr/Jul/Oct. Weekdays check out."
+  },
+  "POL": {
+   "bank": "Narodowy Bank Polski (RPP/MPC)",
+   "rate_name": "NBP reference rate",
+   "calendar_url": "https://nbp.pl/polityka-pieniezna/rada-polityki-pienieznej/harmonogram-rpp/",
+   "announcement_time_local": null,
+   "meetings": [
+    "2027-01-13",
+    "2027-02-03",
+    "2027-03-03",
+    "2027-04-07",
+    "2027-05-06",
+    "2027-06-02",
+    "2027-07-07",
+    "2027-09-08",
+    "2027-10-06",
+    "2027-11-04",
+    "2027-12-08"
+   ],
+   "notes": "MEDIUM confidence: nbp.pl returns 403 bot block to curl/WebFetch; dates from search-tool extract of the official page. Listed = 2nd day of each 2-day decision meeting. 24 Aug 2027 is a non-decision meeting, excluded. December 2026 meeting was already held 1-2 Dec 2026 (NBP press release), so none remain in Dec 2026."
   }
  }
 }

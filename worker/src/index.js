@@ -212,7 +212,7 @@ const TOOLS = [
   {
     name: "central_bank_rates",
     description:
-      "Current policy interest rates of major central banks (Fed, ECB, Bank of England, Bank of Japan, Bank of Canada, RBA, SNB, Riksbank, Norges Bank, RBNZ, CNB, NBP, RBI, BCB, Banxico, Bank of Korea, SARB, CBRT) with the date of the last change, the NEXT scheduled rate decision date from the official calendar, past decision outcomes (hike/cut/hold) and the latest monetary-policy press release. Refreshed daily from official feeds and several times on decision days. Use for 'when is the next Fed/ECB meeting', 'what did the ECB decide', 'current Bank of England rate'.",
+      "Current policy interest rates of 28 central banks (Fed, ECB, Bank of England, Bank of Japan, Bank of Canada, RBA, SNB, Riksbank, Norges Bank, RBNZ, CNB, NBP, MNB, NBS, RBI, Bank Indonesia, BNM, BSP, Bank of Thailand, Bank of Korea, Bank of Israel, Bank Al-Maghrib, BCB, Banxico, Banco Central de Chile, Banco de la República, SARB, CBRT) with the date of the last change, the NEXT scheduled rate decision date from the official calendar, past decision outcomes (hike/cut/hold) and the latest monetary-policy press release. Refreshed daily from official feeds and several times on decision days. Use for 'when is the next Fed/ECB meeting', 'what did the ECB decide', 'current Bank of England rate'.",
     inputSchema: {
       type: "object",
       properties: {

@@ -1,5 +1,5 @@
 // Live AI-crawler robots.txt check for domains outside the weekly scan.
-// Route: agents.datacensus.org/ai-crawlers/site/* -> static page from GitHub Pages if it exists; on 404, fetch the
+// URL: datacensus.org/ai-crawlers/site/<domain>/ -> 301 to the static page on agents.datacensus.org if it exists; else fetch the
 // domain's robots.txt (and llms.txt) once, classify the tracked AI crawlers exactly like scripts/build_web_stats.py,
 // and render a dated answer. Cached at the edge for 24 h. noindex: a live lookup, not a page for search indexes.
 
@@ -62,8 +62,8 @@ const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][
 function html(dom, title, desc, body, day) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="noindex,follow">
-<link rel="stylesheet" href="/style.css"></head><body>
-<header><a class="brand" href="/">Agent Web Census</a><nav><a href="/stats/">Economy</a><a href="/mcp/">MCP servers</a><a href="/ai-crawlers/">AI crawlers</a><a href="/ai-crawlers/sites/">Sites A–Z</a><a href="/data/">Data &amp; API</a><a href="/about/">About</a></nav></header>
+<link rel="stylesheet" href="https://agents.datacensus.org/style.css"></head><body>
+<header><a class="brand" href="https://agents.datacensus.org/">Agent Web Census</a><nav><a href="https://agents.datacensus.org/stats/">Economy</a><a href="https://agents.datacensus.org/mcp/">MCP servers</a><a href="https://agents.datacensus.org/ai-crawlers/">AI crawlers</a><a href="https://agents.datacensus.org/ai-crawlers/sites/">Sites A–Z</a><a href="https://agents.datacensus.org/data/">Data &amp; API</a><a href="https://agents.datacensus.org/about/">About</a></nav></header>
 <main>${body}
 <p class="meta">Live lookup performed ${esc(day)} (UTC) on request. Cached for up to 24 hours.</p></main>
 <footer>Agent Web Census is built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. All data is open (CC BY 4.0).</footer></body></html>`;
@@ -79,7 +79,7 @@ export async function liveCheck(dom, raw = false) {
   const looksHtml = (t) => { const h = t.slice(0, 2000).replace(/^[﻿\s]+/, "").toLowerCase(); return h.startsWith("<") || /<html|<!doctype|<body/.test(h); };
   const head = `<h1>Does ${esc(dom)} block AI crawlers?</h1>`;
   const live = `<li>Live file: <a href="https://${esc(host)}/robots.txt" rel="nofollow noopener">https://${esc(host)}/robots.txt</a> (HTTP ${rb.status})</li><li>llms.txt: ${llms ? "present (format check)" : "not found"}.</li>`;
-  const note = `<p class="meta"><b>Note:</b> ${esc(dom)} is not in our weekly scan of the Tranco top 50,000, so this answer comes from a single live request made when this page was opened, identifying as a bot. robots.txt is a voluntary standard (RFC 9309) and a site may also block bots by other means. See <a href="/ai-crawlers/">AI crawler statistics</a> and the <a href="/about/#methodology">methodology</a>.</p>`;
+  const note = `<p class="meta"><b>Note:</b> ${esc(dom)} is not in our weekly scan of the Tranco top 50,000, so this answer comes from a single live request made when this page was opened, identifying as a bot. robots.txt is a voluntary standard (RFC 9309) and a site may also block bots by other means. See <a href="https://agents.datacensus.org/ai-crawlers/">AI crawler statistics</a> and the <a href="https://agents.datacensus.org/about/#methodology">methodology</a>.</p>`;
   let ans, short, rows = "", st = null, star = false;
   if (rb.status === 200 && rb.body.trim() && !looksHtml(rb.body)) {
     const g = parseRobots(rb.body);
@@ -110,18 +110,22 @@ export async function liveCheck(dom, raw = false) {
 }
 
 export async function handleSiteRoute(request, ctx) {
+  // Served on datacensus.org/ai-crawlers/site/<domain>/ only (NOT routed over the static site: a worker route on the
+  // ~42k static pages burned the account's 100k requests/day when crawlers swept them, 2026-12-05).
   const url = new URL(request.url);
-  const origin = await fetch(request);
-  if (origin.status !== 404 || request.method !== "GET") return origin;
+  const staticUrl = `https://agents.datacensus.org${url.pathname}`;
+  const origin = await fetch(staticUrl, { method: "HEAD" });
+  if (origin.status === 200) return Response.redirect(staticUrl, 301);
+  if (request.method !== "GET") return new Response("method not allowed", { status: 405 });
   const m = url.pathname.match(/^\/ai-crawlers\/site\/([^/]+)\/?$/);
-  if (!m) return origin;
+  if (!m) return new Response("not found", { status: 404 });
   let dom = decodeURIComponent(m[1]).toLowerCase().replace(/^www\./, "").replace(/\.$/, "");
-  if (!DOMAIN_RE.test(dom) || /datacensus\.org$/.test(dom)) return origin;
-  const cache = caches.default, key = new Request(`https://agents.datacensus.org/ai-crawlers/site/${dom}/?live=1`);
+  if (!DOMAIN_RE.test(dom) || /datacensus\.org$/.test(dom)) return new Response("not a valid domain", { status: 404 });
+  const cache = caches.default, key = new Request(`https://datacensus.org/ai-crawlers/site/${dom}/?live=1`);
   const hit = await cache.match(key);
   if (hit) return hit;
   const page = await liveCheck(dom);
-  if (!page) return origin;
+  if (!page) return new Response(`${dom} did not answer a live request for robots.txt (DNS or connection failure).`, { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   const res = new Response(page, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=86400", "x-robots-tag": "noindex" } });
   ctx.waitUntil(cache.put(key, res.clone()));
   return res;

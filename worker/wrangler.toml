@@ -5,7 +5,6 @@ workers_dev = false
 
 routes = [
   { pattern = "datacensus.org", custom_domain = true },
-  { pattern = "agents.datacensus.org/ai-crawlers/site/*", zone_name = "datacensus.org" },
 ]
 
 [observability]

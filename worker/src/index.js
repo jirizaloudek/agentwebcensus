@@ -395,7 +395,7 @@ async function siteAiCrawlerPolicy(args, env) {
   const row = idx.domains[domain];
   if (!row) {
     const live = await liveCheck(domain, true);  // not in the weekly scan: one live robots.txt (+ llms.txt) request
-    if (live) return asText(`${live.answer} (Live check: ${domain} is not in our weekly scan of the top websites.) Page: https://agents.datacensus.org/ai-crawlers/site/${domain}/ ${ATTRIBUTION}.`, live);
+    if (live) return asText(`${live.answer} (Live check: ${domain} is not in our weekly scan of the top websites.) Page: https://datacensus.org/ai-crawlers/site/${domain}/ ${ATTRIBUTION}.`, live);
     return asText(
       `${domain} is not in our weekly scan (scan date ${idx.date}) and did not answer a live request for robots.txt (DNS or connection failure). ${ATTRIBUTION}.`,
       { domain, in_scan: false, scan_date: idx.date, reachable: false }
@@ -1020,7 +1020,8 @@ function classify(req, path) {
 
 export default {
   async fetch(request, env, ctx) {
-    if (new URL(request.url).hostname === "agents.datacensus.org") return handleSiteRoute(request, ctx);  // static site + live AI-crawler lookup
+    const u0 = new URL(request.url);
+    if (u0.pathname.startsWith("/ai-crawlers/site/")) return handleSiteRoute(request, ctx);  // live AI-crawler lookup (static page -> 301)
     const res = await inner.fetch(request, env, ctx);
     try {
       const ua = request.headers.get("user-agent") || "";

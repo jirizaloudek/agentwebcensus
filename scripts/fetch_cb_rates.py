@@ -176,7 +176,8 @@ def rbi():
 
 
 def bcb():
-    d = json.loads(get("https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/800?formato=json"))
+    d = json.loads(get("https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial="
+                       + (TODAY - dt.timedelta(days=760)).strftime("%d/%m/%Y") + "&dataFinal=" + TODAY.strftime("%d/%m/%Y")))
     s = {}
     for o in d:
         try:

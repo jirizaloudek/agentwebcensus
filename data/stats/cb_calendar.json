@@ -182,7 +182,7 @@
     "2026-12-04",
     "2027-02-05"
    ],
-   "notes": "MPC meets 3 days (Dec 2-4 2026; Feb 3-5 2027); decision on last day. Schedule covers FY2026-27 only; April 2027+ not yet published on that release."
+   "notes": "Announcement day = last day of the meeting (5 Feb 2027), consistent with Dec 2026 meeting (2-4 Dec, resolution dated 4 Dec). 2027-28 schedule (April 2027 onward) not yet published. Time not stated."
   },
   "ZAF": {
    "bank": "South African Reserve Bank",
@@ -229,9 +229,112 @@
    "calendar_url": "https://www.bok.or.kr/eng/main/contents.do?menuNo=400020",
    "announcement_time_local": null,
    "meetings": [
-    "2026-11-26"
+    "2026-11-26",
+    "2027-01-14",
+    "2027-02-25",
+    "2027-04-09",
+    "2027-05-27",
+    "2027-07-15",
+    "2027-08-26",
+    "2027-10-15",
+    "2027-11-25"
    ],
-   "notes": "Last 2026 policy-setting meeting is 2026-11-26 (today); no December meeting. 2027 dates exist only in a PDF/HWP attachment (press release of 2026-10-29) that could not be read, so omitted."
+   "notes": "Parsed from the official PDF. No time stated. No Dec 2026 decision (last 26 Nov 2026)."
+  },
+  "NZL": {
+   "bank": "Reserve Bank of New Zealand",
+   "rate_name": "Official Cash Rate",
+   "calendar_url": "https://www.rbnz.govt.nz/news-and-events/how-we-release-information/ocr-decision-dates-and-financial-stability-report-dates-to-feb-2028",
+   "announcement_time_local": "14:00 Pacific/Auckland",
+   "meetings": [
+    "2026-12-09",
+    "2027-02-10",
+    "2027-03-17",
+    "2027-05-05",
+    "2027-06-16",
+    "2027-08-04",
+    "2027-09-15",
+    "2027-10-27",
+    "2027-12-08"
+   ],
+   "notes": "rbnz.govt.nz returns 403 to curl and WebFetch; dates come from the official page text as returned by WebSearch (two independent searches consistent), not fetched directly. 2026-12-09 MPS also from that extract. Earlier RBNZ schedule had 17 Feb 2027; moved to 10 Feb. Recheck if possible."
+  },
+  "IDN": {
+   "bank": "Bank Indonesia",
+   "rate_name": "BI-Rate",
+   "calendar_url": "https://www.bi.go.id/en/publikasi/ruang-media/news-release/Pages/sp_2730825.aspx",
+   "announcement_time_local": null,
+   "meetings": [
+    "2026-12-16"
+   ],
+   "notes": "2027 RDG schedule not yet published (the 2026 one was released 22 Dec 2025). Only Dec 2026 meeting available; announcement day taken as 2nd day. bi.go.id unreachable via curl; read via WebFetch."
+  },
+  "MYS": {
+   "bank": "Bank Negara Malaysia",
+   "rate_name": "Overnight Policy Rate",
+   "calendar_url": "https://www.bnm.gov.my/-/monetary-policy-statement-05112026",
+   "announcement_time_local": "15:00 Asia/Kuala_Lumpur",
+   "meetings": [
+    "2027-01-21",
+    "2027-03-04",
+    "2027-05-06",
+    "2027-07-08",
+    "2027-09-09",
+    "2027-11-04"
+   ],
+   "notes": "No Dec 2026 meeting (last was 5 Nov 2026). Time from bnm.gov.my/our-roles/monetary-stability/monetary-policy-committee/mpc-meeting-calendar/ : MPS released 3:00 p.m. same day."
+  },
+  "PHL": {
+   "bank": "Bangko Sentral ng Pilipinas",
+   "rate_name": "Target Reverse Repurchase Rate",
+   "calendar_url": "https://www.bsp.gov.ph/Pages/PriceStability/ScheduleOfMeetingsOfTheAdvisoryCommitteeAndMonetaryBoardOnMonetaryPolicy.aspx",
+   "announcement_time_local": null,
+   "meetings": [
+    "2026-12-17"
+   ],
+   "notes": "2027 MB meeting dates not yet published. Only Dec 2026 meeting. Page returns 403 to curl; read via WebFetch."
+  },
+  "THA": {
+   "bank": "Bank of Thailand",
+   "rate_name": "Policy Rate",
+   "calendar_url": "https://www.bot.or.th/en/our-roles/monetary-policy/mpc-meeting.html",
+   "announcement_time_local": null,
+   "meetings": [
+    "2026-12-23",
+    "2027-03-03",
+    "2027-04-28",
+    "2027-06-23",
+    "2027-08-25",
+    "2027-10-27",
+    "2027-12-22"
+   ],
+   "notes": "Fetched directly with curl. Announcement time not stated on the page text fetched."
+  },
+  "ISR": {
+   "bank": "Bank of Israel",
+   "rate_name": "Bank of Israel interest rate",
+   "calendar_url": "https://boi.org.il/bank-of-israel/2027-2028-interest-rate-dates/",
+   "announcement_time_local": "16:00 Asia/Jerusalem",
+   "meetings": [
+    "2027-01-04",
+    "2027-02-22",
+    "2027-04-05",
+    "2027-05-24",
+    "2027-07-05",
+    "2027-09-27",
+    "2027-11-22"
+   ],
+   "notes": "First column = 'publication date of interest rate' (dd/mm/yyyy). The August row has only 3 dates (18/08, 22/08, 19/08), irregular vs other rows; 18/08/2027 taken as announcement date but flag for review. Page says dates may change with advance notice; last updated 24/06/2026. No Dec 2026 decision (next after 23 Nov 2026 is 4 Jan 2027)."
+  },
+  "MAR": {
+   "bank": "Bank Al-Maghrib",
+   "rate_name": "Key rate",
+   "calendar_url": "https://www.bkam.ma/en/Medias",
+   "announcement_time_local": null,
+   "meetings": [
+    "2026-12-15"
+   ],
+   "notes": "2027 Board meeting dates not yet published (Publications calendar 2026 only). Only Dec 2026 meeting."
   }
  }
 }

@@ -58,11 +58,36 @@ def build(upd, day):
         wk = "<h2>Decisions in the next 7 days</h2><ul class=\"facts\">" + "".join(
             f"<li><a href=\"/stats/central-banks/{slug[c]}/\">{e(B[c]['bank'])}</a>: {e(bs.period_h(B[c]['next_meeting']))} ({days_to(B[c]['next_meeting'], today)})"
             f"{' at ' + e(B[c]['announcement_time_local']) if B[c].get('announcement_time_local') else ''}; current rate {pct(B[c].get('rate'))}.</li>" for c in week) + "</ul>"
+    # ---- recent decisions (last 30 days), newest first, with outcome and official statement
+    rec = []
+    for c in B:
+        for d in B[c].get("decisions", []):
+            if (today - dt.date.fromisoformat(d["date"])).days <= 30:
+                rec.append((d["date"], c, d))
+    rec.sort(key=lambda x: (x[0], B[x[1]]["bank"]), reverse=True)
+
+    def outcome(c, d):
+        if d.get("outcome") == "hold":
+            return f"held at {pct(d['after'])}"
+        if d.get("outcome") in ("hike", "cut"):
+            return f"{'raised' if d['outcome'] == 'hike' else 'cut'} by {abs(d['change_bp'])} bp to {pct(d['after'])}"
+        return f"result not yet in the official rate series (rate before: {pct(d.get('before'))})"
+
+    def stmt(c, d):
+        pr = B[c].get("latest_press_release") or {}
+        if pr.get("link") and pr.get("date") and pr["date"] >= d["date"]:
+            return f' Official statement: <a href="{e(pr["link"])}" rel="nofollow">{e(pr["title"])}</a>.'
+        return ""
+    rd = ""
+    if rec:
+        rd = "<h2>Recent decisions (last 30 days)</h2><ul class=\"facts\">" + "".join(
+            f'<li><a href="/stats/central-banks/{slug[c]}/">{e(B[c]["bank"])}</a>, {e(bs.period_h(dd))}: {e(outcome(c, d))}.{stmt(c, d)}</li>' for dd, c, d in rec) + "</ul>"
+    recmd = [f"- {B[c]['bank']}, {dd}: {outcome(c, d)}." for dd, c, d in rec]
     MN = ['january','february','march','april','may','june','july','august','september','october','november','december']
     nxt = (today.replace(day=1) + dt.timedelta(days=32)).isoformat()[:7]
     mlinks = " · ".join(f'<a href="/stats/central-banks/{MN[int(ym[5:]) - 1]}-{ym[:4]}/">{e(bs.period_h(ym))}</a>' for ym in (day[:7], nxt)
                         if any(m.startswith(ym) for c in B for m in B[c]["meetings"]))
-    body = (f"<h1>Central bank interest rate decisions: calendar and current rates</h1><p>{e(intro)}</p>" + (f"<p>Decisions by month: {mlinks}</p>" if mlinks else "") + f"{wk}" +
+    body = (f"<h1>Central bank interest rate decisions: calendar and current rates</h1><p>{e(intro)}</p>" + (f"<p>Decisions by month: {mlinks}</p>" if mlinks else "") + f"{wk}{rd}" +
             table(["Central bank", "Policy rate", "As of", "Last change", "Next decision"], rows, num_cols=(1,)) +
             "<h2>Key facts</h2><ul class=\"facts\">" + "".join(f"<li>{e(fact(c))}</li>" for c in order) + "</ul>" +
             '<p>Machine-readable: <a href="/data/stats-central-banks.json">/data/stats-central-banks.json</a> · Markdown: <a href="/stats/central-banks/index.md">index.md</a> · '
@@ -75,6 +100,7 @@ def build(upd, day):
           "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": BASE_URL + "/data/stats-central-banks.json"}]}
     page("/stats/central-banks/", title, intro[:300], body, upd, ld)
     bs.write_text("/stats/central-banks/index.md", bs.md_doc("Central bank interest rate decisions: calendar and current rates", intro,
+                  (["## Recent decisions (last 30 days)", ""] + recmd + [""] if recmd else []) +
                   ["| Central bank | Policy rate | As of | Last change | Next decision | Page |", "|---|---|---|---|---|---|"] + md + ["", "## Key facts", ""] +
                   [f"- {fact(c)}" for c in order] + ["", DISCL], BASE_URL + "/stats/central-banks/", upd))
 

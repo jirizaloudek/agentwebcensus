@@ -87,7 +87,87 @@ def snb():
             "source_url": "https://data.snb.ch/en/topics/ziredev/cube/snbgwdzid"}
 
 
-OFFICIAL = {"EMU": ecb, "USA": fed, "GBR": boe, "CAN": boc, "CHE": snb}
+def steps_to_daily(steps):
+    """Step function {valid_from: rate} -> daily series over the last ~2 years up to today."""
+    out, ds = {}, sorted(steps)
+    start = TODAY - dt.timedelta(days=760)
+    cur = None
+    for d in ds:
+        if d <= start.isoformat():
+            cur = steps[d]
+    day = start
+    while day <= TODAY:
+        k = day.isoformat()
+        if k in steps:
+            cur = steps[k]
+        if cur is not None:
+            out[k] = cur
+        day += dt.timedelta(days=1)
+    return out
+
+
+def cnb():
+    steps = {}
+    for line in get("https://www.cnb.cz/en/faq/.galleries/development_of_the_cnb_2w_repo_rate.txt").splitlines():
+        m = re.match(r"^(\d{4})(\d{2})(\d{2})\|(-?[\d.]+)", line.strip())
+        if m:
+            steps[f"{m[1]}-{m[2]}-{m[3]}"] = f2(m[4])
+    if not steps:
+        raise RuntimeError("no rows")
+    return {"series": steps_to_daily(steps), "rate_label": "2-week repo rate",
+            "source": "Czech National Bank, development of the CNB 2W repo rate (valid-from dates)",
+            "source_url": "https://www.cnb.cz/en/faq/The-development-of-the-CNB-repo-rate/"}
+
+
+def norges():
+    rows = csv.DictReader(io.StringIO(get("https://data.norges-bank.no/api/data/IR/B.KPRA.SD.R?format=csv&lastNObservations=520&locale=en")), delimiter=";")
+    s = {r["TIME_PERIOD"]: f2(r["OBS_VALUE"]) for r in rows if r.get("OBS_VALUE")}
+    if not s:
+        raise RuntimeError("no rows")
+    return {"series": s, "rate_label": "Policy rate (sight deposit rate)", "source": "Norges Bank data API (IR.B.KPRA.SD.R), CC BY 4.0",
+            "source_url": "https://www.norges-bank.no/en/topics/Monetary-policy/Policy-rate/"}
+
+
+def riksbank():
+    d = json.loads(get(f"https://api.riksbank.se/swea/v1/Observations/SECBREPOEFF/{(TODAY - dt.timedelta(days=760)).isoformat()}"))
+    s = {o["date"]: f2(o["value"]) for o in d if o.get("value") is not None}
+    if not s:
+        raise RuntimeError("no rows")
+    return {"series": s, "rate_label": "Policy rate", "source": "Sveriges Riksbank SWEA API (SECBREPOEFF)",
+            "source_url": "https://www.riksbank.se/en-gb/statistics/interest-rates-and-exchange-rates/"}
+
+
+def rba():
+    s, sid = {}, None
+    for r in csv.reader(io.StringIO(get("https://www.rba.gov.au/statistics/tables/csv/f1-data.csv"))):
+        if r and r[0] == "Series ID":
+            sid = r.index("FIRMMCRTD")
+            continue
+        if sid is not None and len(r) > sid and re.match(r"^-?[\d.]+$", r[sid].strip()):
+            try:
+                d = dt.datetime.strptime(r[0].strip(), "%d-%b-%Y").date()
+            except ValueError:
+                continue
+            if d >= TODAY - dt.timedelta(days=760):
+                s[d.isoformat()] = f2(r[sid])
+    if not s:
+        raise RuntimeError("no rows")
+    return {"series": s, "rate_label": "Cash rate target", "source": "Reserve Bank of Australia, statistical table F1 (FIRMMCRTD)",
+            "source_url": "https://www.rba.gov.au/statistics/cash-rate/"}
+
+
+def nbp():
+    xml = get("https://static.nbp.pl/dane/stopy/stopy_procentowe.xml")
+    m = re.search(r'id="ref".*?oprocentowanie="([\d,]+)".*?obowiazuje_od="(\d{4}-\d{2}-\d{2})"', xml, re.S)
+    if not m:
+        raise RuntimeError("no reference rate")
+    return {"series": {m[2]: f2(m[1].replace(",", "."))}, "step": True, "rate_label": "Reference rate",
+            "source": "Narodowy Bank Polski, current NBP interest rates (stopy_procentowe.xml)",
+            "source_url": "https://nbp.pl/en/monetary-policy/instruments/interest-rates/"}
+
+
+OFFICIAL = {"EMU": ecb, "USA": fed, "GBR": boe, "CAN": boc, "CHE": snb,
+            "CZE": cnb, "NOR": norges, "SWE": riksbank, "AUS": rba, "POL": nbp}
 
 # Official press-release feeds; only items whose title matches the pattern are kept (monetary policy decisions).
 RSS = {
@@ -187,6 +267,14 @@ def main():
                 got = fn()
             except Exception as ex:  # noqa: BLE001
                 WARN.append(f"{code} official feed failed: {str(ex)[:120]}")
+        if got and got.get("step"):
+            # only the current rate + its effective date: fill days since then (older days keep BIS/previous data)
+            (d0, v0), = got["series"].items()
+            if not hist:
+                bis = (st.get(code, {}).get("policy_rate") or {}).get("latest_daily")
+                if bis:
+                    hist[bis[0]] = bis[1]
+            got["series"] = {k: v0 for k in steps_to_daily({d0: v0}) if k >= d0}
         if got and got["series"]:
             hist.update(got["series"])
             b.update(source=got["source"], source_url=got["source_url"], rate_label=got["rate_label"], feed="official")

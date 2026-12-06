@@ -175,8 +175,34 @@ def rbi():
             "source": "Reserve Bank of India, current policy rates (rbi.org.in home page)", "source_url": "https://www.rbi.org.in/"}
 
 
+def bcb():
+    d = json.loads(get("https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/800?formato=json"))
+    s = {}
+    for o in d:
+        try:
+            k = dt.datetime.strptime(o["data"], "%d/%m/%Y").date()
+        except (KeyError, ValueError):
+            continue
+        if TODAY - dt.timedelta(days=760) <= k <= TODAY:  # the series is pre-filled up to the next meeting: keep only past days
+            s[k.isoformat()] = f2(o["valor"])
+    if not s:
+        raise RuntimeError("no rows")
+    return {"series": s, "rate_label": "Selic target rate", "source": "Banco Central do Brasil SGS API (series 432, Selic target)",
+            "source_url": "https://www.bcb.gov.br/en/monetarypolicy/selicrate"}
+
+
+def boi():
+    rows = csv.DictReader(io.StringIO(get("https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/BR/1.0/MNT_RIB_BOI_D"
+                                          f"?startperiod={(TODAY - dt.timedelta(days=760)).isoformat()}&format=csv")))
+    s = {r["TIME_PERIOD"]: f2(r["OBS_VALUE"]) for r in rows if r.get("OBS_VALUE") and r.get("TIME_PERIOD", "9") <= TODAY.isoformat()}
+    if not s:
+        raise RuntimeError("no rows")
+    return {"series": s, "rate_label": "Bank of Israel interest rate", "source": "Bank of Israel statistics API (MNT_RIB_BOI_D)",
+            "source_url": "https://www.boi.org.il/en/economic-roles/monetary-policy/"}
+
+
 OFFICIAL = {"EMU": ecb, "USA": fed, "GBR": boe, "CAN": boc, "CHE": snb,
-            "CZE": cnb, "NOR": norges, "SWE": riksbank, "AUS": rba, "POL": nbp, "IND": rbi}
+            "CZE": cnb, "NOR": norges, "SWE": riksbank, "AUS": rba, "POL": nbp, "IND": rbi, "BRA": bcb, "ISR": boi}
 
 # Official press-release feeds; only items whose title matches the pattern are kept (monetary policy decisions).
 RSS = {

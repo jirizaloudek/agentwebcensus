@@ -166,8 +166,17 @@ def nbp():
             "source_url": "https://nbp.pl/en/monetary-policy/instruments/interest-rates/"}
 
 
+def rbi():
+    t = re.sub(r"<[^>]+>|&nbsp;", " ", get("https://www.rbi.org.in/"))
+    m = re.search(r"Policy\s+Repo\s+Rate\s*:\s*([\d.]+)\s*%", t)
+    if not m:
+        raise RuntimeError("repo rate not found on rbi.org.in")
+    return {"series": {TODAY.isoformat(): f2(m[1])}, "current": True, "rate_label": "Policy repo rate",
+            "source": "Reserve Bank of India, current policy rates (rbi.org.in home page)", "source_url": "https://www.rbi.org.in/"}
+
+
 OFFICIAL = {"EMU": ecb, "USA": fed, "GBR": boe, "CAN": boc, "CHE": snb,
-            "CZE": cnb, "NOR": norges, "SWE": riksbank, "AUS": rba, "POL": nbp}
+            "CZE": cnb, "NOR": norges, "SWE": riksbank, "AUS": rba, "POL": nbp, "IND": rbi}
 
 # Official press-release feeds; only items whose title matches the pattern are kept (monetary policy decisions).
 RSS = {
@@ -275,6 +284,15 @@ def main():
                 if bis:
                     hist[bis[0]] = bis[1]
             got["series"] = {k: v0 for k in steps_to_daily({d0: v0}) if k >= d0}
+        if got and got.get("current"):
+            # only today's published value: if it differs from the last known rate and a scheduled decision was
+            # taken in the last 14 days, the new rate applies from that decision day (these banks change rates at meetings)
+            (d0, v0), = got["series"].items()
+            if hist:
+                lv = hist[max(hist)]
+                pm = [m for m in b["meetings"] if m <= d0 and (TODAY - dt.date.fromisoformat(m)).days <= 14]
+                if abs(lv - v0) > 1e-9 and pm:
+                    got["series"] = {k: v0 for k in steps_to_daily({pm[-1]: v0}) if k >= pm[-1]}
         if got and got["series"]:
             hist.update(got["series"])
             b.update(source=got["source"], source_url=got["source_url"], rate_label=got["rate_label"], feed="official")

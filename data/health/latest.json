@@ -1,20 +1,20 @@
 {
  "generated": "2026-12-08",
  "oldest_check": "2026-12-02",
- "checked": 58834,
+ "checked": 58859,
  "legacy_sse_checked": 1136,
  "totals": {
   "ok": {
-   "n": 32592,
+   "n": 32597,
    "pct_of_checked": 55.4
   },
   "auth_required": {
-   "n": 20741,
+   "n": 20756,
    "pct_of_checked": 35.3
   },
   "http_error": {
-   "n": 3495,
-   "pct_of_checked": 5.9
+   "n": 3505,
+   "pct_of_checked": 6.0
   },
   "timeout": {
    "n": 346,
@@ -29,40 +29,40 @@
    "pct_of_checked": 0.7
   },
   "conn_error": {
-   "n": 60,
+   "n": 58,
    "pct_of_checked": 0.1
   },
   "invalid_response": {
-   "n": 136,
+   "n": 133,
    "pct_of_checked": 0.2
   }
  },
  "alive_pct_of_checked": 90.6,
  "latency_ms_ok": {
-  "median": 269,
-  "p90": 799,
-  "n": 32592
+  "median": 275,
+  "p90": 798,
+  "n": 32597
  },
  "protocol_versions": {
-  "2025-06-18": 27952,
+  "2025-06-18": 27955,
   "2025-03-26": 3200,
-  "2024-11-05": 748,
-  "2025-11-25": 232,
+  "2024-11-05": 749,
+  "2025-11-25": 233,
   "2026-07-28": 51,
   "2025-12-11": 4,
   "2025-11-05": 2
  },
  "tools": {
-  "n_with_count": 31694,
-  "median": 7.0,
+  "n_with_count": 31695,
+  "median": 7,
   "mean": 12.5,
   "buckets": {
    "0": 32,
-   "1-5": 11661,
-   "6-10": 9999,
-   "11-20": 4406,
+   "1-5": 11665,
+   "6-10": 10000,
+   "11-20": 4403,
    "21-50": 4810,
-   "51+": 786
+   "51+": 785
   }
  },
  "top_hosts": [
@@ -169,33 +169,33 @@
  ],
  "by_category": {
   "uncategorized": {
-   "n": 31286,
+   "n": 31297,
    "ok": 18940,
-   "auth_required": 9583,
-   "http_error": 1802,
-   "timeout": 165,
+   "auth_required": 9590,
+   "http_error": 1811,
+   "timeout": 164,
    "dns_error": 525,
    "tls_error": 180,
-   "conn_error": 23,
-   "invalid_response": 68,
+   "conn_error": 22,
+   "invalid_response": 65,
    "ok_pct": 60.5
   },
   "search & web": {
-   "n": 8114,
-   "ok": 4508,
+   "n": 8116,
+   "ok": 4512,
    "auth_required": 2890,
-   "http_error": 447,
-   "timeout": 57,
+   "http_error": 446,
+   "timeout": 58,
    "dns_error": 135,
    "tls_error": 48,
-   "conn_error": 12,
-   "invalid_response": 17,
+   "conn_error": 11,
+   "invalid_response": 16,
    "ok_pct": 55.6
   },
   "ai & media generation": {
-   "n": 4259,
-   "ok": 1746,
-   "auth_required": 2117,
+   "n": 4261,
+   "ok": 1747,
+   "auth_required": 2118,
    "http_error": 275,
    "timeout": 16,
    "dns_error": 60,
@@ -205,23 +205,23 @@
    "ok_pct": 41.0
   },
   "finance & crypto": {
-   "n": 3833,
-   "ok": 2271,
-   "auth_required": 1019,
+   "n": 3838,
+   "ok": 2273,
+   "auth_required": 1022,
    "http_error": 314,
-   "timeout": 32,
+   "timeout": 31,
    "dns_error": 117,
    "tls_error": 58,
    "conn_error": 9,
-   "invalid_response": 13,
+   "invalid_response": 14,
    "ok_pct": 59.2
   },
   "marketing & seo": {
    "n": 3283,
    "ok": 848,
-   "auth_required": 2228,
+   "auth_required": 2227,
    "http_error": 123,
-   "timeout": 8,
+   "timeout": 9,
    "dns_error": 50,
    "tls_error": 16,
    "conn_error": 2,
@@ -229,10 +229,10 @@
    "ok_pct": 25.8
   },
   "productivity & docs": {
-   "n": 3044,
-   "ok": 1421,
+   "n": 3046,
+   "ok": 1422,
    "auth_required": 1365,
-   "http_error": 150,
+   "http_error": 151,
    "timeout": 17,
    "dns_error": 53,
    "tls_error": 24,
@@ -245,19 +245,19 @@
    "ok": 1501,
    "auth_required": 1144,
    "http_error": 130,
-   "timeout": 23,
+   "timeout": 24,
    "dns_error": 36,
    "tls_error": 10,
    "conn_error": 1,
-   "invalid_response": 14,
+   "invalid_response": 13,
    "ok_pct": 52.5
   },
   "maps & travel": {
-   "n": 2546,
-   "ok": 1620,
-   "auth_required": 720,
+   "n": 2547,
+   "ok": 1619,
+   "auth_required": 721,
    "http_error": 154,
-   "timeout": 13,
+   "timeout": 14,
    "dns_error": 22,
    "tls_error": 11,
    "conn_error": 2,
@@ -265,64 +265,64 @@
    "ok_pct": 63.6
   },
   "security": {
-   "n": 2076,
-   "ok": 1279,
-   "auth_required": 536,
+   "n": 2077,
+   "ok": 1278,
+   "auth_required": 537,
    "http_error": 176,
    "timeout": 22,
    "dns_error": 41,
    "tls_error": 11,
    "conn_error": 1,
-   "invalid_response": 10,
-   "ok_pct": 61.6
+   "invalid_response": 11,
+   "ok_pct": 61.5
   },
   "memory & knowledge": {
-   "n": 2026,
-   "ok": 593,
-   "auth_required": 1209,
-   "http_error": 121,
+   "n": 2028,
+   "ok": 592,
+   "auth_required": 1211,
+   "http_error": 122,
    "timeout": 22,
    "dns_error": 51,
    "tls_error": 24,
    "conn_error": 4,
    "invalid_response": 2,
-   "ok_pct": 29.3
+   "ok_pct": 29.2
   },
   "dev tools & code": {
    "n": 1573,
-   "ok": 801,
+   "ok": 802,
    "auth_required": 564,
    "http_error": 123,
-   "timeout": 9,
+   "timeout": 8,
    "dns_error": 54,
    "tls_error": 15,
    "conn_error": 3,
    "invalid_response": 4,
-   "ok_pct": 50.9
+   "ok_pct": 51.0
   },
   "cloud & infra": {
-   "n": 1139,
+   "n": 1140,
    "ok": 363,
-   "auth_required": 601,
+   "auth_required": 602,
    "http_error": 72,
    "timeout": 8,
    "dns_error": 89,
    "tls_error": 2,
    "conn_error": 1,
    "invalid_response": 3,
-   "ok_pct": 31.9
+   "ok_pct": 31.8
   },
   "database": {
-   "n": 572,
+   "n": 573,
    "ok": 286,
-   "auth_required": 224,
+   "auth_required": 225,
    "http_error": 35,
    "timeout": 4,
    "dns_error": 18,
    "tls_error": 3,
    "conn_error": 1,
    "invalid_response": 1,
-   "ok_pct": 50.0
+   "ok_pct": 49.9
   }
  },
  "methodology": "For each server in the official MCP Registry that lists at least one remote URL, we test the first remote URL only (identical URLs are checked once) with a rolling single attempt: every endpoint is re-checked at least once every 7 days and newly registered servers within a day (one-seventh of known URLs per day). Each check is one MCP initialize JSON-RPC POST (protocol 2025-06-18; JSON and SSE responses accepted), 10 s timeout, 256 KB body cap. If it succeeds without authentication we send notifications/initialized and one tools/list to count tools (first page only); no tool is ever called. Legacy SSE-type remotes get a GET and are classed reachable if an event stream starts within 5 s (no tool count). Caveats: a single attempt means transient failures (timeouts, 5xx, rate limits) can be counted as broken; auth_required (HTTP 401/403 or a WWW-Authenticate header) means the endpoint is alive but needs credentials, so we cannot tell whether it works for authorised users; servers listing several remotes are judged by the first only; registry entries can be stale. Checked from a single network location."

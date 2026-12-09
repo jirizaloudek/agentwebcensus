@@ -227,6 +227,11 @@ if os.path.exists("data/stats/recalls.json"):
         print("fda recall pages:", build_site_fda_recalls.build(upd, day))
     except Exception as ex:  # noqa: BLE001
         print("fda recall pages skipped:", ex)
+    try:
+        import build_site_cpsc_recalls
+        print("cpsc recall pages:", build_site_cpsc_recalls.build(upd, day))
+    except Exception as ex:  # noqa: BLE001
+        print("cpsc recall pages skipped:", ex)
 
 # ---------- day-ahead electricity prices (data/stats/electricity.json) ----------
 if os.path.exists("data/stats/electricity.json"):
@@ -295,6 +300,7 @@ body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
 <li><a href="/stats/drought/">US drought by county</a>: is your county in drought? U.S. Drought Monitor, weekly.</li>
 <li><a href="/stats/drug-shortages/">US drug shortages</a>: is a medicine in shortage? FDA status per drug (daily).</li>
 <li><a href="/recalls/fda/">US drug and food recalls</a> (FDA enforcement reports): latest, by class, one page per recall and per firm.</li>
+<li><a href="/recalls/consumer/">US consumer product recalls</a> (CPSC): latest, by month, firm and manufacturer country, one page per recall.</li>
 <li><a href="/mcp/servers/">Is this MCP server working?</a> Rolling check of every server in the official MCP Registry (remote endpoints and npm/PyPI packages).</li>
 <li><a href="/stats/electricity/">Day-ahead electricity prices</a> by European bidding zone, today and tomorrow.</li>
 <li><a href="/stats/carbon-intensity/uk/">Carbon intensity of UK electricity by region</a> now, with the greenest 3-hour window (Carbon Intensity API).</li>
@@ -343,6 +349,7 @@ if ST:
         f"- [US drought by county and state (U.S. Drought Monitor, weekly), one page per county]({BASE_URL}/stats/drought/) (JSON: {BASE_URL}/data/stats-drought.json)",
         f"- [US drug shortages: FDA status per drug, one page per drug]({BASE_URL}/stats/drug-shortages/) (JSON: {BASE_URL}/data/stats-drug-shortages.json)",
         f"- [US FDA drug and food recalls: latest, by class, one page per recall and per recalling firm]({BASE_URL}/recalls/fda/) (JSON: {BASE_URL}/data/stats-fda-recalls.json)",
+        f"- [US consumer product recalls (CPSC): latest, by month, firm and country, one page per recall]({BASE_URL}/recalls/consumer/) (JSON: {BASE_URL}/data/stats-cpsc-recalls.json)",
         f"- [Is <MCP server> working/available? one page per registry server: remote endpoints get an initialize check, package-only servers an npm/PyPI availability check]({BASE_URL}/mcp/servers/)",
         f"- [Interest rates today: SOFR, €STR, US Treasury yields]({BASE_URL}/stats/rates/) (JSON: {BASE_URL}/data/stats-rates.json)",
         f"- [Official central bank exchange rates (CNB, NBP, Bank of Canada, Norges Bank, CBRT), one page per currency pair]({BASE_URL}/stats/fx/official/) (JSON: {BASE_URL}/data/stats-cb-fx.json)",

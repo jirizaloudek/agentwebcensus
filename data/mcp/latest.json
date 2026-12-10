@@ -1,25 +1,25 @@
 {
- "generated_at": "2026-12-09T19:05:57+00:00",
+ "generated_at": "2026-12-10T03:21:38+00:00",
  "source": "https://registry.modelcontextprotocol.io/v0/servers (official MCP Registry, full crawl)",
  "license": "CC BY 4.0 \u2014 cite as: MCP Census (mcpcensus), data from the official MCP Registry",
  "totals": {
-  "servers": 87269,
-  "version_records": 336883,
-  "active": 85876,
-  "deprecated": 1293,
-  "namespaces": 53286,
+  "servers": 87605,
+  "version_records": 337949,
+  "active": 86203,
+  "deprecated": 1299,
+  "namespaces": 53523,
   "avg_versions_per_server": 3.86,
   "median_versions_per_server": 1,
   "first_server_published": "2025-09-08"
  },
  "growth": {
-  "new_servers_last_24h": 937,
-  "new_servers_last_7d": 6911,
-  "new_7d_first_published_on_or_after": "2026-12-03",
-  "new_servers_last_30d": 27379,
-  "version_publishes_last_7d": 25583,
-  "version_publishes_last_30d": 106355,
-  "servers_updated_last_30d": 37403,
+  "new_servers_last_24h": 938,
+  "new_servers_last_7d": 6219,
+  "new_7d_first_published_on_or_after": "2026-12-04",
+  "new_servers_last_30d": 27446,
+  "version_publishes_last_7d": 25545,
+  "version_publishes_last_30d": 106472,
+  "servers_updated_last_30d": 37542,
   "last_full_month_mom_growth_pct": 57.0,
   "monthly": [
    {
@@ -99,15 +99,11 @@
    },
    {
     "month": "2026-12",
-    "new": 8687,
-    "cumulative": 87269
+    "new": 9023,
+    "cumulative": 87605
    }
   ],
   "daily_last_60": [
-   {
-    "date": "2026-10-11",
-    "new": 454
-   },
    {
     "date": "2026-10-12",
     "new": 450
@@ -342,58 +338,62 @@
    },
    {
     "date": "2026-12-09",
-    "new": 736
+    "new": 933
+   },
+   {
+    "date": "2026-12-10",
+    "new": 139
    }
   ]
  },
  "deployment": {
-  "remote_servers": 60964,
+  "remote_servers": 61266,
   "remote_pct": 69.9,
-  "package_servers": 31515,
+  "package_servers": 31603,
   "package_pct": 36.1,
-  "remote_and_package": 5762,
+  "remote_and_package": 5817,
   "remote_transport": {
-   "streamable-http": 60218,
-   "sse": 1147
+   "streamable-http": 60520,
+   "sse": 1149
   },
   "package_registry": {
-   "npm": 21870,
-   "pypi": 6379,
-   "oci": 2515,
-   "mcpb": 2277,
+   "npm": 21941,
+   "pypi": 6393,
+   "oci": 2521,
+   "mcpb": 2279,
    "nuget": 207,
-   "cargo": 201
+   "cargo": 202
   },
   "package_transport": {
-   "stdio": 31127,
-   "streamable-http": 697,
+   "stdio": 31215,
+   "streamable-http": 698,
    "sse": 33
   },
-  "unique_remote_hosts": 47456,
-  "packages_requiring_env_vars": 14475,
-  "packages_requiring_env_vars_pct": 45.9
+  "unique_remote_hosts": 47694,
+  "packages_requiring_env_vars": 14540,
+  "packages_requiring_env_vars_pct": 46.0
  },
  "metadata_quality": {
-  "with_repository_pct": 61.9,
+  "with_repository_pct": 61.8,
   "github_hosted_repo_pct": 61.7,
-  "with_icon_pct": 22.8,
-  "with_website_pct": 69.2,
+  "with_icon_pct": 22.9,
+  "with_website_pct": 69.3,
   "with_title_pct": 79.2,
   "median_description_chars": 91
  },
  "concentration": {
   "top10_publishers_share_pct": 17.0,
-  "top100_publishers_share_pct": 24.2,
-  "publishers_with_one_server": 48333,
+  "top100_publishers_share_pct": 24.1,
+  "publishers_with_one_server": 48549,
   "publishers_with_100plus": 27
  },
  "namespaces": {
   "by_kind": {
-   "io.github.*": 45706,
-   "com.*": 18342,
-   "other": 15418,
-   "io.*": 3914,
-   "ai.*": 3889
+   "io.github.*": 45831,
+   "com.*": 18448,
+   "other": 15490,
+   "io.*": 3936,
+   "ai.*": 3900
   },
   "top_25": [
    {
@@ -406,11 +406,11 @@
    },
    {
     "namespace": "io.github.pipeworx-io",
-    "servers": 2144
+    "servers": 2177
    },
    {
     "namespace": "io.usefulapi",
-    "servers": 1927
+    "servers": 1940
    },
    {
     "namespace": "io.github.mcp-dir",
@@ -501,19 +501,19 @@
  "categories": {
   "method": "keyword match on name/title/description; a server may be in several categories",
   "counts": {
-   "search & web": 11602,
-   "ai & media generation": 6695,
-   "finance & crypto": 5141,
-   "productivity & docs": 4516,
-   "dev tools & code": 4401,
-   "marketing & seo": 4169,
-   "commerce": 3664,
-   "memory & knowledge": 3622,
-   "maps & travel": 3421,
-   "security": 3254,
-   "cloud & infra": 1838,
-   "database": 1352
+   "search & web": 11654,
+   "ai & media generation": 6725,
+   "finance & crypto": 5159,
+   "productivity & docs": 4542,
+   "dev tools & code": 4409,
+   "marketing & seo": 4191,
+   "commerce": 3678,
+   "memory & knowledge": 3626,
+   "maps & travel": 3427,
+   "security": 3272,
+   "cloud & infra": 1844,
+   "database": 1357
   },
-  "uncategorized": 45399
+  "uncategorized": 45574
  }
 }

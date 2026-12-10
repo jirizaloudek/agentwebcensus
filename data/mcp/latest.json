@@ -1,25 +1,25 @@
 {
- "generated_at": "2026-12-10T03:52:45+00:00",
+ "generated_at": "2026-12-10T04:35:06+00:00",
  "source": "https://registry.modelcontextprotocol.io/v0/servers (official MCP Registry, full crawl)",
  "license": "CC BY 4.0 \u2014 cite as: MCP Census (mcpcensus), data from the official MCP Registry",
  "totals": {
-  "servers": 87619,
-  "version_records": 338003,
-  "active": 86217,
+  "servers": 87638,
+  "version_records": 338077,
+  "active": 86235,
   "deprecated": 1299,
-  "namespaces": 53535,
+  "namespaces": 53548,
   "avg_versions_per_server": 3.86,
-  "median_versions_per_server": 1,
+  "median_versions_per_server": 1.0,
   "first_server_published": "2025-09-08"
  },
  "growth": {
-  "new_servers_last_24h": 934,
-  "new_servers_last_7d": 6233,
+  "new_servers_last_24h": 927,
+  "new_servers_last_7d": 6252,
   "new_7d_first_published_on_or_after": "2026-12-04",
-  "new_servers_last_30d": 27451,
-  "version_publishes_last_7d": 25545,
-  "version_publishes_last_30d": 106484,
-  "servers_updated_last_30d": 37543,
+  "new_servers_last_30d": 27455,
+  "version_publishes_last_7d": 25565,
+  "version_publishes_last_30d": 106505,
+  "servers_updated_last_30d": 37548,
   "last_full_month_mom_growth_pct": 57.0,
   "monthly": [
    {
@@ -99,8 +99,8 @@
    },
    {
     "month": "2026-12",
-    "new": 9037,
-    "cumulative": 87619
+    "new": 9056,
+    "cumulative": 87638
    }
   ],
   "daily_last_60": [
@@ -342,22 +342,22 @@
    },
    {
     "date": "2026-12-10",
-    "new": 153
+    "new": 172
    }
   ]
  },
  "deployment": {
-  "remote_servers": 61276,
+  "remote_servers": 61295,
   "remote_pct": 69.9,
-  "package_servers": 31607,
+  "package_servers": 31608,
   "package_pct": 36.1,
-  "remote_and_package": 5817,
+  "remote_and_package": 5818,
   "remote_transport": {
-   "streamable-http": 60530,
+   "streamable-http": 60549,
    "sse": 1149
   },
   "package_registry": {
-   "npm": 21945,
+   "npm": 21946,
    "pypi": 6394,
    "oci": 2521,
    "mcpb": 2279,
@@ -365,12 +365,12 @@
    "cargo": 202
   },
   "package_transport": {
-   "stdio": 31219,
+   "stdio": 31220,
    "streamable-http": 698,
    "sse": 33
   },
-  "unique_remote_hosts": 47703,
-  "packages_requiring_env_vars": 14543,
+  "unique_remote_hosts": 47718,
+  "packages_requiring_env_vars": 14544,
   "packages_requiring_env_vars_pct": 46.0
  },
  "metadata_quality": {
@@ -379,21 +379,21 @@
   "with_icon_pct": 22.9,
   "with_website_pct": 69.3,
   "with_title_pct": 79.2,
-  "median_description_chars": 91
+  "median_description_chars": 91.0
  },
  "concentration": {
   "top10_publishers_share_pct": 17.0,
   "top100_publishers_share_pct": 24.1,
-  "publishers_with_one_server": 48560,
+  "publishers_with_one_server": 48571,
   "publishers_with_100plus": 27
  },
  "namespaces": {
   "by_kind": {
-   "io.github.*": 45837,
-   "com.*": 18452,
-   "other": 15493,
-   "io.*": 3936,
-   "ai.*": 3901
+   "io.github.*": 45842,
+   "com.*": 18460,
+   "other": 15495,
+   "io.*": 3938,
+   "ai.*": 3903
   },
   "top_25": [
    {
@@ -501,19 +501,19 @@
  "categories": {
   "method": "keyword match on name/title/description; a server may be in several categories",
   "counts": {
-   "search & web": 11656,
-   "ai & media generation": 6726,
-   "finance & crypto": 5160,
-   "productivity & docs": 4542,
+   "search & web": 11658,
+   "ai & media generation": 6729,
+   "finance & crypto": 5161,
+   "productivity & docs": 4543,
    "dev tools & code": 4410,
-   "marketing & seo": 4193,
-   "commerce": 3679,
+   "marketing & seo": 4194,
+   "commerce": 3680,
    "memory & knowledge": 3626,
    "maps & travel": 3428,
    "security": 3272,
    "cloud & infra": 1844,
-   "database": 1357
+   "database": 1358
   },
-  "uncategorized": 45580
+  "uncategorized": 45591
  }
 }

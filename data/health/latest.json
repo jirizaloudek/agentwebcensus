@@ -1,23 +1,23 @@
 {
  "generated": "2026-12-10",
  "oldest_check": "2026-12-04",
- "checked": 60912,
+ "checked": 60955,
  "legacy_sse_checked": 1141,
  "totals": {
   "ok": {
-   "n": 33621,
-   "pct_of_checked": 55.2
+   "n": 33601,
+   "pct_of_checked": 55.1
   },
   "auth_required": {
-   "n": 21573,
+   "n": 21592,
    "pct_of_checked": 35.4
   },
   "http_error": {
-   "n": 3641,
+   "n": 3654,
    "pct_of_checked": 6.0
   },
   "timeout": {
-   "n": 367,
+   "n": 387,
    "pct_of_checked": 0.6
   },
   "dns_error": {
@@ -25,44 +25,44 @@
    "pct_of_checked": 1.8
   },
   "tls_error": {
-   "n": 399,
+   "n": 400,
    "pct_of_checked": 0.7
   },
   "conn_error": {
-   "n": 57,
+   "n": 59,
    "pct_of_checked": 0.1
   },
   "invalid_response": {
-   "n": 133,
+   "n": 141,
    "pct_of_checked": 0.2
   }
  },
- "alive_pct_of_checked": 90.6,
+ "alive_pct_of_checked": 90.5,
  "latency_ms_ok": {
-  "median": 275,
-  "p90": 803,
-  "n": 33621
+  "median": 287,
+  "p90": 842,
+  "n": 33601
  },
  "protocol_versions": {
-  "2025-06-18": 28851,
+  "2025-06-18": 28831,
   "2025-03-26": 3277,
-  "2024-11-05": 792,
-  "2025-11-25": 241,
+  "2024-11-05": 791,
+  "2025-11-25": 242,
   "2026-07-28": 52,
   "2025-12-11": 3,
   "2025-11-05": 2
  },
  "tools": {
-  "n_with_count": 32687,
-  "median": 7,
+  "n_with_count": 32664,
+  "median": 7.0,
   "mean": 12.4,
   "buckets": {
    "0": 27,
-   "1-5": 12102,
-   "6-10": 10283,
-   "11-20": 4614,
-   "21-50": 4874,
-   "51+": 787
+   "1-5": 12100,
+   "6-10": 10273,
+   "11-20": 4608,
+   "21-50": 4867,
+   "51+": 789
   }
  },
  "top_hosts": [
@@ -84,7 +84,7 @@
   {
    "host": "api.mcp.ai",
    "servers": 1122,
-   "ok_pct": 99.2
+   "ok_pct": 97.2
   },
   {
    "host": "cotlet.dev",
@@ -104,7 +104,7 @@
   {
    "host": "a2awire.com",
    "servers": 211,
-   "ok_pct": 99.1
+   "ok_pct": 97.6
   },
   {
    "host": "www.brainiac.software",
@@ -169,47 +169,47 @@
  ],
  "by_category": {
   "uncategorized": {
-   "n": 32369,
-   "ok": 19464,
-   "auth_required": 10013,
-   "http_error": 1889,
-   "timeout": 182,
+   "n": 32386,
+   "ok": 19444,
+   "auth_required": 10016,
+   "http_error": 1903,
+   "timeout": 195,
    "dns_error": 551,
    "tls_error": 186,
-   "conn_error": 23,
-   "invalid_response": 61,
-   "ok_pct": 60.1
+   "conn_error": 24,
+   "invalid_response": 67,
+   "ok_pct": 60.0
   },
   "search & web": {
-   "n": 8432,
-   "ok": 4702,
-   "auth_required": 2994,
+   "n": 8437,
+   "ok": 4705,
+   "auth_required": 2995,
    "http_error": 466,
-   "timeout": 58,
+   "timeout": 59,
    "dns_error": 139,
-   "tls_error": 48,
-   "conn_error": 8,
+   "tls_error": 49,
+   "conn_error": 7,
    "invalid_response": 17,
    "ok_pct": 55.8
   },
   "ai & media generation": {
-   "n": 4424,
-   "ok": 1834,
-   "auth_required": 2186,
-   "http_error": 275,
-   "timeout": 18,
+   "n": 4426,
+   "ok": 1832,
+   "auth_required": 2187,
+   "http_error": 276,
+   "timeout": 20,
    "dns_error": 63,
    "tls_error": 34,
    "conn_error": 6,
    "invalid_response": 8,
-   "ok_pct": 41.5
+   "ok_pct": 41.4
   },
   "finance & crypto": {
-   "n": 3978,
-   "ok": 2344,
-   "auth_required": 1067,
-   "http_error": 333,
-   "timeout": 32,
+   "n": 3984,
+   "ok": 2346,
+   "auth_required": 1069,
+   "http_error": 329,
+   "timeout": 38,
    "dns_error": 122,
    "tls_error": 58,
    "conn_error": 9,
@@ -217,11 +217,11 @@
    "ok_pct": 58.9
   },
   "marketing & seo": {
-   "n": 3417,
-   "ok": 882,
-   "auth_required": 2321,
+   "n": 3419,
+   "ok": 881,
+   "auth_required": 2322,
    "http_error": 125,
-   "timeout": 11,
+   "timeout": 13,
    "dns_error": 52,
    "tls_error": 16,
    "conn_error": 2,
@@ -229,88 +229,88 @@
    "ok_pct": 25.8
   },
   "productivity & docs": {
-   "n": 3157,
-   "ok": 1470,
-   "auth_required": 1416,
-   "http_error": 159,
-   "timeout": 16,
+   "n": 3161,
+   "ok": 1473,
+   "auth_required": 1418,
+   "http_error": 158,
+   "timeout": 15,
    "dns_error": 57,
-   "tls_error": 25,
+   "tls_error": 26,
    "conn_error": 7,
    "invalid_response": 7,
    "ok_pct": 46.6
   },
   "commerce": {
-   "n": 3001,
-   "ok": 1574,
-   "auth_required": 1201,
+   "n": 3006,
+   "ok": 1572,
+   "auth_required": 1204,
    "http_error": 141,
-   "timeout": 25,
+   "timeout": 27,
    "dns_error": 36,
    "tls_error": 10,
-   "conn_error": 1,
-   "invalid_response": 13,
-   "ok_pct": 52.4
+   "conn_error": 2,
+   "invalid_response": 14,
+   "ok_pct": 52.3
   },
   "maps & travel": {
-   "n": 2611,
+   "n": 2615,
    "ok": 1663,
    "auth_required": 739,
-   "http_error": 155,
-   "timeout": 13,
+   "http_error": 157,
+   "timeout": 14,
    "dns_error": 25,
    "tls_error": 10,
    "conn_error": 2,
-   "invalid_response": 4,
-   "ok_pct": 63.7
+   "invalid_response": 5,
+   "ok_pct": 63.6
   },
   "security": {
-   "n": 2167,
-   "ok": 1348,
-   "auth_required": 549,
+   "n": 2168,
+   "ok": 1347,
+   "auth_required": 551,
    "http_error": 185,
    "timeout": 21,
    "dns_error": 41,
    "tls_error": 11,
    "conn_error": 1,
    "invalid_response": 11,
-   "ok_pct": 62.2
+   "ok_pct": 62.1
   },
   "memory & knowledge": {
-   "n": 2099,
-   "ok": 618,
-   "auth_required": 1252,
-   "http_error": 123,
-   "timeout": 23,
+   "n": 2101,
+   "ok": 619,
+   "auth_required": 1253,
+   "http_error": 124,
+   "timeout": 22,
    "dns_error": 51,
    "tls_error": 26,
    "conn_error": 3,
    "invalid_response": 3,
-   "ok_pct": 29.4
+   "ok_pct": 29.5
   },
   "dev tools & code": {
-   "n": 1624,
+   "n": 1625,
    "ok": 821,
-   "auth_required": 584,
+   "auth_required": 585,
    "http_error": 128,
    "timeout": 9,
    "dns_error": 57,
    "tls_error": 18,
    "conn_error": 3,
    "invalid_response": 4,
-   "ok_pct": 50.6
+   "ok_pct": 50.5
   },
   "cloud & infra": {
-   "n": 1171,
-   "ok": 369,
-   "auth_required": 616,
+   "n": 1173,
+   "ok": 371,
+   "auth_required": 618,
    "http_error": 76,
-   "timeout": 9,
+   "timeout": 7,
    "dns_error": 95,
    "tls_error": 2,
    "conn_error": 1,
    "invalid_response": 3,
-   "ok_pct": 31.5
+   "ok_pct": 31.6
   },
   "database": {
    "n": 587,

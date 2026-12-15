@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "org.datacensus/agents",
-  "title": "Agent Web Census",
-  "description": "Latest official inflation, rates, GDP, FX, central bank decision calendar; MCP and AI-crawler data.",
-  "version": "0.3.0",
+  "title": "Datacensus",
+  "description": "Central bank rates and next decisions (28 banks), inflation (~60 countries), ECB FX, EU fuel prices.",
+  "version": "0.4.0",
   "websiteUrl": "https://agents.datacensus.org",
   "repository": {
     "url": "https://github.com/jirizaloudek/agentwebcensus",

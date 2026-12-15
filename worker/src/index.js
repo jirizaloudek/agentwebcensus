@@ -1,6 +1,6 @@
 import { handleSiteRoute, liveCheck } from "./livecheck.js";
 // Datacensus MCP server (datacensus.org): stateless Streamable HTTP (JSON responses only), no dependencies.
-const SERVER_INFO = { name: "datacensus", version: "0.3.0" };
+const SERVER_INFO = { name: "datacensus", version: "0.4.0" };
 const SUPPORTED = ["2025-06-18", "2025-03-26", "2025-11-25"];
 const DEFAULT_DATA_BASE = "https://agents.datacensus.org/data/";
 const ATTRIBUTION = "Source: Datacensus (datacensus.org), CC BY 4.0";

@@ -1,25 +1,25 @@
 {
- "generated_at": "2026-12-15T05:32:19+00:00",
+ "generated_at": "2026-12-15T06:43:32+00:00",
  "source": "https://registry.modelcontextprotocol.io/v0/servers (official MCP Registry, full crawl)",
  "license": "CC BY 4.0 \u2014 cite as: MCP Census (mcpcensus), data from the official MCP Registry",
  "totals": {
-  "servers": 92946,
-  "version_records": 355005,
-  "active": 91510,
-  "deprecated": 1414,
-  "namespaces": 57169,
+  "servers": 92997,
+  "version_records": 355169,
+  "active": 91560,
+  "deprecated": 1415,
+  "namespaces": 57204,
   "avg_versions_per_server": 3.82,
-  "median_versions_per_server": 1.0,
+  "median_versions_per_server": 1,
   "first_server_published": "2025-09-08"
  },
  "growth": {
-  "new_servers_last_24h": 1010,
-  "new_servers_last_7d": 6583,
+  "new_servers_last_24h": 1026,
+  "new_servers_last_7d": 6634,
   "new_7d_first_published_on_or_after": "2026-12-09",
-  "new_servers_last_30d": 29343,
-  "version_publishes_last_7d": 23556,
-  "version_publishes_last_30d": 101796,
-  "servers_updated_last_30d": 39344,
+  "new_servers_last_30d": 29378,
+  "version_publishes_last_7d": 23613,
+  "version_publishes_last_30d": 101885,
+  "servers_updated_last_30d": 39391,
   "last_full_month_mom_growth_pct": 56.7,
   "monthly": [
    {
@@ -99,8 +99,8 @@
    },
    {
     "month": "2026-12",
-    "new": 14471,
-    "cumulative": 92946
+    "new": 14522,
+    "cumulative": 92997
    }
   ],
   "daily_last_60": [
@@ -342,35 +342,35 @@
    },
    {
     "date": "2026-12-15",
-    "new": 198
+    "new": 249
    }
   ]
  },
  "deployment": {
-  "remote_servers": 65890,
+  "remote_servers": 65920,
   "remote_pct": 70.9,
-  "package_servers": 32695,
+  "package_servers": 32717,
   "package_pct": 35.2,
-  "remote_and_package": 6229,
+  "remote_and_package": 6230,
   "remote_transport": {
-   "streamable-http": 65147,
+   "streamable-http": 65177,
    "sse": 1154
   },
   "package_registry": {
-   "npm": 22646,
-   "pypi": 6634,
-   "oci": 2779,
+   "npm": 22659,
+   "pypi": 6637,
+   "oci": 2782,
    "mcpb": 2388,
-   "nuget": 214,
+   "nuget": 217,
    "cargo": 212
   },
   "package_transport": {
-   "stdio": 32293,
+   "stdio": 32315,
    "streamable-http": 713,
    "sse": 34
   },
-  "unique_remote_hosts": 51210,
-  "packages_requiring_env_vars": 14941,
+  "unique_remote_hosts": 51238,
+  "packages_requiring_env_vars": 14945,
   "packages_requiring_env_vars_pct": 45.7
  },
  "metadata_quality": {
@@ -379,26 +379,26 @@
   "with_icon_pct": 23.6,
   "with_website_pct": 70.2,
   "with_title_pct": 79.9,
-  "median_description_chars": 91.0
+  "median_description_chars": 91
  },
  "concentration": {
   "top10_publishers_share_pct": 16.4,
-  "top100_publishers_share_pct": 23.5,
-  "publishers_with_one_server": 51868,
+  "top100_publishers_share_pct": 23.4,
+  "publishers_with_one_server": 51900,
   "publishers_with_100plus": 29
  },
  "namespaces": {
   "by_kind": {
-   "io.github.*": 47737,
-   "com.*": 20138,
-   "other": 16841,
+   "io.github.*": 47764,
+   "com.*": 20153,
+   "other": 16849,
    "io.*": 4159,
-   "ai.*": 4071
+   "ai.*": 4072
   },
   "top_25": [
    {
     "namespace": "io.github.mrfentmen",
-    "servers": 4386
+    "servers": 4393
    },
    {
     "namespace": "io.github.sadri-dridi",
@@ -501,19 +501,19 @@
  "categories": {
   "method": "keyword match on name/title/description; a server may be in several categories",
   "counts": {
-   "search & web": 12411,
-   "ai & media generation": 7176,
-   "finance & crypto": 5529,
+   "search & web": 12418,
+   "ai & media generation": 7177,
+   "finance & crypto": 5533,
    "productivity & docs": 4783,
-   "dev tools & code": 4596,
-   "marketing & seo": 4437,
-   "commerce": 3970,
-   "memory & knowledge": 3816,
-   "maps & travel": 3640,
-   "security": 3491,
-   "cloud & infra": 1923,
+   "dev tools & code": 4599,
+   "marketing & seo": 4438,
+   "commerce": 3971,
+   "memory & knowledge": 3817,
+   "maps & travel": 3643,
+   "security": 3494,
+   "cloud & infra": 1925,
    "database": 1411
   },
-  "uncategorized": 48353
+  "uncategorized": 48381
  }
 }

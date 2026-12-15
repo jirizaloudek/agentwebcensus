@@ -44,11 +44,11 @@ def sentence(place, w, w4, date, old_date):
     """Dated direct answer. place e.g. 'Los Angeles County, CA'. w = [D0..D4] of the latest map; w4 = same, 4 weeks earlier (or None)."""
     d0, d1, d2, d3, d4 = w
     if d1 <= 0:
-        s = (f"No — on the U.S. Drought Monitor map of {date}, no part of {place} was in drought (D1 or worse)"
+        s = (f"No: on the U.S. Drought Monitor map of {date}, no part of {place} was in drought (D1 or worse)"
              + (f"; {pc(d0)} was abnormally dry (D0)." if d0 > 0 else " and none of it was abnormally dry."))
     else:
         lead = "Yes" if d1 >= 50 else "Partly"
-        s = f"{lead} — on the U.S. Drought Monitor map of {date}, {pc(d1)} of {place} was in drought (D1 or worse)"
+        s = f"{lead}: on the U.S. Drought Monitor map of {date}, {pc(d1)} of {place} was in drought (D1 or worse)"
         sev = [(i, w[i]) for i in (4, 3, 2) if w[i] > 0]
         if sev:
             i, v = sev[0]
@@ -57,6 +57,15 @@ def sentence(place, w, w4, date, old_date):
     if w4 is not None:
         s += f" Four weeks earlier ({old_date}): {pc(w4[1])}."
     return s
+
+
+def nice(iso):
+    import datetime as _dt
+    d = _dt.date.fromisoformat(iso)
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
+TX_BAN = '<p>Burn bans: see the <a href="https://tfsweb.tamu.edu/Advisories/">Texas A&amp;M Forest Service burn ban map</a> (we do not track burn bans).</p>'
 
 
 def build(day):
@@ -114,21 +123,29 @@ def build(day):
         rank_txt = (f"{e(name)} is tied with {ties} other count{'y' if ties == 1 else 'ies'} in {e(sname)} at {pc(cur[1])} in drought (of {len(bys[st])} counties)." if ties
                     else f"{e(name)} ranks {pos} of {len(bys[st])} counties in {e(sname)} by share in drought.")
         nl = "".join(f'<li><a href="{cp(f2)}">{e(C[f2]["n"])}</a>: {pc(C[f2]["w"][0][1])} in drought</li>' for f2 in near[:6]) if cur[1] > 0 else "".join(f'<li><a href="{cp(f2)}">{e(C[f2]["n"])}</a>: {pc(C[f2]["w"][0][1])} in drought</li>' for f2 in near[:6])
-        title = f"Is {place} in drought? {pc(cur[1])} in drought, map of {mapd}"
+        nd_ = nice(mapd)
+        title = f"Is {place} in drought? No, 0% on {nd_}" if cur[1] <= 0 else f"Is {place} in drought? {pc(cur[1])} on {nd_}"
+        h1 = f"Is {place} in drought? {pc(cur[1])} in drought, {nd_}"
+        desc = f"{'No' if cur[1] <= 0 else 'Yes' if cur[1] >= 50 else 'Partly'}: {pc(cur[1])} of {place} is in drought (D1 or worse) on the U.S. Drought Monitor map of {nd_}."
+        if w4: desc += f" Four weeks earlier: {pc(w4[1])}."
+        wi = worst(cur)
+        if wi is not None and wi >= 2 and len(desc) + 25 + len(NAME[wi]) <= 155: desc += f" Worst: {NAME[wi]}."
+        links = ('<h2>Official sources</h2><ul class="facts"><li><a href="https://www.drought.gov/current-conditions">Drought.gov current conditions</a></li>'
+                 '<li><a href="https://droughtmonitor.unl.edu/">U.S. Drought Monitor map</a></li></ul>' + (TX_BAN if st == "TX" else ""))
         ld = {"@context": "https://schema.org", "@type": "Dataset", "name": f"U.S. Drought Monitor: {name}, {sname} ({st}), weekly drought area, latest map {mapd}",
               "description": first, "dateModified": gen, "temporalCoverage": f"{dates[-1]}/{mapd}", "license": D["licence_url"], "url": BASE_URL + cp(fp),
               "creator": {"@type": "Organization", "name": SITE_NAME, "url": BASE_URL}, "isBasedOn": D["source_url"],
               "variableMeasured": ["Percent of area D0-D4 (cumulative)"],
               "spatialCoverage": {"@type": "AdministrativeArea", "name": f"{name}, {sname}", "identifier": fp},
               "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": BASE_URL + "/data/stats-drought.json"}}
-        body = (f"<h1>Is {e(place)} in drought?</h1><p>{e(first)}</p>" + kpis(kp) + trend +
+        body = (f"<h1>{e(h1)}</h1><p>{e(first)}</p>" + kpis(kp) + trend +
                 f"<h2>Last {len(dates)} weekly maps</h2>{tbl}<p class=\"meta\">{NOTE}</p>"
                 f"<p>{e(sname)} overall: {pc(sa[1])} in drought (D1+), {pc(sa[0])} dry or worse (D0+). "
                 f'{rank_txt}</p>'
                 f'<p><a href="{sp(st)}">Drought in {e(sname)}, all counties</a> · <a href="/stats/drought/">U.S. drought by state</a> · <a href="/data/stats-drought.json">JSON data</a></p>'
-                + (f"<h2>Other counties in {e(sname)}</h2><ul>{nl}</ul>" if near else "") +
+                + (f"<h2>Other counties in {e(sname)}</h2><ul>{nl}</ul>" if near else "") + links +
                 cite_box(cite) + f'<p class="meta">{srcline}</p>')
-        page(cp(fp), title, first[:300], body, gen, ld); n += 1
+        page(cp(fp), title, meta_desc(desc), body, gen, ld); n += 1
 
     # ---- state pages (paginated county tables, worst first) ----
     for st, sd in sorted(S.items()):
@@ -142,7 +159,7 @@ def build(day):
                      (sz(C[k]["w"][0][1] - C[k]["w"][i4][1]) if i4 and C[k]["w"][i4] else "–")] for k in chunk]
             pn = " · ".join((f"<b>{j + 1}</b>" if j == ci else f'<a href="{sp(st, j)}">{j + 1}</a>') for j in range(len(chunks))) if len(chunks) > 1 else ""
             pt = f" (page {ci + 1})" if ci else ""
-            title = f"Drought in {sname}: {pc(cur[1])} of the state in drought, by county ({mapd}){pt}"
+            title = f"Drought in {sname}: {pc(cur[1])} in drought" + (f" (page {ci + 1})" if ci else "")
             hdr = ["County", "D1+ drought", "D2+ severe", "D3+ extreme", "D0+ dry", "Worst", f"Δ D1+ pts vs {d4s}" if d4s else "Δ"]
             ld = ({"@context": "https://schema.org", "@type": "Dataset", "name": f"U.S. Drought Monitor: {sname}, weekly drought area by county, latest map {mapd}", "description": first, "dateModified": gen,
                    "temporalCoverage": f"{dates[-1]}/{mapd}", "license": D["licence_url"], "url": BASE_URL + sp(st), "creator": {"@type": "Organization", "name": SITE_NAME, "url": BASE_URL},
@@ -153,7 +170,7 @@ def build(day):
                      f"<h2>{e(sname)} over time</h2>" + table(["Map date", "D0+ dry", "D1+ drought", "D2+ severe", "D3+ extreme", "D4 exceptional"], wk[:6], num_cols=(1, 2, 3, 4, 5)) if ci == 0 else "") +
                     f"<h2>Counties, most drought first{e(pt)}</h2>" + table(hdr, rows, num_cols=(1, 2, 3, 4, 6)) + (f"<p>Pages: {pn}</p>" if pn else "") +
                     f'<p class="meta">{NOTE}</p><p><a href="/stats/drought/">U.S. drought by state</a> · <a href="/data/stats-drought.json">JSON data</a></p>' + cite_box(cite) + f'<p class="meta">{srcline}</p>')
-            page(sp(st, ci), title, first[:300], body, gen, ld); n += 1
+            page(sp(st, ci), title, meta_desc(first), body, gen, ld); n += 1
 
     # ---- national index ----
     cnt = len(C)
@@ -164,12 +181,12 @@ def build(day):
               (sz(sd["w"][0][1] - sd["w"][i4][1]) if i4 and sd["w"][i4] else "–")] for st, sd in sorted(S.items(), key=lambda kv: (-kv[1]["w"][0][1], kv[1]["name"]))]
     top = sorted(C, key=key)[:25]
     trows = [[f'<a href="{cp(k)}">{e(C[k]["n"])}, {e(C[k]["s"])}</a>', pc(C[k]["w"][0][1]), pc(C[k]["w"][0][2]), pc(C[k]["w"][0][3]), pc(C[k]["w"][0][4])] for k in top]
-    title = f"Is my county in drought? U.S. Drought Monitor by state and county ({mapd})"
+    title = f"Is my county in drought? U.S. map of {nice(mapd)}"
     body = (f"<h1>Is my county in drought? U.S. drought by state and county</h1><p>{e(first)}</p>" +
             "<h2>States, most drought first</h2>" + table(["State", "D1+ drought", "D2+ severe", "D3+ extreme", "D0+ dry", f"Δ D1+ pts vs {d4s}" if d4s else "Δ"], srows, num_cols=(1, 2, 3, 4, 5)) +
             "<h2>Counties with the most area in drought</h2>" + table(["County", "D1+ drought", "D2+ severe", "D3+ extreme", "D4 exceptional"], trows, num_cols=(1, 2, 3, 4)) +
             f'<p class="meta">{NOTE}</p><p><a href="/data/stats-drought.json">JSON data</a> · <a href="/stats/">All economy and data pages</a></p>' + cite_box(cite) + f'<p class="meta">{srcline}</p>')
-    page("/stats/drought/", title, first[:300], body, gen,
+    page("/stats/drought/", title, meta_desc(first), body, gen,
          {"@context": "https://schema.org", "@type": "Dataset", "name": f"U.S. Drought Monitor by state and county, latest map {mapd}", "description": first, "dateModified": gen,
           "temporalCoverage": f"{dates[-1]}/{mapd}", "license": D["licence_url"], "url": BASE_URL + "/stats/drought/", "creator": {"@type": "Organization", "name": SITE_NAME, "url": BASE_URL},
           "isBasedOn": D["source_url"], "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": BASE_URL + "/data/stats-drought.json"}}); n += 1

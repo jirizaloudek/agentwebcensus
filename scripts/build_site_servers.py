@@ -26,15 +26,15 @@ def answer(name, eps):
     multi = f" (best of {len(eps)} endpoints)" if len(eps) > 1 else ""
     if o == "ok":
         t = best.get("tools_count")
-        s = f"Yes — on {d} its remote endpoint answered an MCP initialize handshake" + (f" in {best['latency_ms']} ms" if best.get("latency_ms") is not None else "")
+        s = f"Yes. On {d} its remote endpoint answered an MCP initialize handshake" + (f" in {best['latency_ms']} ms" if best.get("latency_ms") is not None else "")
         s += f" and reported {t} tool{'s' if t != 1 else ''}." if t is not None else "."
         return s[:-1] + multi + "." if multi else s, "Yes"
     if o == "auth_required":
         h = f"HTTP {best['http_status']}" if best.get("http_status") else "an authentication challenge"
-        return f"Requires authentication — on {d} it returned {h} without credentials{multi}; that usually means it is up but needs a key.", "Needs auth"
+        return f"Requires authentication. On {d} it returned {h} without credentials{multi}; that usually means it is up but needs a key.", "Needs auth"
     extra = f" (HTTP {best['http_status']})" if o == "http_error" and best.get("http_status") else ""
     all_bad = "every endpoint" if len(eps) > 1 else "the endpoint"
-    return f"No — on {d} {all_bad} failed with {FAIL.get(o, o)}{extra}. This was a single attempt and may be transient.", "No"
+    return f"No. On {d} {all_bad} failed with {FAIL.get(o, o)}{extra}. This was a single attempt and may be transient.", "No"
 
 def build(health_servers, registry_servers, upd, day, packages=None, npm_mcp=None, pypi_mcp=None):
     reg = {s["name"]: s for s in (registry_servers or [])}
@@ -112,7 +112,7 @@ def build(health_servers, registry_servers, upd, day, packages=None, npm_mcp=Non
 <p class="meta"><b>Note:</b> this is a single check from GitHub Actions, repeated at least every 7 days (new registry servers within a day) (one MCP initialize request per endpoint, 10 s timeout), not continuous monitoring. A failure may be transient or specific to our network location; “auth required” means we could not test further without credentials. See <a href="/mcp/health/">MCP liveness statistics</a>, the <a href="/mcp/servers/">list of all checked servers</a> and the <a href="/about/#methodology">methodology</a>.</p>
 {cite_box(e(CITE))}"""
         page(f"/mcp/server/{sl}/", f"Is {title} MCP server working? ({short}, checked {day_})",
-             trunc(f"{ans} Rolling liveness check (at least weekly) of the remote MCP server {name} from the official MCP Registry.", 300), body, day_,
+             meta_desc(f"{ans} Rolling liveness check (at least weekly) of the remote MCP server {name} from the official MCP Registry."), body, day_,
              {"@context": "https://schema.org", "@type": "WebPage", "name": f"Is {title} MCP server working?", "url": f"{BASE_URL}/mcp/server/{sl}/",
               "dateModified": day_, "about": {"@type": "SoftwareApplication", "name": title, "applicationCategory": "MCP server"},
               "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE_URL}})
@@ -160,10 +160,10 @@ def pk_short(p):
 def pk_answer(p):
     R, pkg, d = PKG_NAME[p["registry"]], p["package"], p["checked"]
     if p.get("exists") and p["registry"] == "oci":
-        return f"Yes, the image is published — on {d} the container image {pkg} was available ({p.get('image', '').split('/')[0] or 'registry'} returned its manifest to an anonymous client). This server has no hosted endpoint; it runs locally in a container."
+        return f"Yes, the image is published. On {d} the container image {pkg} was available ({p.get('image', '').split('/')[0] or 'registry'} returned its manifest to an anonymous client). This server has no hosted endpoint; it runs locally in a container."
     if p.get("exists") and p["registry"] == "mcpb":
         sz = f", {p['size_bytes'] / 1e6:.1f} MB" if p.get("size_bytes") else ""
-        return f"Yes, the bundle is downloadable — on {d} the MCP bundle file{(' for release ' + p['latest_version']) if p.get('latest_version') else ''} answered HTTP 200{sz}. This server has no hosted endpoint; the bundle is installed into a desktop MCP client."
+        return f"Yes, the bundle is downloadable. On {d} the MCP bundle file{(' for release ' + p['latest_version']) if p.get('latest_version') else ''} answered HTTP 200{sz}. This server has no hosted endpoint; the bundle is installed into a desktop MCP client."
     if p.get("exists"):
         s = f"on {d} the {R} package {pkg} was available: latest version {p.get('latest_version')}"
         if p.get("latest_published"): s += f", published {p['latest_published']}"
@@ -172,11 +172,11 @@ def pk_answer(p):
         if p.get("recent_downloads_90d") is not None: s += f"; {fmt(p['recent_downloads_90d'])} downloads in the last 90 days"
         s += "."
         if p.get("deprecated"):
-            return ("Probably not — " if p["registry"] == "npm" else "Probably not — ") + s[0].upper() + s[1:] + (" Its latest version is marked deprecated by the author." if p["registry"] == "npm" else " All files of its latest release are yanked.")
-        return "Yes, the package is published — " + s + " This server has no hosted endpoint; it runs locally on your machine."
+            return "Probably not. " + s[0].upper() + s[1:] + (" Its latest version is marked deprecated by the author." if p["registry"] == "npm" else " All files of its latest release are yanked.")
+        return "Yes, the package is published. " + s[0].upper() + s[1:] + " This server has no hosted endpoint; it runs locally on your machine."
     if p.get("exists") is False and p.get("http_status") == 404:
-        return f"No — on {d} the {R} package {pkg} listed in the MCP Registry was not found (HTTP 404){' (it was unpublished)' if p.get('unpublished') else ''}, so this server cannot be installed from {R} as registered."
-    return f"Unknown — on {d} the {R} registry did not answer our request for {pkg}{' (HTTP ' + str(p['http_status']) + ')' if p.get('http_status') else ''}; we will retry on the next check."
+        return f"No. On {d} the {R} package {pkg} listed in the MCP Registry was not found (HTTP 404){' (it was unpublished)' if p.get('unpublished') else ''}, so this server cannot be installed from {R} as registered."
+    return f"Unknown. On {d} the {R} registry did not answer our request for {pkg}{' (HTTP ' + str(p['http_status']) + ')' if p.get('http_status') else ''}; we will retry on the next check."
 
 
 def package_page(name, sl, p, m):
@@ -219,7 +219,7 @@ def package_page(name, sl, p, m):
 <p class="meta"><b>Note:</b> this server is listed in the official MCP Registry only as an installable {R} package (no hosted endpoint), so we check the package, not a running server: one metadata request to the {R} registry{' plus the npm download counter' if p['registry'] == 'npm' else ''}, repeated at least every 7 days. We do not install or run the package, so we cannot say whether it works on your machine. See the <a href="/mcp/servers/">list of all checked servers</a>, <a href="/mcp/">MCP Registry statistics</a> and the <a href="/about/#methodology">methodology</a>.</p>
 {cite_box(e(CITE))}"""
     page(f"/mcp/server/{sl}/", f"Is {title} MCP server available? ({short[1]}, {(('' if str(p['latest_version'])[:1] in 'vV' or not str(p['latest_version'])[:1].isdigit() else 'v') + str(p['latest_version'])[:40] + ', ') if p.get('latest_version') else ''}checked {day_})",
-         trunc(f"{ans} Weekly {R} package check of the MCP server {name} from the official MCP Registry.", 300), body, day_,
+         meta_desc(f"{ans} Weekly {R} package check of the MCP server {name} from the official MCP Registry."), body, day_,
          {"@context": "https://schema.org", "@type": "WebPage", "name": f"Is {title} MCP server available?", "url": f"{BASE_URL}/mcp/server/{sl}/",
           "dateModified": day_, "about": {"@type": "SoftwareApplication", "name": title, "applicationCategory": "MCP server",
                                           **({"softwareVersion": p["latest_version"]} if p.get("latest_version") else {}), "downloadUrl": purl},
@@ -230,7 +230,7 @@ def npm_page(name, sl, p, day_):
     v = str(p.get("version") or "")
     vv = ("" if v[:1] in "vV" or not v[:1].isdigit() else "v") + v[:40]
     pub = p.get("date") or ""
-    ans = (f"Yes, the package is published — on {day_} the npm package {name} was listed on npm (keyword search), not in the official MCP Registry: "
+    ans = (f"Yes, the package is published. On {day_} the npm package {name} was listed on npm (keyword search), not in the official MCP Registry: "
            f"latest version {v or '?'}" + (f", published {pub}" if pub else "") +
            (f"; {fmt(p['weekly'])} downloads in the last 7 days" if p.get("weekly") is not None else "") + ". "
            "This is a package listing, not a test of a running server.")
@@ -258,7 +258,7 @@ def npm_page(name, sl, p, day_):
 <p class="meta"><b>Note:</b> data from the npm search index on {e(day_)}; the npm registry listing, not a running server, was checked. The package was found by an npm keyword search for MCP servers and is not in the official MCP Registry. We do not install or run it, so we cannot say whether it works on your machine. See the <a href="/mcp/servers/">list of all servers</a>, <a href="/mcp/">MCP Registry statistics</a> and the <a href="/about/#methodology">methodology</a>.</p>
 {cite_box(e(CITE))}"""
     page(f"/mcp/server/{sl}/", f"Is {name} MCP server available? (npm{', ' + vv if vv else ''})",
-         trunc(f"{ans} Listed on npm (keyword search), not in the official MCP Registry.", 300), body, day_,
+         meta_desc(f"{ans} Listed on npm (keyword search), not in the official MCP Registry."), body, day_,
          {"@context": "https://schema.org", "@type": "WebPage", "name": f"Is {name} MCP server available?", "url": f"{BASE_URL}/mcp/server/{sl}/",
           "dateModified": day_, "about": {"@type": "SoftwareApplication", "name": name, "applicationCategory": "MCP server",
                                           **({"softwareVersion": v} if v else {}), "downloadUrl": purl},
@@ -270,7 +270,7 @@ def pypi_page(name, sl, p, day_):
     vv = ("" if v[:1] in "vV" or not v[:1].isdigit() else "v") + v[:40]
     pub, cr, n = p.get("latest_published") or "", p.get("created") or "", p.get("releases")
     since = f" ({fmt(n)} release{'s' if n != 1 else ''}" + (f" since {cr}" if cr else "") + ")" if n else ""
-    ans = (f"Yes, the package is published — on {day_} {name} was listed on PyPI (name match), not in the official MCP Registry: "
+    ans = (f"Yes, the package is published. On {day_} {name} was listed on PyPI (name match), not in the official MCP Registry: "
            f"latest version {v or '?'}" + (f", published {pub}" if pub else "") + since + ". "
            "This is a package listing, not a test of a running server.")
     k = [("Listed on PyPI", "outcome on " + day_), (v[:30] or "–", "latest version"), (pub or "–", "latest release"),
@@ -297,7 +297,7 @@ def pypi_page(name, sl, p, day_):
 <p class="meta"><b>Note:</b> data from the PyPI JSON API on {e(day_)}; the PyPI listing, not a running server, was checked. The package was found because its name matches "mcp" or "modelcontextprotocol" (so it may not be an MCP server at all) and it is not in the official MCP Registry. We keep packages with a summary, a non-yanked latest release and either at least 2 releases or a release in the last 180 days. We do not install or run it, so we cannot say whether it works on your machine. See the <a href="/mcp/servers/">list of all servers</a>, <a href="/mcp/">MCP Registry statistics</a> and the <a href="/about/#methodology">methodology</a>.</p>
 {cite_box(e(CITE))}"""
     page(f"/mcp/server/{sl}/", f"Is {name} MCP server available? (PyPI{', ' + vv if vv else ''})",
-         trunc(f"{ans} Listed on PyPI (name match), not in the official MCP Registry.", 300), body, day_,
+         meta_desc(f"{ans} Listed on PyPI (name match), not in the official MCP Registry."), body, day_,
          {"@context": "https://schema.org", "@type": "WebPage", "name": f"Is {name} MCP server available?", "url": f"{BASE_URL}/mcp/server/{sl}/",
           "dateModified": day_, "about": {"@type": "SoftwareApplication", "name": name, "applicationCategory": "MCP server",
                                           **({"softwareVersion": v} if v else {}), "downloadUrl": purl},

@@ -62,16 +62,16 @@ def build(W, domains, upd, day):
         nf, nstar, np_, na = cnt(d, "F"), cnt(d, "*"), cnt(d, "P"), cnt(d, "A")
         named_f = [b for b in ("GPTBot", "ClaudeBot") if bm.get(b) == "F"]
         if nf:
-            ans = f"Yes — as of {gen}, {dom}'s robots.txt blocks {nf} of the {len(ai)} AI crawlers we track site-wide" + (f", including {joinl(named_f)}" if named_f else "") + "."
+            ans = f"Yes: as of {gen}, {dom}'s robots.txt blocks {nf} of the {len(ai)} AI crawlers we track site-wide" + (f", including {joinl(named_f)}" if named_f else "") + "."
             short = "Yes"
         elif d["s"]:
-            ans = f"Yes, indirectly — as of {gen}, {dom}'s robots.txt blocks every crawler, including AI crawlers, with a blanket User-agent: * / Disallow: / rule; none of the {len(ai)} AI crawlers we track is named."
+            ans = f"Yes, indirectly: as of {gen}, {dom}'s robots.txt blocks every crawler, including AI crawlers, with a blanket User-agent: * / Disallow: / rule; none of the {len(ai)} AI crawlers we track is named."
             short = "Yes (blanket rule)"
         elif np_:
-            ans = f"Partly — as of {gen}, {dom}'s robots.txt does not block any of the {len(ai)} AI crawlers we track site-wide, but restricts {np_} of them from parts of the site."
+            ans = f"Partly: as of {gen}, {dom}'s robots.txt does not block any of the {len(ai)} AI crawlers we track site-wide, but restricts {np_} of them from parts of the site."
             short = "Partly"
         else:
-            ans = f"No — as of {gen}, {dom}'s robots.txt does not block any of the {len(ai)} AI crawlers we track" + (f" (it explicitly allows {na})." if na else " (none is named in it).")
+            ans = f"No: as of {gen}, {dom}'s robots.txt does not block any of the {len(ai)} AI crawlers we track" + (f" (it explicitly allows {na})." if na else " (none is named in it).")
             short = "No"
         if nf and d["s"]:
             ans += " It also has a blanket rule blocking all other crawlers."
@@ -91,7 +91,7 @@ def build(W, domains, upd, day):
                                        f'<a href="/ai-crawlers/site/{e(nxt["d"])}/">#{nxt["r"]} {e(nxt["d"])} →</a>' if nxt else "",
                                        '<a href="/ai-crawlers/sites/">all sites</a>', '<a href="/ai-crawlers/">AI crawler statistics</a>'] if x_)
         CITE = f"Datacensus (agents.datacensus.org), “Does {dom} block AI crawlers?”, {BASE_URL}/ai-crawlers/site/{dom}/, robots.txt scan of {gen} ({scope})."
-        body = f"""<h1>Does {e(dom)} block AI crawlers?</h1>
+        body = f"""<h1>Does {e(dom)} block AI crawlers? GPTBot, ClaudeBot status ({mon})</h1>
 <p><b>{e(ans)}</b></p>
 {kpis([(f"#{d['r']}", "Tranco rank"), (nf, f"of {len(ai)} AI crawlers blocked site-wide"), (np_ + na, "partially restricted or explicitly allowed"), ("yes" if d["l"] else "no", "llms.txt present (format check)")])}
 <h2>Status of each crawler</h2>{table(['Crawler','Operator','Purpose','Status in robots.txt'], rows) if rows else ''}
@@ -103,9 +103,14 @@ def build(W, domains, upd, day):
 <p class="meta"><b>Note:</b> robots.txt is a voluntary standard (RFC 9309); it does not technically stop any crawler, and a site may also block bots by other means. The file may have changed since the scan on {gen}; check the live file above. See the <a href="/about/#methodology">methodology</a> for how statuses are derived.</p>
 {cite_box(e(CITE))}
 <p>{nav}</p>"""
-        page(f"/ai-crawlers/site/{dom}/", f"Does {dom} block AI crawlers? GPTBot, ClaudeBot & more ({mon})",
-             f"{short}: {dom} (Tranco rank {d['r']}) blocks {nf} of {len(ai)} tracked AI crawlers site-wide in robots.txt (scan of {gen}). GPTBot: {WORDS.get(bm.get('GPTBot'), 'not named').lower()}; ClaudeBot: {WORDS.get(bm.get('ClaudeBot'), 'not named').lower()}.",
-             body, gen)
+        verdict = short.split(" (")[0]
+        stat = lambda b: WORDS.get(bm.get(b), "not named").lower()
+        if d["s"] and not nf:
+            desc = f"Yes: {dom} blocks all crawlers, including all {len(ai)} AI crawlers, with a blanket User-agent: * rule in robots.txt. Scan of {gen}."
+        else:
+            desc = f"{verdict}: {dom} blocks {nf} of {len(ai)} AI crawlers in robots.txt. GPTBot: {stat('GPTBot')}. ClaudeBot: {stat('ClaudeBot')}. Scan of {gen}."
+        ttl = (f"Does {dom} block AI bots? All crawlers blocked ({mon})" if d["s"] and not nf else f"Does {dom} block GPTBot & ClaudeBot? ({mon})")
+        page(f"/ai-crawlers/site/{dom}/", ttl, meta_desc(desc), body, gen)
 
     n_unread = build_unreadable(domains, gen, mon, ai, scope)
     code = lambda d, b: {"F": "blocked", "P": "partial", "A": "allowed", "*": "blocked (* rule)"}.get(d["b"].get(b), "not named")
@@ -138,11 +143,11 @@ def build(W, domains, upd, day):
     return len(sel) + n_unread
 
 UNREAD = {  # robots.txt status -> (short answer, explanation)
-    "notfound": ("No (no robots.txt)", "No — as of {gen}, {dom} has no robots.txt (the file returned “not found”), so it does not block any AI crawler through robots.txt. Under RFC 9309 a missing robots.txt means crawlers may access the whole site; the site could still block bots by other means (firewall, CDN bot management, terms of service)."),
-    "invalid": ("No (no valid robots.txt)", "Probably not — as of {gen}, {dom}/robots.txt returned content that is not a valid robots.txt (typically an HTML page), so it contains no rules blocking AI crawlers; crawlers generally treat this like a missing robots.txt. The site could still block bots by other means (firewall, CDN bot management)."),
-    "403": ("Unclear (bots refused, HTTP 403)", "Unclear — as of {gen}, {dom} refused our crawler's request for robots.txt with HTTP 403 (Forbidden). That usually means a firewall or CDN bot protection blocks automated clients, which often affects AI crawlers too. Under RFC 9309 an unavailable robots.txt (4xx) itself imposes no rules, so we cannot tell which AI crawlers it names."),
-    "401": ("Unclear (HTTP 401)", "Unclear — as of {gen}, {dom} answered our request for robots.txt with HTTP 401 (authentication required), so we could not read its rules. Automated clients appear to be challenged; under RFC 9309 an unavailable robots.txt (4xx) imposes no rules."),
-    "429": ("Unclear (rate-limited)", "Unclear — as of {gen}, {dom} rate-limited our request for robots.txt (HTTP 429), so we could not read its rules. Sites that rate-limit unknown bots often limit AI crawlers as well."),
+    "notfound": ("No (no robots.txt)", "No: as of {gen}, {dom} has no robots.txt (the file returned “not found”), so it does not block any AI crawler through robots.txt. Under RFC 9309 a missing robots.txt means crawlers may access the whole site; the site could still block bots by other means (firewall, CDN bot management, terms of service)."),
+    "invalid": ("No (no valid robots.txt)", "Probably not: as of {gen}, {dom}/robots.txt returned content that is not a valid robots.txt (typically an HTML page), so it contains no rules blocking AI crawlers; crawlers generally treat this like a missing robots.txt. The site could still block bots by other means (firewall, CDN bot management)."),
+    "403": ("Unclear (bots refused, HTTP 403)", "Unclear: as of {gen}, {dom} refused our crawler's request for robots.txt with HTTP 403 (Forbidden). That usually means a firewall or CDN bot protection blocks automated clients, which often affects AI crawlers too. Under RFC 9309 an unavailable robots.txt (4xx) itself imposes no rules, so we cannot tell which AI crawlers it names."),
+    "401": ("Unclear (HTTP 401)", "Unclear: as of {gen}, {dom} answered our request for robots.txt with HTTP 401 (authentication required), so we could not read its rules. Automated clients appear to be challenged; under RFC 9309 an unavailable robots.txt (4xx) imposes no rules."),
+    "429": ("Unclear (rate-limited)", "Unclear: as of {gen}, {dom} rate-limited our request for robots.txt (HTTP 429), so we could not read its rules. Sites that rate-limit unknown bots often limit AI crawlers as well."),
 }
 
 def build_unreadable(domains, gen, mon, ai, scope):
@@ -154,15 +159,15 @@ def build_unreadable(domains, gen, mon, ai, scope):
         dom = d["d"]; short, tmpl = UNREAD[rb]
         ans = tmpl.format(gen=gen, dom=dom)
         CITE = f"Datacensus (agents.datacensus.org), “Does {dom} block AI crawlers?”, {BASE_URL}/ai-crawlers/site/{dom}/, robots.txt scan of {gen} ({scope})."
-        body = f"""<h1>Does {e(dom)} block AI crawlers?</h1>
+        body = f"""<h1>Does {e(dom)} block AI crawlers? robots.txt status ({mon})</h1>
 <p><b>{e(ans)}</b></p>
 {kpis([(f"#{d['r']}", "Tranco rank"), (short, "robots.txt result on " + gen), ("yes" if d.get("l") else "no", "llms.txt present (format check)")])}
 <ul class="facts"><li>robots.txt request result: {e(rb if rb not in ("notfound", "invalid") else {"notfound": "not found (404/410)", "invalid": "HTTP 200 but not a robots.txt"}[rb])}.</li>
-<li>AI crawlers tracked: {len(ai)} (GPTBot, ClaudeBot, Google-Extended, CCBot, PerplexityBot, …) — see <a href="/ai-crawlers/">AI crawler statistics</a>.</li>
+<li>AI crawlers tracked: {len(ai)} (GPTBot, ClaudeBot, Google-Extended, CCBot, PerplexityBot, …). See <a href="/ai-crawlers/">AI crawler statistics</a>.</li>
 <li>Live file: <a href="https://{e(dom)}/robots.txt" rel="nofollow noopener">https://{e(dom)}/robots.txt</a> (it may have changed since {gen}).</li></ul>
 <p class="meta">One request for robots.txt per weekly scan from GitHub Actions, identifying as a bot. A different client (a browser, or a crawler the site allow-lists) can get a different answer. robots.txt is voluntary (RFC 9309). <a href="/ai-crawlers/sites/">All sites</a> · <a href="/about/#methodology">methodology</a>.</p>
 {cite_box(e(CITE))}"""
-        page(f"/ai-crawlers/site/{dom}/", f"Does {dom} block AI crawlers? {short} ({mon})", ans[:300], body, gen)
+        page(f"/ai-crawlers/site/{dom}/", f"Does {dom} block GPTBot & ClaudeBot? ({mon})", meta_desc(ans), body, gen)
         n += 1
     return n
 

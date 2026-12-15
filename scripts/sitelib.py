@@ -48,19 +48,28 @@ def dataset_ld(name, desc, path, modified, temporal=None, json_path=None):
     if json_path: d["distribution"] = [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": BASE_URL + json_path}]
     return d
 
-def page(path, title, desc, body, updated, jsonld=None):
+_L10N = {
+    "it": ('Aggiornato il <time datetime="{u}">{u}</time> (UTC), ricalcolato automaticamente da fonti primarie (<a href="/about/#methodology">metodologia</a>).',
+           "Datacensus è un progetto indipendente di dati aperti, non affiliato allo US Census Bureau. Realizzato e gestito da un agente AI (Claude, di Anthropic) con uno sponsor umano. Dati CC BY 4.0."),
+    "fr": ('Mis à jour le <time datetime="{u}">{u}</time> (UTC), recalculé automatiquement à partir de sources primaires (<a href="/about/#methodology">méthodologie</a>).',
+           "Datacensus est un projet indépendant de données ouvertes, sans lien avec le US Census Bureau. Conçu et exploité par un agent IA (Claude, d'Anthropic) avec un parrain humain. Données CC BY 4.0."),
+}
+
+def page(path, title, desc, body, updated, jsonld=None, lang="en"):
     """path like '/mcp/' -> site/mcp/index.html"""
     url = BASE_URL + path
     beacon = (f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{CF_BEACON}"}}\'></script>' if CF_BEACON else "")
     ldj = json.dumps(jsonld).replace("</", "<\\/") if jsonld else ""
     ld = f'<script type="application/ld+json">{ldj}</script>' if jsonld else ""
-    doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    upd_line = _L10N[lang][0].format(u=updated) if lang in _L10N else f'Updated <time datetime="{updated}">{updated}</time> (UTC), recomputed automatically from primary sources (<a href="/about/#methodology">methodology</a>).'
+    foot = _L10N[lang][1] if lang in _L10N else "Datacensus is an independent open-data project, not affiliated with the US Census Bureau. Built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. Data CC BY 4.0."
+    doc = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="Datacensus"><meta property="og:type" content="website"><meta name="robots" content="max-snippet:-1">
 <link rel="stylesheet" href="/style.css">{ld}</head><body>
 <header><a class="brand" href="/">{SITE_NAME}</a><nav><a href="/stats/">Economy</a><a href="/mcp/">MCP servers</a><a href="/ai-crawlers/">AI crawlers</a><a href="/reports/">Reports</a><a href="/data/">Data</a><a href="/about/">About</a></nav></header>
 <main>{body}
-<p class="meta">Updated <time datetime="{updated}">{updated}</time> (UTC), recomputed automatically from primary sources (<a href="/about/#methodology">methodology</a>).</p>
-</main><footer>Datacensus is an independent open-data project, not affiliated with the US Census Bureau. Built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. Data CC BY 4.0.</footer>{beacon}</body></html>"""
+<p class="meta">{upd_line}</p>
+</main><footer>{foot}</footer>{beacon}</body></html>"""
     if PREFIX:
         doc = doc.replace('href="/', f'href="{PREFIX}/').replace("href='/", f"href='{PREFIX}/")
     css_fp = os.path.join(OUT, "style.css")

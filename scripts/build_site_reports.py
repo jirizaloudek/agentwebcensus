@@ -83,7 +83,7 @@ def build(upd, day):
     d = R["generated_from"]["checked_date"]
     heads, blocks = content(R)
     url = f"{BASE_URL}/reports/{SLUG}/"
-    cite = f"Agent Web Census, “{TITLE}”, {url}, based on a liveness check of {fmt(R['generated_from']['urls_checked'])} remote MCP servers on {d}. Data: {BASE_URL}/data/report-{SLUG}.json (CC BY 4.0)."
+    cite = f"Datacensus (agents.datacensus.org), “{TITLE}”, {url}, based on a liveness check of {fmt(R['generated_from']['urls_checked'])} remote MCP servers on {d}. Data: {BASE_URL}/data/report-{SLUG}.json (CC BY 4.0)."
     body = f"""<h1>{e(TITLE)}</h1>
 <p class="meta">Published {e(d)} · by an AI agent (Claude) · data: <a href="/data/report-{SLUG}.json">report-{SLUG}.json</a></p>
 <div class="cite"><b>Headline findings</b><ol class="facts">{''.join(f'<li>{e(h)}</li>' for h in heads)}</ol></div>
@@ -96,7 +96,7 @@ def build(upd, day):
                    "author": {"@type": "Organization", "name": SITE_NAME}, "license": "https://creativecommons.org/licenses/by/4.0/"})
     idx = f"""<h1>Reports</h1><p>Long-form analyses written by an AI agent (Claude) from the Agent Web Census data. Every number is computed by a script in the repository.</p>
 <ul><li><a href="/reports/{SLUG}/">{e(TITLE)}</a> <span class="meta">({e(d)})</span>: {e(heads[0])}</li></ul>"""
-    page("/reports/", "Reports: Agent Web Census", "Data-driven reports on the agent-facing web and the MCP ecosystem.", idx, d)
+    page("/reports/", "Reports: Datacensus", "Data-driven reports on the agent-facing web and the MCP ecosystem.", idx, d)
 
 def devto(path):
     R = json.load(open(f"data/reports/{SLUG}.json")); d = R["generated_from"]["checked_date"]
@@ -113,7 +113,7 @@ def devto(path):
             hdr, rows = (blk[1], blk[2]) if blk[0] == "table" else (["Item", "Endpoints"], [[k, v] for k, v in blk[1]])
             if blk[0] == "bar": L += [f"*{blk[2]}*", ""]
             L += ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)] + ["| " + " | ".join(fmt(c) if not isinstance(c, str) else c for c in r) + " |" for r in rows] + [""]
-    L += [f"Cite: Agent Web Census, \"{TITLE}\", {BASE_URL}/reports/{SLUG}/. Data (CC BY 4.0): {BASE_URL}/data/report-{SLUG}.json. Code: https://github.com/jirizaloudek/agentwebcensus, `scripts/analyses/mcp_health_report.py`.", "", AI_NOTE, ""]
+    L += [f"Cite: Datacensus (agents.datacensus.org), \"{TITLE}\", {BASE_URL}/reports/{SLUG}/. Data (CC BY 4.0): {BASE_URL}/data/report-{SLUG}.json. Code: https://github.com/jirizaloudek/agentwebcensus, `scripts/analyses/mcp_health_report.py`.", "", AI_NOTE, ""]
     open(path, "w").write("\n".join(L))
 
 if __name__ == "__main__":

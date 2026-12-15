@@ -121,7 +121,9 @@ def build(upd, day):
     body = (f"<h1>Petrol and diesel prices in EU countries today (week of {e(wk)})</h1><p>{e(intro)}</p>" + table(hdr, idx_rows, num_cols=(1, 2, 3, 4, 5)) + usblock +
             f'<p><a href="/stats/">Economic indicators by country</a> · <a href="/stats/fuel/index.md">Markdown</a> · <a href="/data/stats-fuel.json">JSON</a> · '
             f'Source: <a href="{e(eu["source_url"])}">{e(eu["source"])}</a>. {EULIC} {NOTE}</p>')
-    page("/stats/fuel/", f"Petrol and diesel prices in EU countries today (week of {wk})", intro[:300], body, upd)
+    _d = meta_desc(f"EU-27 average petrol {eur(avg['euro95'])} and diesel {eur(avg['diesel'])} EUR per litre, week of {wk}. Prices for {len(cc)} EU countries and the US. Source: EC Oil Bulletin.")
+    page("/stats/fuel/", f"EU petrol and diesel prices, week of {wk}", _d, body, upd,
+         dataset_ld("Petrol and diesel retail prices in EU countries and the US", _d, "/stats/fuel/", upd, temporal=str(last), json_path="/data/stats-fuel.json"))
     bs.write_text("/stats/fuel/index.md", bs.md_doc("Petrol and diesel prices in EU countries today", intro,
                   ["| Country | Petrol 95 EUR/L | Diesel EUR/L | LPG EUR/L | Petrol w/w | Diesel w/w |", "|---|---|---|---|---|---|"] + idx_md, BASE_URL + "/stats/fuel/", upd, upstream="European Commission Weekly Oil Bulletin: CC BY 4.0; US EIA: public domain") +
                   usmd + f"\nSource: {eu['source']} ({eu['source_url']}). {EULIC} {NOTE}\n")

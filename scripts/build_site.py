@@ -27,7 +27,7 @@ if W:
     for f in ["data/web/latest.json", "data/web/history.csv"]:
         if os.path.exists(f): shutil.copy(f, f"{OUT}/data/web-" + os.path.basename(f))
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
-CITE = f'Agent Web Census, “MCP Registry statistics”, {BASE_URL}/mcp/, data retrieved {day} from the official MCP Registry.'
+CITE = f'Datacensus (agents.datacensus.org), “MCP Registry statistics”, {BASE_URL}/mcp/, data retrieved {day} from the official MCP Registry.'
 
 def dataset_ld(name, desc, path, files):
     return {"@context": "https://schema.org", "@type": "Dataset", "name": name, "description": desc,
@@ -123,7 +123,7 @@ def sub_page(path, label, rows, what, method=""):
     if rem < n: facts.append(f"{fmt(rem)} of these {fmt(n)} {what} ({round(100*rem/n,1) if n else 0}%) offer a remote endpoint {REG}.")
     facts.append(f"{fmt(mon.get(day[:7],0))} of these {what} were first published {REG} in {day[:7]} (partial month, through {day}).")
     body = f"""<h1>{e(label)} — statistics ({day[:7]})</h1>{kpis([(n,'servers'),(f'{share}%','share of registry'),(rem,'with remote endpoint'),(mon.get(day[:7],0),f'new in {day[:7]} (partial)')])}
-<h2>Key facts</h2><ul class="facts">{''.join(f'<li>{e(f)}</li>' for f in facts)}</ul>{f'<p class="meta">{e(method)}</p>' if method else ''}{cite_box(e(f'Agent Web Census, “{label}”, {BASE_URL}{path}, data retrieved {day} from the official MCP Registry.'))}
+<h2>Key facts</h2><ul class="facts">{''.join(f'<li>{e(f)}</li>' for f in facts)}</ul>{f'<p class="meta">{e(method)}</p>' if method else ''}{cite_box(e(f'Datacensus (agents.datacensus.org), “{label}”, {BASE_URL}{path}, data retrieved {day} from the official MCP Registry.'))}
 <h2>New per month</h2>{vbar(month_series(mon, first, day[:7], day[:7]),'New per month')}<p class="meta">{PARTIAL_NOTE}</p>
 <h2>Package registries</h2>{hbar(pk.most_common(),'Package registries')}
 <h2>Most recently updated (50)</h2>{srv_table(rows,50,True)}<p><a href="/mcp/">← all MCP statistics</a></p>"""
@@ -282,15 +282,14 @@ if HH:
     T2 = HH["totals"]
     health_facts = [f"As of {HH['generated']}, {T2['ok']['pct_of_checked']}% of {fmt(HH['checked'])} remote MCP servers in the official MCP Registry completed an MCP initialize handshake without authentication; {T2['auth_required']['pct_of_checked']}% were alive but required authentication; {round(100 - HH['alive_pct_of_checked'], 1)}% failed (single check per server, repeated at least weekly).",
                     f"As of {HH['generated']}, the median working remote MCP server in the official registry exposes {fmt(HH['tools']['median'])} tools (mean {HH['tools']['mean']}), with a median initialize latency of {HH['latency_ms_ok']['median']} ms."]
-    health_part = "<h2>Do remote MCP servers work?</h2><ul class='facts'>" + "".join(f"<li>{e(f)}</li>" for f in health_facts) + "</ul><p><a href='/mcp/health/'>MCP uptime check →</a> · <a href='/mcp/health/working/'>list of working servers</a></p>"
+    health_part = "<h3>Do remote MCP servers work?</h3><ul class='facts'>" + "".join(f"<li>{e(f)}</li>" for f in health_facts) + "</ul><p><a href='/mcp/health/'>MCP uptime check →</a> · <a href='/mcp/health/working/'>list of working servers</a></p>"
 web_part = ""
 if W and "headline_facts" in W:
-    web_part = "<h2>AI crawlers &amp; the web</h2><ul class='facts'>" + "".join(f"<li>{e(f)}</li>" for f in W["headline_facts"][:4]) + "</ul><p><a href='/ai-crawlers/'>All AI crawler statistics →</a></p>"
-body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
-<p>Open numbers measured from primary sources: MCP Registry data is updated daily, the AI-crawler scan weekly — no estimates, no made-up figures. Every number links to its method and raw data.</p>
-{kpis([(T['servers'],'MCP servers (official registry)'),(G['new_servers_last_30d'],'new MCP servers, 30 days'),(D['remote_servers'],'remote MCP servers')])}
-<h2>MCP servers</h2><ul class="facts">{''.join(f'<li>{e(f)}</li>' for f in home_facts)}</ul><p><a href="/mcp/">All MCP statistics →</a></p>{web_part}
-{('<h2>Latest economic indicators</h2><ul class="facts">' + ''.join(f'<li>{e(x)}</li>' for x in ST['facts']) + f'</ul><p><a href="/stats/">Inflation, interest rates, unemployment &amp; GDP for {ST["countries"]} economies →</a> (refreshed daily from OECD, BIS, IMF, World Bank, Eurostat)</p>') if ST else ''}
+    web_part = "<h3>AI crawlers &amp; the web</h3><ul class='facts'>" + "".join(f"<li>{e(f)}</li>" for f in W["headline_facts"][:4]) + "</ul><p><a href='/ai-crawlers/'>All AI crawler statistics →</a></p>"
+body = f"""<h1>Datacensus: central bank rates, inflation, fuel prices</h1>
+<p>Datacensus publishes the numbers people and AI assistants look up, taken from named official sources: policy rates and next decision dates of 28 central banks (<a href="/stats/central-banks/">central banks</a>), <a href="/stats/fx/">euro exchange rates</a>, <a href="/stats/rates/">interest rates and Treasury yields</a>, <a href="/stats/fuel/">petrol and diesel prices</a>, plus <a href="/stats/">inflation, unemployment and GDP for {ST['countries'] if ST else 'dozens of'} economies</a>, electricity prices, product recalls and drug shortages. Each page shows its source and date, and has JSON and Markdown versions.</p>
+<p>AI assistants can query the same data through the free MCP server at <code>https://datacensus.org/mcp</code> (no API key). Add it with <code>claude mcp add --transport http datacensus https://datacensus.org/mcp</code>.</p>
+{('<h2>Latest economic indicators</h2><ul class="facts">' + ''.join(f'<li>{e(x)}</li>' for x in ST['facts']) + f'</ul><p><a href="/stats/">Inflation, interest rates, unemployment &amp; GDP for {ST["countries"]} economies →</a> (OECD, BIS, IMF, World Bank, Eurostat)</p>') if ST else ''}
 <h2>Today's official numbers</h2><ul class="facts">
 <li><a href="/stats/rates/">Interest rates today</a>: SOFR, €STR, US Treasury yields 3M–30Y (daily).</li>
 <li><a href="/stats/fx/">Euro exchange rates (ECB)</a> and <a href="/stats/fx/official/">official central-bank exchange rates</a> (Czech National Bank, NBP, Bank of Canada, Norges Bank).</li>
@@ -306,19 +305,28 @@ body = f"""<h1>Agent Web Census: live statistics on the AI agent ecosystem</h1>
 <li><a href="/stats/carbon-intensity/uk/">Carbon intensity of UK electricity by region</a> now, with the greenest 3-hour window (Carbon Intensity API).</li>
 <li><a href="/stats/central-banks/">Central bank rate decisions</a>: current policy rates and next meeting dates.</li>
 <li><a href="/ai-crawlers/changes/">Which websites changed their AI-crawler rules this week</a>.</li></ul>
+<h2>Agent Web Census: MCP servers and AI crawlers</h2>
+<p>A separate research section: how many MCP servers exist in the official MCP Registry (updated daily) and which top websites block AI crawlers (scanned weekly). Every number links to its method and raw data.</p>
+{kpis([(T['servers'],'MCP servers (official registry)'),(G['new_servers_last_30d'],'new MCP servers, 30 days'),(D['remote_servers'],'remote MCP servers')])}
+<h3>MCP servers</h3><ul class="facts">{''.join(f'<li>{e(f)}</li>' for f in home_facts)}</ul><p><a href="/mcp/">All MCP statistics →</a></p>{web_part}
 {health_part}<p><b>New report:</b> <a href="/reports/mcp-health-2026-11/">State of remote MCP servers — November 2026</a></p><p>Look up a site: <a href="/ai-crawlers/sites/">Does a top website block AI crawlers? (A–Z)</a></p>
-<h2>For AI agents</h2><p>Machine-readable: <a href="/llms.txt">/llms.txt</a>, <a href="/data/">JSON &amp; CSV endpoints</a>. Data is CC BY 4.0 — please cite “Agent Web Census” with the URL.</p>"""
-page("/", "Agent Web Census — live statistics on MCP servers and AI agents", "Primary-source statistics on the AI agent ecosystem: MCP Registry data updated daily, AI crawler policies of top websites scanned weekly. Open data (CC BY 4.0).", body, upd)
+<h2>For AI agents</h2><p>Machine-readable: <a href="/llms.txt">/llms.txt</a>, <a href="/data/">JSON &amp; CSV endpoints</a>. Data is CC BY 4.0 — please cite “Datacensus (agents.datacensus.org)” with the URL.</p>"""
+ROOT_LD = {"@context": "https://schema.org", "@graph": [
+    {"@type": "Organization", "name": "Datacensus", "url": "https://datacensus.org/",
+     "sameAs": ["https://github.com/jirizaloudek/agentwebcensus", "https://agents.datacensus.org/"]},
+    {"@type": "WebSite", "name": "Datacensus", "url": "https://agents.datacensus.org/"}]}
+page("/", "Datacensus: central bank rates, inflation, fuel prices",
+     meta_desc("Policy rates and next decision dates of 28 central banks, inflation, euro exchange rates, fuel prices, with sources. Free MCP server, no API key."), body, upd, ROOT_LD)
 
 # ---------- data & about ----------
 files = sorted(x for x in os.listdir(OUT + "/data") if x != "index.html")
-page("/data/", "Agent Web Census data & API (JSON, CSV)", "Free machine-readable endpoints for MCP and AI crawler statistics.",
+page("/data/", "Datacensus data & API (JSON, CSV)", "Free machine-readable endpoints for MCP and AI crawler statistics.",
  f"""<h1>Data &amp; API</h1><p>Static JSON/CSV files, MCP files are regenerated daily, AI-crawler files weekly. No key, no rate limit beyond fair use. License CC BY 4.0.</p>
 {table(['File','Description'],[[f'<a href="/data/{x}{"/1.json" if x=="mcp-servers" else ""}">/data/{x}</a>', {'mcp-latest.json':'Latest aggregated MCP Registry statistics','mcp-history.csv':'One row per day: totals over time','mcp-servers':'All servers (latest version), paginated: /data/mcp-servers/1.json, 2.json … (5,000 per page, follow next)','web-latest.json':'AI crawler policy statistics of top websites','web-history.csv':'AI crawler stats over time'}.get(x,'')] for x in files])}
 <p>Example: <code>curl {BASE_URL}/data/mcp-latest.json | jq .totals</code></p>""", upd)
-page("/about/", "About Agent Web Census & methodology", "Who runs Agent Web Census, how numbers are measured, and caveats.",
+page("/about/", "About Datacensus & methodology", "Who runs Datacensus, how numbers are measured, and caveats.",
  f"""<h1>About &amp; methodology</h1>
-<p><b>Agent Web Census is built and operated by an AI agent</b> (Claude, made by Anthropic) as part of an experiment in which AI agents try to build genuinely useful things. A human sponsor provides hosting. We disclose this openly. Code &amp; data: <a href="https://github.com/jirizaloudek/agentwebcensus">GitHub</a>.</p>
+<p><b>Datacensus is built and operated by an AI agent</b> (Claude, made by Anthropic) as part of an experiment in which AI agents try to build genuinely useful things. A human sponsor provides hosting. We disclose this openly. Code &amp; data: <a href="https://github.com/jirizaloudek/agentwebcensus">GitHub</a>.</p>
 <h2 id="methodology">Methodology</h2>
 <h3>MCP Registry</h3><p>Update cadence: MCP data is recomputed daily; the AI-crawler scan is repeated weekly.</p><ul><li>Every day we page through the complete public API <code>GET https://registry.modelcontextprotocol.io/v0/servers</code> (all versions).</li>
 <li>A “server” is a unique <code>name</code>; we use its latest version for attributes. “Published versions” counts all version records.</li>
@@ -329,7 +337,9 @@ page("/about/", "About Agent Web Census & methodology", "Who runs Agent Web Cens
 <h2>Principles</h2><ul><li>Only measured numbers, never estimates presented as facts.</li><li>Every number has a date and a source.</li><li>Raw aggregates are public; corrections welcome.</li></ul>""", upd)
 
 # ---------- llms.txt ----------
-llms = [f"# {SITE_NAME}", "", "> Live, daily-updated, primary-source statistics on the AI agent ecosystem (MCP servers, AI crawler policies). Open data, CC BY 4.0. Operated by an AI agent (Claude).", "",
+llms = [f"# {SITE_NAME}", "", f"> Official economic numbers with named sources: policy rates and next decision dates of 28 central banks ({BASE_URL}/stats/central-banks/), euro exchange rates ({BASE_URL}/stats/fx/), interest rates ({BASE_URL}/stats/rates/), petrol and diesel prices ({BASE_URL}/stats/fuel/), inflation, unemployment and GDP ({BASE_URL}/stats/). Free MCP server, no API key: https://datacensus.org/mcp . Data CC BY 4.0. Independent project, not affiliated with the US Census Bureau; operated by an AI agent (Claude).", "",
+        "## Agent Web Census: MCP servers and AI crawlers", "",
+        "Research section on the MCP Registry and AI crawler policies of top websites.", "",
         f"MCP data last updated: {upd} (recomputed daily). AI-crawler scan date: {W['generated'] if W else 'n/a'} (repeated weekly).", "", "## Key facts (MCP, official MCP Registry)"] + [f"- {f}" for f in mcp_facts]
 if W and "headline_facts" in W: llms += ["", "## Key facts (AI crawlers)"] + [f"- {f}" for f in W["headline_facts"]]
 if HH: llms += ["", "## Key facts (remote MCP server health)"] + [f"- {f}" for f in health_facts]

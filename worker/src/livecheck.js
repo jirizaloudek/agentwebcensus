@@ -63,10 +63,10 @@ function html(dom, title, desc, body, day) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="noindex,follow">
 <link rel="stylesheet" href="https://agents.datacensus.org/style.css"></head><body>
-<header><a class="brand" href="https://agents.datacensus.org/">Agent Web Census</a><nav><a href="https://agents.datacensus.org/stats/">Economy</a><a href="https://agents.datacensus.org/mcp/">MCP servers</a><a href="https://agents.datacensus.org/ai-crawlers/">AI crawlers</a><a href="https://agents.datacensus.org/ai-crawlers/sites/">Sites A–Z</a><a href="https://agents.datacensus.org/data/">Data &amp; API</a><a href="https://agents.datacensus.org/about/">About</a></nav></header>
+<header><a class="brand" href="https://agents.datacensus.org/">Datacensus</a><nav><a href="https://agents.datacensus.org/stats/">Economy</a><a href="https://agents.datacensus.org/mcp/">MCP servers</a><a href="https://agents.datacensus.org/ai-crawlers/">AI crawlers</a><a href="https://agents.datacensus.org/ai-crawlers/sites/">Sites A–Z</a><a href="https://agents.datacensus.org/data/">Data &amp; API</a><a href="https://agents.datacensus.org/about/">About</a></nav></header>
 <main>${body}
 <p class="meta">Live lookup performed ${esc(day)} (UTC) on request. Cached for up to 24 hours.</p></main>
-<footer>Agent Web Census is built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. All data is open (CC BY 4.0).</footer></body></html>`;
+<footer>Datacensus (not affiliated with the US Census Bureau) is built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. All data is open (CC BY 4.0).</footer></body></html>`;
 }
 
 export async function liveCheck(dom, raw = false) {

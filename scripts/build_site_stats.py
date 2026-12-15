@@ -228,7 +228,9 @@ re-fetched every day from OECD, the Bank for International Settlements, the IMF,
 <li><code>/data/stats/&lt;ISO3&gt;-&lt;indicator&gt;.json</code> — full series, e.g. <a href="/data/stats/USA-inflation.json">USA-inflation.json</a>.</li>
 <li>Every page has a Markdown twin (<code>index.md</code>). MCP: tool <code>latest_indicator</code> on <a href="https://datacensus.org/mcp">datacensus.org/mcp</a>.</li></ul>
 <p class="meta">Figures are republished unchanged from the sources; reference periods differ by country and may lag national statistical releases. Not financial advice.</p>"""
-    page("/stats/", "Latest economic indicators by country: inflation, interest rates, unemployment, GDP", f"Latest official inflation, policy rates, unemployment and GDP growth for {len(rows)} economies, refreshed daily from OECD, BIS, IMF, World Bank, Eurostat.", body, upd)
+    _t = "Inflation, interest rates, unemployment by country"
+    _d = meta_desc(f"Latest inflation, policy rates, unemployment and GDP growth for {len(rows)} economies from OECD, BIS, IMF, World Bank and Eurostat. Updated daily.")
+    page("/stats/", _t, _d, body, upd, dataset_ld("Economic indicators by country: inflation, policy rates, unemployment, GDP growth", _d, "/stats/", upd, json_path="/data/stats-summary.json"))
     write_text("/stats/index.md", md_doc("Latest economic indicators by country", "Refreshed daily from OECD, BIS, IMF, World Bank, Eurostat.",
                ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)] + ["| " + " | ".join(re.sub(r"<[^>]+>", "", x) for x in r) + " |" for r in rows] +
                ["", "Indicators: " + ", ".join(f"{LABEL[k]}: {BASE_URL}/stats/{SLUG[k]}/" for k in keys)], BASE_URL + "/stats/", upd))

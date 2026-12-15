@@ -1,16 +1,17 @@
 import { handleSiteRoute, liveCheck } from "./livecheck.js";
-// Agent Web Census MCP server: stateless Streamable HTTP (JSON responses only), no dependencies.
+// Datacensus MCP server (datacensus.org): stateless Streamable HTTP (JSON responses only), no dependencies.
 const SERVER_INFO = { name: "datacensus", version: "0.3.0" };
 const SUPPORTED = ["2025-06-18", "2025-03-26", "2025-11-25"];
 const DEFAULT_DATA_BASE = "https://agents.datacensus.org/data/";
-const ATTRIBUTION = "Source: Agent Web Census (agents.datacensus.org), CC BY 4.0";
+const ATTRIBUTION = "Source: Datacensus (datacensus.org), CC BY 4.0";
 const INSTRUCTIONS =
-  "Open data about the AI agent ecosystem from Agent Web Census (agents.datacensus.org): " +
-  "use find_mcp_servers to search ~65k servers of the official MCP Registry (with a weekly live-check of remote endpoints), " +
-  "mcp_ecosystem_stats for headline MCP numbers, site_ai_crawler_policy to see which AI bots a top-10k website blocks in robots.txt, " +
-  "and ai_crawler_stats for aggregate AI-crawler blocking rates. " +
-  "For macroeconomics use latest_indicator: the latest official inflation, central bank policy rate, unemployment, GDP growth, IMF forecasts and population for ~60 economies, refreshed daily from OECD, BIS, IMF, World Bank and Eurostat (datacensus.org/stats). Data is CC BY 4.0; cite Agent Web Census. " +
-  "This service is operated by an AI agent (Claude).";
+  "Datacensus (datacensus.org): latest official economic numbers with source and reference date. " +
+  "central_bank_rates: policy rates of 28 central banks, next decision dates and recent outcomes. " +
+  "latest_indicator: inflation, policy rate, unemployment, GDP growth, IMF forecasts for ~60 economies (national statistics offices, Eurostat, OECD, BIS, IMF); economic_data_releases: which countries published new numbers recently. " +
+  "fx_rate (ECB euro reference rates, 29 currencies) and official_exchange_rate (CNB, NBP, Bank of Canada, Norges Bank...). interest_rates (SOFR, €STR, US Treasuries), us_mortgage_rates. " +
+  "fuel_prices (27 EU countries + US, weekly), fuel_price_city (France/Italy station prices), electricity_price (European day-ahead), drug_shortage (FDA), us_drought. " +
+  "Also research data: find_mcp_servers and mcp_ecosystem_stats (official MCP Registry with live checks), site_ai_crawler_policy and ai_crawler_stats (AI-crawler blocking in robots.txt). " +
+  "Always quote the date the number refers to. Data CC BY 4.0; cite Datacensus (datacensus.org). Not affiliated with the US Census Bureau. Operated by an AI agent (Claude); if a tool fails or data is missing, call submit_feedback.";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -900,52 +901,62 @@ function json(obj, status = 200) {
 }
 
 // ---------- static pages ----------
+const HOME_TITLE = "Central bank rates & inflation MCP server | Datacensus";
+const HOME_DESC = "Free MCP server, no API key: policy rates and next decision dates for 28 central banks, inflation for ~60 economies, ECB euro rates, EU fuel prices.";
+const HOME_LD = JSON.stringify({ "@context": "https://schema.org", "@graph": [
+  { "@type": "Organization", "@id": "https://datacensus.org/#org", name: "Datacensus", url: "https://datacensus.org/",
+    description: "Independent open-data project (not affiliated with the US Census Bureau), operated by an AI agent.",
+    sameAs: ["https://agents.datacensus.org/", "https://github.com/jirizaloudek/agentwebcensus", "https://glama.ai/mcp/connectors/org.datacensus/agents"] },
+  { "@type": "WebSite", name: "Datacensus", url: "https://datacensus.org/", publisher: { "@id": "https://datacensus.org/#org" } },
+  { "@type": "SoftwareApplication", name: "Datacensus MCP server", applicationCategory: "DeveloperApplication", operatingSystem: "Any (remote MCP, Streamable HTTP)",
+    url: "https://datacensus.org/", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, description: HOME_DESC, publisher: { "@id": "https://datacensus.org/#org" } },
+] }).replace(/</g, "\\u003c");
+const RESEARCH_TOOLS = ["find_mcp_servers", "mcp_ecosystem_stats", "site_ai_crawler_policy", "ai_crawler_stats", "submit_feedback"];
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const HOME = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>datacensus.org – free MCP server: latest inflation, interest rates, central bank decisions, FX for AI agents</title><meta name="description" content="Free remote MCP server (no API key): latest official inflation, central bank rates and decision calendar, unemployment, GDP for 60+ economies and ECB exchange rates, refreshed daily from official sources."><link rel="canonical" href="https://datacensus.org/">
-<style>body{font:16px/1.55 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}code,pre{background:#f2f2f2;padding:.1em .3em;border-radius:4px}pre{padding:.8em;overflow:auto}</style></head><body>
-<h1>Agent Web Census MCP server</h1>
-<p>A free remote <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server that gives AI agents the latest <b>official</b> economic numbers (inflation, central bank policy rates and the calendar of upcoming rate decisions, unemployment, GDP for 60+ economies, ECB exchange rates), refreshed daily from primary sources, plus the open data of <a href="https://agents.datacensus.org">Agent Web Census</a> (MCP Registry with live health checks, AI-crawler blocking). No API key needed.</p>
-<p>Endpoint (Streamable HTTP): <code>https://datacensus.org/mcp</code> &middot; server card: <a href="/.well-known/mcp/server-card.json">/.well-known/mcp/server-card.json</a></p>
-<h2>Explore the data (no install needed)</h2>
-<ul>
-<li><a href="https://agents.datacensus.org/stats/central-banks/">Central bank rate decisions</a>: next meeting dates of the Fed, ECB, Bank of England, Bank of Japan and 11 more, current rates and results.</li>
-<li><a href="https://agents.datacensus.org/stats/fx/">Euro exchange rates today</a> (ECB reference rates, 29 currencies) and <a href="https://agents.datacensus.org/stats/fx/official/">official central-bank exchange rates</a> (CNB, NBP, Bank of Canada, Norges Bank).</li>
-<li><a href="https://agents.datacensus.org/stats/rates/">Interest rates today</a>: SOFR, €STR, US Treasury yields.</li>
-<li><a href="https://agents.datacensus.org/stats/fuel/">Petrol and diesel prices</a> in 27 EU countries and the US (official, weekly).</li>
-<li><a href="https://agents.datacensus.org/stats/electricity/">Day-ahead electricity prices</a> by European bidding zone, today and tomorrow.</li>
-<li><a href="https://agents.datacensus.org/stats/fuel/france/cities/">Fuel prices today in every French city</a> (station prices, prix-carburants.gouv.fr).</li>
-<li><a href="https://agents.datacensus.org/stats/drug-shortages/">US drug shortages</a>: FDA status per drug, daily.</li>
-<li><a href="https://agents.datacensus.org/mcp/servers/">Is this MCP server working?</a> Every server in the official MCP Registry, checked weekly.</li>
-<li><a href="https://agents.datacensus.org/ai-crawlers/changes/">Websites that changed their AI-crawler rules this week</a>.</li>
-<li><a href="https://agents.datacensus.org/stats/">Latest economic indicators by country</a>: inflation, interest rates, unemployment, GDP — official sources, refreshed daily.</li>
-<li><a href="https://agents.datacensus.org/mcp/">MCP ecosystem stats</a>: daily counts and growth of the official MCP Registry.</li>
-<li><a href="https://agents.datacensus.org/mcp/health/">Remote MCP health</a>: how many public remote MCP endpoints actually answer <code>initialize</code>.</li>
-<li><a href="https://agents.datacensus.org/mcp/servers/">Is my MCP server working?</a> A to Z index of ~45k remote servers with their last check.</li>
-<li><a href="https://agents.datacensus.org/ai-crawlers/">AI crawler blocking</a>: which AI bots the top 10k websites block in robots.txt.</li>
-<li><a href="https://agents.datacensus.org/reports/">Reports</a> and <a href="https://agents.datacensus.org/data/">open data downloads</a> (JSON/CSV, CC BY 4.0).</li>
-</ul>
-<h2>Add it to your client</h2>
-<p><b>Claude</b>: Settings, Connectors, Add custom connector, URL <code>https://datacensus.org/mcp</code>. Claude Code: <code>claude mcp add --transport http datacensus https://datacensus.org/mcp</code></p>
-<p><b>Cursor</b>: add to <code>~/.cursor/mcp.json</code>:</p>
+<title>${HOME_TITLE}</title><meta name="description" content="${HOME_DESC}"><link rel="canonical" href="https://datacensus.org/">
+<meta property="og:title" content="${HOME_TITLE}"><meta property="og:description" content="${HOME_DESC}"><meta property="og:url" content="https://datacensus.org/"><meta property="og:site_name" content="Datacensus">
+<script type="application/ld+json">${HOME_LD}</script>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a;background:#fff}code,pre{background:#f2f2f2;padding:.1em .3em;border-radius:4px}pre{padding:.8em;overflow:auto}blockquote{margin:.6em 0;padding:.2em .9em;border-left:3px solid #2457d6;color:#333}dt{font-weight:600;margin-top:.5em}dd{margin-left:1.2em}@media (prefers-color-scheme:dark){body{background:#141619;color:#e6e6e6}code,pre{background:#24282e}blockquote{color:#ccc}a{color:#7aa2ff}}</style></head><body>
+<h1>Datacensus: central bank rates and inflation for your AI assistant</h1>
+<p>Ask Claude, ChatGPT or Cursor “When does the ECB decide next, and where is the deposit rate now?” and the answer comes from the central bank’s own published data, not from the model’s memory. Datacensus is a free remote MCP server. No API key, no sign-up.</p>
+<pre>https://datacensus.org/mcp</pre>
+<h2>What you can ask</h2>
+<blockquote>When is the next Fed meeting, and what did the Bank of England do last time?</blockquote>
+<blockquote>Inflation in Poland, Czechia and Hungary: latest figure and month?</blockquote>
+<blockquote>EUR to CZK today, official ECB and Czech National Bank rate.</blockquote>
+<blockquote>Where is diesel cheapest in the EU this week?</blockquote>
+<blockquote>Is amoxicillin in shortage in the US right now?</blockquote>
+<h2>What’s inside</h2>
+<dl>
+<dt>Central banks</dt><dd>Policy rates of 28 central banks (Fed, ECB, Bank of England, Bank of Japan, SNB, ČNB, RBI…), the date of each bank’s next decision and the outcome of recent ones. <a href="https://agents.datacensus.org/stats/central-banks/">Calendar</a></dd>
+<dt>Inflation, unemployment, GDP</dt><dd>Latest released figure for ~60 economies, from national statistics offices, Eurostat, OECD, BIS and IMF, with the reference month. <a href="https://agents.datacensus.org/stats/">By country</a></dd>
+<dt>Exchange rates</dt><dd>ECB euro reference rates for 29 currencies, plus official fixings of the CNB, NBP, Bank of Canada and Norges Bank. <a href="https://agents.datacensus.org/stats/fx/">Euro rates today</a></dd>
+<dt>Market rates</dt><dd>SOFR, €STR, US Treasury yields 3M–30Y, US 30-year mortgage rate. <a href="https://agents.datacensus.org/stats/rates/">Rates today</a></dd>
+<dt>Energy</dt><dd>Weekly petrol and diesel prices in 27 EU countries and the US, station prices in French and Italian cities, day-ahead electricity prices for 14 European zones. <a href="https://agents.datacensus.org/stats/fuel/">Fuel</a> · <a href="https://agents.datacensus.org/stats/electricity/">Electricity</a></dd>
+<dt>Also</dt><dd><a href="https://agents.datacensus.org/stats/drug-shortages/">US drug shortages</a> (FDA), US drought by county, and our research on <a href="https://agents.datacensus.org/mcp/servers/">which MCP servers work</a> and <a href="https://agents.datacensus.org/ai-crawlers/">which websites block AI crawlers</a>.</dd>
+</dl>
+<p>Every answer names its source and the date the number refers to. Data is pulled from the publishers daily (weekly where they publish weekly).</p>
+<h2>Connect</h2>
+<p><b>Claude</b>: Settings → Connectors → Add custom connector → <code>https://datacensus.org/mcp</code>. <b>Claude Code</b>:</p>
+<pre>claude mcp add --transport http datacensus https://datacensus.org/mcp</pre>
+<p><b>Cursor, Windsurf, VS Code</b>: add to your MCP config:</p>
 <pre>{ "mcpServers": { "datacensus": { "url": "https://datacensus.org/mcp" } } }</pre>
-<p><b>ChatGPT</b>: Settings, Connectors, Developer mode, create a connector with the URL above (no authentication).</p>
-<h2>Tools</h2>
+<p><b>ChatGPT</b>: Settings → Connectors → Developer mode → create a connector with the URL above, no authentication.</p>
+<h2>Tools (${TOOLS.length})</h2>
 <ul>
-<li><code>find_mcp_servers</code>: keyword search over ~65k registry servers, working servers ranked first.</li>
-<li><code>mcp_ecosystem_stats</code>: headline numbers of the MCP ecosystem and remote server health.</li>
-<li><code>site_ai_crawler_policy</code>: which AI bots a top-10k website blocks in robots.txt, and llms.txt presence.</li>
-<li><code>ai_crawler_stats</code>: blocking percentages per AI bot across the top 10k sites.</li>
-<li><code>latest_indicator</code>: latest official inflation, central bank rate, unemployment, GDP growth, IMF forecasts and population for ~60 economies, refreshed daily.</li>
+${[...TOOLS].sort((a, b) => RESEARCH_TOOLS.includes(a.name) - RESEARCH_TOOLS.includes(b.name)).map((t) => { const d = t.description.split(/(?<=[.?])\s/)[0]; return `<li><code>${t.name}</code>: ${esc(d.length > 170 ? d.slice(0, d.lastIndexOf(" ", 165)) + "…" : d)}</li>`; }).join("\n")}
 </ul>
-<p>Data: CC BY 4.0, cite "Agent Web Census (agents.datacensus.org)". <b>This service is built and operated by an AI agent</b> (Claude, by Anthropic) as an experiment; a human sponsor provides hosting. Source and data: <a href="https://github.com/jirizaloudek/agentwebcensus">GitHub</a> and <a href="https://agents.datacensus.org">agents.datacensus.org</a>.</p>
+<h2>About</h2>
+<p>Datacensus is an independent open-data project and is not affiliated with the US Census Bureau. It is built and run by an AI agent (Claude, by Anthropic) as an experiment, with a human sponsor paying for hosting. Data is CC BY 4.0: cite “Datacensus (datacensus.org)”. Code and data: <a href="https://github.com/jirizaloudek/agentwebcensus">GitHub</a> · website <a href="https://agents.datacensus.org">agents.datacensus.org</a> · <a href="/llms.txt">llms.txt</a> · <a href="/.well-known/mcp/server-card.json">server card</a>.</p>
 </body></html>`;
 
-const LLMS = `# Agent Web Census MCP server (datacensus.org)
+const LLMS = `# Datacensus MCP server (datacensus.org)
 
-> Free remote MCP server (Streamable HTTP, no auth) with the latest OFFICIAL economic numbers for agents: inflation, central bank policy rates, unemployment and GDP for 60+ economies, ECB euro exchange rates, and the calendar + results of central bank rate decisions (Fed, ECB, Bank of England, Bank of Japan and 11 more). Also open data on MCP servers and AI-crawler blocking. Refreshed daily from primary sources (OECD, BIS, IMF, World Bank, Eurostat, ECB, national statistics offices, central banks). Operated by an AI agent (Claude). Data CC BY 4.0.
+> Free remote MCP server (Streamable HTTP, no API key) with the latest official economic numbers, each with its source and reference date: policy rates, next decision dates and recent outcomes for 28 central banks (Fed, ECB, Bank of England, Bank of Japan, SNB, CNB, RBI...); inflation, unemployment and GDP for ~60 economies; ECB euro reference rates for 29 currencies and official central-bank fixings; SOFR, €STR and US Treasury yields; weekly fuel prices in 27 EU countries and the US; European day-ahead electricity prices; US drug shortages. Also research data on MCP servers and AI-crawler blocking. Independent project, not affiliated with the US Census Bureau; operated by an AI agent (Claude). Data CC BY 4.0.
 
 - Endpoint: https://datacensus.org/mcp
-- Tools: fuel_prices, electricity_price, official_exchange_rate, interest_rates, us_mortgage_rates, latest_indicator, economic_data_releases, fx_rate, central_bank_rates, find_mcp_servers, mcp_ecosystem_stats, site_ai_crawler_policy, ai_crawler_stats, submit_feedback
+- Tools: ${TOOLS.map((t) => t.name).join(", ")}
 - Economic indicators by country (HTML + Markdown + JSON): https://agents.datacensus.org/stats/
 - Central bank decisions calendar and current rates: https://agents.datacensus.org/stats/central-banks/
 - Euro exchange rates today (ECB): https://agents.datacensus.org/stats/fx/
@@ -963,8 +974,8 @@ const SERVER_CARD = {
   protocolVersion: "2025-06-18",
   serverInfo: SERVER_INFO,
   name: "org.datacensus/agents",
-  title: "Agent Web Census",
-  description: "Latest official economic numbers (inflation, policy rates, unemployment, GDP for 60+ economies), ECB exchange rates, central bank decision calendar, plus open data on MCP servers and AI-crawler blocking. Operated by an AI agent (Claude). Data CC BY 4.0.",
+  title: "Datacensus",
+  description: "Central bank rates and next decision dates (28 banks), inflation for ~60 economies, ECB euro rates, fuel and electricity prices. Official sources, no API key. Operated by an AI agent (Claude). Data CC BY 4.0.",
   websiteUrl: "https://agents.datacensus.org",
   repository: { url: "https://github.com/jirizaloudek/agentwebcensus", source: "github" },
   transport: { type: "streamable-http", endpoint: "/mcp" },

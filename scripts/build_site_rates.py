@@ -29,7 +29,9 @@ def build(upd, day):
             '<p>Machine-readable: <a href="/data/stats-rates.json">/data/stats-rates.json</a> · Markdown: <a href="/stats/rates/index.md">index.md</a> · '
             'Central bank policy rates: <a href="/stats/central-banks/">/stats/central-banks/</a>. Sources: ' + "; ".join(sorted({e(S[k]["source"]) for k in keys})) +
             ". Rates are published with a lag of one business day; not financial advice.</p>")
-    page("/stats/rates/", "Interest rates today: SOFR, €STR, US Treasury yields (daily)", intro[:300], body, upd)
+    _d = meta_desc(f"Latest SOFR, €STR and US Treasury yields from 3 months to 30 years ({len(keys)} series), with change vs previous day and 5-observation history. Updated daily.")
+    page("/stats/rates/", "Interest rates today: SOFR, €STR, US Treasury yields", _d, body, upd,
+         dataset_ld("Overnight benchmark rates and US Treasury yields", _d, "/stats/rates/", upd, json_path="/data/stats-rates.json"))
     bs.write_text("/stats/rates/index.md", bs.md_doc("Interest rates today: SOFR, €STR and US Treasury yields", intro,
                   ["| Rate | Latest | As of | vs previous | vs 5 obs. ago |", "|---|---|---|---|---|"] + md, BASE_URL + "/stats/rates/", upd, upstream="New York Fed SOFR, ECB €STR, Federal Reserve H.15 via FRED: reuse with attribution"))
     return {"series": len(keys)}

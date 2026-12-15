@@ -31,7 +31,7 @@ def build(W, upd, day):
     ]
     if CS: facts.append(f"As of {gen}, {CS.get('pct_of_reachable')}% {den} ({allp(CS.get('pct_of_all_scanned'))}) contain a Cloudflare Content-Signal directive.")
     W["headline_facts"] = facts
-    CITE = f"Agent Web Census, “AI crawler blocking statistics”, {BASE_URL}/ai-crawlers/, scan of {scope} on {gen}."
+    CITE = f"Datacensus (agents.datacensus.org), “AI crawler blocking statistics”, {BASE_URL}/ai-crawlers/, scan of {scope} on {gen}."
     DEFS = lambda extra="": f"""<div class="cite"><b>Definitions</b><ul><li><b>Blocked site-wide (by name)</b>: a robots.txt group naming the bot has <code>Disallow: /</code> without <code>Allow: /</code> (narrow Allow exceptions are tolerated).</li>
 <li><b>Effectively blocked</b>: blocked site-wide as above, or a blanket <code>User-agent: *</code> group with <code>Disallow: /</code>.</li>
 <li><b>Partially restricted</b>: a group naming the bot has other Disallow rules.</li>
@@ -81,7 +81,7 @@ def build(W, upd, day):
 {kpis([(f"{s['pct_fully_of_reachable']}%", "of sites with a readable robots.txt block it by name, site-wide"), (f"{s['pct_effective_of_reachable']}%", "effectively blocked (incl. * rule)"), (f"{s['pct_partially_of_reachable']}%", "partially restricted"), (f"{s['pct_allowed_explicitly_of_reachable']}%", "explicitly allowed"), (f"#{pos}/{len(rank)}", "most-blocked rank")])}
 <p><b>{e(b)}</b> is operated by <b>{e(c['operator'])}</b>; purpose: {e(c['purpose'])}. Scan of {scope} on {gen}; repeated weekly.</p>
 <h2>Key facts</h2><ul class="facts">{''.join(f'<li>{e(x)}</li>' for x in f)}</ul>
-{cite_box(e(f'Agent Web Census, “How many websites block {b}?”, {BASE_URL}/ai-crawlers/{slug(b)}/, scan of {scope} on {gen}.'))}
+{cite_box(e(f'Datacensus (agents.datacensus.org), “How many websites block {b}?”, {BASE_URL}/ai-crawlers/{slug(b)}/, scan of {scope} on {gen}.'))}
 {DEFS(GB if b == 'Googlebot' else '')}
 <h2>By popularity rank</h2>{table(['Bucket','n (readable robots.txt)','Fully blocked','Partially'], bb, (1,))}
 {('<h2>By TLD</h2>' + table(['TLD','n (readable robots.txt)','Fully blocked','Note'], tb, (1,)) + f'<p class="meta">n = domains of that TLD with a readable robots.txt; percentages are of n. TLDs with n &lt; {MIN_N} are omitted.</p>') if tb else ''}
@@ -109,7 +109,7 @@ Allow: /</code></pre><p class="meta">robots.txt is a voluntary standard (RFC 930
     lb = W["llms_txt"]["by_rank_bucket"]
     body = f"""<h1>llms.txt adoption statistics ({mon})</h1>
 {kpis([(f"{L['pct_valid']}%", f"of all {fmt(N)} scanned top sites have llms.txt present (format check)"), (L['valid'], 'sites with llms.txt present (format check)'), (f"{L['pct_http200']}%", 'return HTTP 200 on /llms.txt (incl. soft-404s)')])}
-<ul class="facts"><li>{e(facts[3])}</li></ul>{cite_box(e(f'Agent Web Census, “llms.txt adoption statistics”, {BASE_URL}/llms-txt-adoption/, scan of {scope} on {gen}.'))}
+<ul class="facts"><li>{e(facts[3])}</li></ul>{cite_box(e(f'Datacensus (agents.datacensus.org), “llms.txt adoption statistics”, {BASE_URL}/llms-txt-adoption/, scan of {scope} on {gen}.'))}
 {table(['Bucket','Scanned','llms.txt present (format check)'], [[k, x['scanned'], f"{x['pct_valid']}%"] for k, x in lb.items()], (1,))}
 <p class="meta">“llms.txt present (format check)” = <code>/llms.txt</code>, requested on the host that served robots.txt, returned HTTP 200 with content-type text/plain or text/markdown, a body that is not HTML and starts with a Markdown heading (<code>#</code>). Content quality is not assessed. Many sites answer 200 with an HTML page for any path; those are not counted. The denominator is all scanned sites, not only those with a readable robots.txt. Scan repeated weekly.</p>"""
     page("/llms-txt-adoption/", f"llms.txt present (format check): {L['pct_valid']}% of the top {fmt(N)} websites ({mon})", f"How many websites have an llms.txt? Scan of {gen}: {L['pct_valid']}% of all {fmt(N)} top sites scanned have llms.txt present (format check).", body, gen)

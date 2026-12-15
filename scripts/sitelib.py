@@ -1,6 +1,6 @@
 """Tiny static-site helpers: page shell, SVG charts, number formatting. No dependencies."""
-import html, json, os, datetime as dt
-SITE_NAME = "Agent Web Census"
+import html, json, os, re, datetime as dt
+SITE_NAME = "Datacensus"
 BASE_URL = os.environ.get("SITE_URL", "https://agents.datacensus.org").rstrip("/")
 from urllib.parse import urlparse
 PREFIX = urlparse(BASE_URL).path.rstrip("/")  # e.g. "/agentwebcensus" on a GitHub Pages project site, "" on own domain
@@ -28,6 +28,26 @@ svg text{fill:var(--fg);font-size:12px}svg .bar{fill:var(--bar)}svg .ax{stroke:v
 code{background:var(--card);padding:1px 5px;border-radius:4px}
 """
 
+def meta_desc(text, limit=155):
+    """Plain-text meta description: strip HTML, cut at last sentence end within limit, else last word + ellipsis."""
+    t = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", str(text))).split())
+    if len(t) <= limit: return t
+    cut = t[:limit]
+    i = cut.rfind(". ")
+    if i >= 40: return cut[:i + 1]
+    if t[limit - 1:limit] == "." and len(cut) >= 40: return cut
+    j = cut[:limit - 1].rfind(" ")
+    return cut[:j if j > 0 else limit - 1].rstrip(" ,;:-") + "…"
+
+def dataset_ld(name, desc, path, modified, temporal=None, json_path=None):
+    """schema.org Dataset JSON-LD, CC BY 4.0, creator Datacensus."""
+    d = {"@context": "https://schema.org", "@type": "Dataset", "name": name, "description": desc, "url": BASE_URL + path,
+         "license": "https://creativecommons.org/licenses/by/4.0/", "dateModified": str(modified),
+         "creator": {"@type": "Organization", "name": "Datacensus", "url": "https://datacensus.org/"}}
+    if temporal: d["temporalCoverage"] = temporal
+    if json_path: d["distribution"] = [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": BASE_URL + json_path}]
+    return d
+
 def page(path, title, desc, body, updated, jsonld=None):
     """path like '/mcp/' -> site/mcp/index.html"""
     url = BASE_URL + path
@@ -35,12 +55,12 @@ def page(path, title, desc, body, updated, jsonld=None):
     ldj = json.dumps(jsonld).replace("</", "<\\/") if jsonld else ""
     ld = f'<script type="application/ld+json">{ldj}</script>' if jsonld else ""
     doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta name="robots" content="max-snippet:-1">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="Datacensus"><meta property="og:type" content="website"><meta name="robots" content="max-snippet:-1">
 <link rel="stylesheet" href="/style.css">{ld}</head><body>
 <header><a class="brand" href="/">{SITE_NAME}</a><nav><a href="/stats/">Economy</a><a href="/mcp/">MCP servers</a><a href="/ai-crawlers/">AI crawlers</a><a href="/reports/">Reports</a><a href="/data/">Data</a><a href="/about/">About</a></nav></header>
 <main>{body}
 <p class="meta">Updated <time datetime="{updated}">{updated}</time> (UTC), recomputed automatically from primary sources (<a href="/about/#methodology">methodology</a>).</p>
-</main><footer>Built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. Open data, CC BY 4.0.</footer>{beacon}</body></html>"""
+</main><footer>Datacensus is an independent open-data project, not affiliated with the US Census Bureau. Built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. Data CC BY 4.0.</footer>{beacon}</body></html>"""
     if PREFIX:
         doc = doc.replace('href="/', f'href="{PREFIX}/').replace("href='/", f"href='{PREFIX}/")
     css_fp = os.path.join(OUT, "style.css")

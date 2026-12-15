@@ -64,7 +64,7 @@ def build(upd, day):
         body += (f'<p>Source: <a href="{FDA}">FDA Drug Shortages database</a> (also see <a href="https://www.ashp.org/drug-shortages/current-shortages">ASHP</a>, which tracks shortages independently and may differ). '
                  f'FDA records are fetched via openFDA; status and wording above are the FDA’s. Data fetched {e(asof)}.</p>'
                  f'<p><b>{e(MED)}</b></p><p><a href="/stats/drug-shortages/">All US drug shortages</a> · <a href="/data/stats-drug-shortages.json">JSON</a> · {e(LIC)}</p>'
-                 + cite_box(f"“{e(name)} shortage status”, FDA Drug Shortage Database via openFDA, compiled by Agent Web Census (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
+                 + cite_box(f"“{e(name)} shortage status”, FDA Drug Shortage Database via openFDA, compiled by Datacensus (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
         ld = {"@context": "https://schema.org", "@type": "WebPage", "name": h1, "url": BASE_URL + path, "description": lead,
               "dateModified": d["latest_update"] or asof, "isBasedOn": FDA, "license": "https://creativecommons.org/publicdomain/zero/1.0/",
               "about": {"@type": "Drug", "name": name}}
@@ -80,7 +80,7 @@ def build(upd, day):
             + "<h2>Current shortages</h2><ul>" + "".join(li(s, d, f' <span class="meta">({sum(1 for p in d["presentations"] if p["status"] == "Current")} of {len(d["presentations"])} presentations, FDA update {e(d["latest_update"])})</span>') for _, s, d in cur_l) + "</ul>"
             + "<h2>All drugs A–Z</h2><ul>" + "".join(li(s, d, f' <span class="meta">({e(d["status"])})</span>') for s, d in sorted(drugs.items(), key=lambda kv: kv[1]["name"].lower())) + "</ul>"
             + f'<p>Source: <a href="{FDA}">FDA Drug Shortages</a> via openFDA. {e(MED)} <a href="/data/stats-drug-shortages.json">JSON</a> · {e(LIC)}</p>'
-            + cite_box(f"US drug shortages, FDA Drug Shortage Database via openFDA, compiled by Agent Web Census (agents.datacensus.org), {BASE_URL}/stats/drug-shortages/, data fetched {e(asof)}."))
+            + cite_box(f"US drug shortages, FDA Drug Shortage Database via openFDA, compiled by Datacensus (agents.datacensus.org), {BASE_URL}/stats/drug-shortages/, data fetched {e(asof)}."))
     page("/stats/drug-shortages/", "US drug shortages today: FDA database, one page per drug", lead[:300], body, upd,
          {"@context": "https://schema.org", "@type": "WebPage", "name": "US drug shortages today (FDA database)", "url": BASE_URL + "/stats/drug-shortages/", "description": lead, "isBasedOn": FDA})
     return {"pages": len(drugs) + 1, "drugs": len(drugs), **{k: v for k, v in cnt.items()}}

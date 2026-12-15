@@ -20,7 +20,7 @@ def build(H, servers_health, upd, day):
       f"As of {gen}, among the {fmt(L['n'])} servers that answered initialize without authentication, median initialize latency was {fmt(L['median'])} ms and p90 {fmt(L['p90'])} ms.",
       f"As of {gen}, among the {fmt(TL['n_with_count'])} working servers that returned a tools/list, the median server exposes {fmt(TL['median'])} tools (mean {fmt(TL['mean'])}).",
     ]
-    CITE = f"Agent Web Census, “Do remote MCP servers actually work?”, {BASE_URL}/mcp/health/, check of {scope}."
+    CITE = f"Datacensus (agents.datacensus.org), “Do remote MCP servers actually work?”, {BASE_URL}/mcp/health/, check of {scope}."
     out_items = [(LABEL[o], T[o]["n"]) for o in T if T[o]["n"]]
     tb = [(k, v) for k, v in TL["buckets"].items()]
     pv = list(H["protocol_versions"].items())

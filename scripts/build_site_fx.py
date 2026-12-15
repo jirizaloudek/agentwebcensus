@@ -121,7 +121,9 @@ def build(upd, day):
     body = (f"<h1>Euro exchange rates today (ECB reference rates)</h1><p>{e(intro)}</p>" + table(hdr, rows, num_cols=(2, 3, 4)) + XH +
             '<p>Machine-readable: <a href="/data/stats-fx.json">/data/stats-fx.json</a> (90 days, all currencies) · Markdown: <a href="/stats/fx/index.md">index.md</a> · '
             f'Other central banks: <a href="/stats/fx/official/">official rates of CNB, NBP, Bank of Canada, Norges Bank and CBRT</a> · MCP tool <code>fx_rate</code> on <a href="https://datacensus.org/mcp">datacensus.org/mcp</a>. Source: {e(src)}. Reference rates, not transaction rates; not financial advice.</p>')
-    page("/stats/fx/", f"Euro exchange rates today (ECB reference rates, {len(ccy)} currencies)", intro[:300], body, upd)
+    _d = meta_desc(f"ECB euro reference rates for {bs.period_h(last)}: 1 EUR in {len(ccy)} currencies, with daily change, 90-day history and derived cross rates.")
+    page("/stats/fx/", f"Euro exchange rates today: ECB rates, {len(ccy)} currencies", _d, body, upd,
+         dataset_ld("Euro foreign exchange reference rates (ECB)", _d, "/stats/fx/", upd, temporal=f"{dates[0]}/{last}" if len(dates) > 1 else last, json_path="/data/stats-fx.json"))
     bs.write_text("/stats/fx/index.md", bs.md_doc("Euro exchange rates today (ECB reference rates)", intro,
                   ["| Code | Currency | 1 EUR = | vs prev. day | vs 5 days ago | Page |", "|---|---|---|---|---|---|"] + mdrows + XM, BASE_URL + "/stats/fx/", upd, upstream="European Central Bank euro reference rates: reuse with source attribution"))
     return {"currencies": len(ccy), "last": last, "cross": nx}

@@ -90,7 +90,7 @@ def build(W, domains, upd, day):
         nav = " · ".join(x_ for x_ in [f'<a href="/ai-crawlers/site/{e(prev["d"])}/">← #{prev["r"]} {e(prev["d"])}</a>' if prev else "",
                                        f'<a href="/ai-crawlers/site/{e(nxt["d"])}/">#{nxt["r"]} {e(nxt["d"])} →</a>' if nxt else "",
                                        '<a href="/ai-crawlers/sites/">all sites</a>', '<a href="/ai-crawlers/">AI crawler statistics</a>'] if x_)
-        CITE = f"Agent Web Census, “Does {dom} block AI crawlers?”, {BASE_URL}/ai-crawlers/site/{dom}/, robots.txt scan of {gen} ({scope})."
+        CITE = f"Datacensus (agents.datacensus.org), “Does {dom} block AI crawlers?”, {BASE_URL}/ai-crawlers/site/{dom}/, robots.txt scan of {gen} ({scope})."
         body = f"""<h1>Does {e(dom)} block AI crawlers?</h1>
 <p><b>{e(ans)}</b></p>
 {kpis([(f"#{d['r']}", "Tranco rank"), (nf, f"of {len(ai)} AI crawlers blocked site-wide"), (np_ + na, "partially restricted or explicitly allowed"), ("yes" if d["l"] else "no", "llms.txt present (format check)")])}
@@ -127,7 +127,7 @@ def build(W, domains, upd, day):
 <p><label>Filter the table below by domain: <input id="q" type="search" placeholder="e.g. nytimes" autocomplete="off"></label></p>
 <table id="t"><thead><tr><th class="n">Rank</th><th>Domain</th><th class="n">AI bots blocked</th><th>GPTBot</th><th>ClaudeBot</th><th>llms.txt</th></tr></thead><tbody>{trs}</tbody></table>{js}
 <p class="meta">“AI bots blocked” = number of the {len(ai)} AI crawlers we track that are blocked site-wide by name. “blocked (* rule)” = not named, but a blanket <code>User-agent: *</code> rule blocks everything. robots.txt is voluntary and may have changed since the scan.</p>
-{cite_box(e(f'Agent Web Census, “Which top websites block AI crawlers?”, {BASE_URL}/ai-crawlers/sites/, scan of {gen}.'))}
+{cite_box(e(f'Datacensus (agents.datacensus.org), “Which top websites block AI crawlers?”, {BASE_URL}/ai-crawlers/sites/, scan of {gen}.'))}
 <p><a href="/ai-crawlers/">← AI crawler statistics</a></p>"""
     page("/ai-crawlers/sites/", f"Which top websites block AI crawlers? Top {fmt(len(idx))} sites, searchable ({mon})",
          f"Searchable list of the {fmt(len(idx))} most popular websites with a robots.txt and whether each blocks GPTBot, ClaudeBot and other AI crawlers (scan of {gen}).", body, gen)
@@ -153,7 +153,7 @@ def build_unreadable(domains, gen, mon, ai, scope):
         if rb not in UNREAD: continue
         dom = d["d"]; short, tmpl = UNREAD[rb]
         ans = tmpl.format(gen=gen, dom=dom)
-        CITE = f"Agent Web Census, “Does {dom} block AI crawlers?”, {BASE_URL}/ai-crawlers/site/{dom}/, robots.txt scan of {gen} ({scope})."
+        CITE = f"Datacensus (agents.datacensus.org), “Does {dom} block AI crawlers?”, {BASE_URL}/ai-crawlers/site/{dom}/, robots.txt scan of {gen} ({scope})."
         body = f"""<h1>Does {e(dom)} block AI crawlers?</h1>
 <p><b>{e(ans)}</b></p>
 {kpis([(f"#{d['r']}", "Tranco rank"), (short, "robots.txt result on " + gen), ("yes" if d.get("l") else "no", "llms.txt present (format check)")])}
@@ -186,7 +186,7 @@ def build_changes_page(W, domains, C, gen, mon, ai, scope):
 <h2>Sites that stopped blocking a crawler, by crawler</h2>{table(['Crawler','Sites no longer blocking it site-wide'], unb, (1,)) if unb else '<p>None.</p>'}
 <h2>Changed sites (top {fmt(len(ch))} by rank)</h2><table><thead><tr><th class="n">Rank</th><th>Domain</th><th>What changed</th></tr></thead><tbody>{"".join(items)}</tbody></table>
 <p class="meta">“Blocking” = a robots.txt group naming the crawler has <code>Disallow: /</code> (site-wide). A change can also be a site editing its robots.txt for other reasons. robots.txt is voluntary; see the <a href="/about/#methodology">methodology</a>. Sites that were unreadable in either scan are not compared.</p>
-{cite_box(e(f'Agent Web Census, “Which websites changed their AI crawler rules this week?”, {BASE_URL}/ai-crawlers/changes/, scans of {prev} and {gen}.'))}
+{cite_box(e(f'Datacensus (agents.datacensus.org), “Which websites changed their AI crawler rules this week?”, {BASE_URL}/ai-crawlers/changes/, scans of {prev} and {gen}.'))}
 <p><a href="/ai-crawlers/">← AI crawler statistics</a></p>"""
     page("/ai-crawlers/changes/", f"Which websites changed their AI crawler rules this week? ({mon})",
          f"{fmt(C['domains_changed'])} of {fmt(N)} top sites changed their robots.txt rules for AI crawlers or their llms.txt between the scans of {prev} and {gen}; list of the highest-ranked changes.", body, gen)

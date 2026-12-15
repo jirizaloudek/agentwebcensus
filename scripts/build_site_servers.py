@@ -103,7 +103,7 @@ def build(health_servers, registry_servers, upd, day, packages=None, npm_mcp=Non
             r0 = max(pv, key=lambda r: r["prev_checked"])
             same = "unchanged" if r0["prev_outcome"] == r0["outcome"] else "changed"
             prevh = f'<p>Previous check on {e(r0["prev_checked"])}: {e(WORDS.get(r0["prev_outcome"], str(r0["prev_outcome"])))} ({same}).</p>'
-        CITE = f"Agent Web Census, “Is {title} MCP server working?”, {BASE_URL}/mcp/server/{sl}/, liveness check of {day_}."
+        CITE = f"Datacensus (agents.datacensus.org), “Is {title} MCP server working?”, {BASE_URL}/mcp/server/{sl}/, liveness check of {day_}."
         body = f"""<h1>Is {e(title)} MCP server working?</h1>
 <p><b>{e(ans)}</b></p>{prevh}
 {kpis(k)}
@@ -210,7 +210,7 @@ def package_page(name, sl, p, m):
         ch = "unchanged" if p.get("prev_version") == p.get("latest_version") and p.get("prev_exists") == p.get("exists") else "changed"
         pv = f"version {p['prev_version']}" if p.get("prev_version") else ("available" if p.get("prev_exists") else "not available")
         prevh = f"<p>Previous check on {e(p['prev_checked'])}: {e(pv)} ({ch}).</p>"
-    CITE = f"Agent Web Census, “Is {title} MCP server available?”, {BASE_URL}/mcp/server/{sl}/, package check of {day_}."
+    CITE = f"Datacensus (agents.datacensus.org), “Is {title} MCP server available?”, {BASE_URL}/mcp/server/{sl}/, package check of {day_}."
     body = f"""<h1>Is {e(title)} MCP server available?</h1>
 <p><b>{e(ans)}</b></p>{prevh}
 {kpis(k)}
@@ -249,7 +249,7 @@ def npm_page(name, sl, p, day_):
         u = p.get(key)
         if isinstance(u, str) and u.startswith(("https://", "http://")):
             meta.append(f'<li>{lab}: <a href="{e(u)}" rel="nofollow noopener">{e(trunc(u, 200))}</a></li>')
-    CITE = f"Agent Web Census, “Is {name} MCP server available? (npm)”, {BASE_URL}/mcp/server/{sl}/, npm search index of {day_}."
+    CITE = f"Datacensus (agents.datacensus.org), “Is {name} MCP server available? (npm)”, {BASE_URL}/mcp/server/{sl}/, npm search index of {day_}."
     body = f"""<h1>Is {e(name)} MCP server available?</h1>
 <p><b>{e(ans)}</b></p>
 {kpis(k)}
@@ -288,7 +288,7 @@ def pypi_page(name, sl, p, day_):
         u = (p.get("project_urls") or {}).get(key)
         if isinstance(u, str) and u.startswith(("https://", "http://")):
             meta.append(f'<li>{lab}: <a href="{e(u)}" rel="nofollow noopener">{e(trunc(u, 200))}</a></li>')
-    CITE = f"Agent Web Census, “Is {name} MCP server available? (PyPI)”, {BASE_URL}/mcp/server/{sl}/, PyPI JSON API of {day_}."
+    CITE = f"Datacensus (agents.datacensus.org), “Is {name} MCP server available? (PyPI)”, {BASE_URL}/mcp/server/{sl}/, PyPI JSON API of {day_}."
     body = f"""<h1>Is {e(name)} MCP server available?</h1>
 <p><b>{e(ans)}</b></p>
 {kpis(k)}

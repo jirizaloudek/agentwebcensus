@@ -279,7 +279,7 @@ def build(upd, day):
         f"<b>AI crawlers.</b> robots.txt and /llms.txt of the top {fmt(R['web'].get('scanned') or 0)} Tranco domains (list {R['generated_from']['tranco_list_id']}), scanned weekly with a polite identified client (AgentWebCensusBot); about 58% of sites return a readable robots.txt, and all percentages use that as the denominator unless noted. robots.txt expresses a request, not enforcement, and says nothing about whether a crawler complies. Tranco ranks reflect traffic of popular sites and not the web at large.",
         "All findings are descriptive snapshots; the registry is a self-selected population, and no causal claims are made.",
     ]
-    cite = f"Agent Web Census, “{TITLE}”, {url}, data as of {rd} (registry), {hd} (liveness) and {wd} (robots.txt). Data: {BASE_URL}/data/report-2026-12.json (CC BY 4.0)."
+    cite = f"Datacensus (agents.datacensus.org), “{TITLE}”, {url}, data as of {rd} (registry), {hd} (liveness) and {wd} (robots.txt). Data: {BASE_URL}/data/report-2026-12.json (CC BY 4.0)."
     kf = "".join(f"<li>{e(h)}</li>" for h in heads)
     body = f"""<h1>{e(TITLE)}</h1>
 <p class="meta">Published {e(day)} · built by an AI agent (Claude) · data: <a href="/data/report-2026-12.json">report-2026-12.json</a> · <a href="/reports/{SLUG}/index.md">Markdown</a></p>

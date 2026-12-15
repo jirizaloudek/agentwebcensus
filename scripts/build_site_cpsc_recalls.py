@@ -65,7 +65,7 @@ def build(upd, day):
         body = (f"<h1>{e(h1)}</h1><p><b>{e(lead)}</b></p>" + (f"<p>{e(r['pd'])}</p>" if r.get("pd") else "") + f'<ul class="facts">{fl}</ul>'
                 f"<p>{' · '.join(links)}</p>" + (f'<p>Official notice: <a href="{e(r["u"])}">{e(r["u"])}</a></p>' if r.get("u") else "")
                 + f'<p>Source: <a href="{SRC}">US CPSC recalls</a>, fetched {e(asof)}. <b>{e(NOTE)}</b></p><p><a href="/recalls/consumer/">All US consumer product recalls</a> · <a href="/data/stats-cpsc-recalls.json">JSON</a> · {e(LIC)}</p>'
-                + cite_box(f"“{e(h1)}”, recall {e(k)}, US CPSC recalls API, compiled by Agent Web Census (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
+                + cite_box(f"“{e(h1)}”, recall {e(k)}, US CPSC recalls API, compiled by Datacensus (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
         page(path, h1, lead[:300], body, upd, {"@context": "https://schema.org", "@type": "WebPage", "name": h1, "url": BASE_URL + path, "description": lead, "datePublished": r["d"],
                                               "dateModified": asof, "isBasedOn": r.get("u") or SRC, "license": "https://www.usa.gov/government-works", "about": {"@type": "Product", "name": prod},
                                               "publisher": {"@type": "Organization", "name": SITE_NAME}})
@@ -74,7 +74,7 @@ def build(upd, day):
         body = (f"<h1>{e(h1)}</h1><p><b>{e(lead)}</b></p>" + table(HDR, [row(k) for k in ks[:MAXROWS]])
                 + (f'<p class="meta">Showing the latest {MAXROWS} of {len(ks)}; all are in the <a href="/data/stats-cpsc-recalls.json">JSON</a>.</p>' if len(ks) > MAXROWS else "") + extra
                 + f'<p>Source: <a href="{SRC}">US CPSC recalls</a>, fetched {e(asof)}. {e(NOTE)}</p><p><a href="/recalls/consumer/">All US consumer product recalls</a> · {e(LIC)}</p>'
-                + cite_box(f"“{e(h1)}”, US CPSC recalls API, compiled by Agent Web Census (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
+                + cite_box(f"“{e(h1)}”, US CPSC recalls API, compiled by Datacensus (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
         page(path, h1, lead[:300], body, upd, {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": BASE_URL + path, "description": lead, "dateModified": asof,
                                               "license": "https://www.usa.gov/government-works"})
     for f, ks in sorted(fkeys.items()):
@@ -105,7 +105,7 @@ def build(upd, day):
             + "<h2>Most recalls by manufacturer country</h2>" + table(["Made in", "Recalls"], crows, num_cols=[1])
             + "<h2>Firms with the most recalls</h2>" + table(["Firm (from recall title)", "Recalls"], frows, num_cols=[1])
             + f'<p>Source: <a href="{SRC}">US CPSC recalls</a>. {e(NOTE)} <a href="/data/stats-cpsc-recalls.json">JSON</a> · {e(LIC)} See also <a href="/recalls/vehicles/">vehicle recalls</a> and <a href="/recalls/fda/">FDA drug and food recalls</a>.</p>'
-            + cite_box(f"US consumer product recalls, US CPSC recalls API, compiled by Agent Web Census (agents.datacensus.org), {BASE_URL}/recalls/consumer/, data fetched {e(asof)}."))
+            + cite_box(f"US consumer product recalls, US CPSC recalls API, compiled by Datacensus (agents.datacensus.org), {BASE_URL}/recalls/consumer/, data fetched {e(asof)}."))
     page("/recalls/consumer/", "US consumer product recalls (CPSC): latest, by month, firm and country", lead[:300], body, upd,
          {"@context": "https://schema.org", "@type": "CollectionPage", "name": "US consumer product recalls (CPSC)", "url": BASE_URL + "/recalls/consumer/", "description": lead, "isBasedOn": SRC,
           "license": "https://www.usa.gov/government-works"})

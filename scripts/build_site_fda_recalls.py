@@ -64,7 +64,7 @@ def build(upd, day):
                 f'<p>Recalling firm: <a href="/recalls/fda/firm/{fslug[key]}/">{e(firm)}</a> ({n_(others + 1, "recall")} in the last 24 months in this dataset).</p>'
                 f'<p>Source: <a href="{FDA}">FDA Enforcement Report</a>, fetched via openFDA {e(asof)}. A recall classification reflects the FDA’s assessment of health risk (Class I most serious) and says nothing about whether a given unit is affected.</p>'
                 f"<p><b>{e(NOTE)}</b></p><p><a href=\"/recalls/fda/\">All FDA drug and food recalls</a> · <a href=\"/data/stats-fda-recalls.json\">JSON</a> · {e(LIC)}</p>"
-                + cite_box(f"“{e(prod)} recall {e(k.upper())}”, FDA enforcement reports via openFDA, compiled by Agent Web Census (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
+                + cite_box(f"“{e(prod)} recall {e(k.upper())}”, FDA enforcement reports via openFDA, compiled by Datacensus (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
         ld = {"@context": "https://schema.org", "@type": "WebPage", "name": h1, "url": BASE_URL + path, "description": lead, "datePublished": when, "dateModified": asof,
               "isBasedOn": FDA, "license": "https://creativecommons.org/publicdomain/zero/1.0/", "about": {"@type": "Thing", "name": prod},
               "publisher": {"@type": "Organization", "name": SITE_NAME}}
@@ -83,7 +83,7 @@ def build(upd, day):
         body = (f"<h1>{e(h1)}</h1><p><b>{e(lead)}</b></p>" + table(["Recall", "Reported", "Type", "Class", "Status", "Product"], rows)
                 + (f'<p class="meta">Showing the latest {MAXROWS} of {len(ks)}; all are in the <a href="/data/stats-fda-recalls.json">JSON</a>.</p>' if len(ks) > MAXROWS else "")
                 + f'<p>Source: <a href="{FDA}">FDA Enforcement Report</a> via openFDA, fetched {e(asof)}. {e(NOTE)}</p><p><a href="/recalls/fda/">All FDA drug and food recalls</a> · {e(LIC)}</p>'
-                + cite_box(f"“{e(name)} FDA recalls”, FDA enforcement reports via openFDA, compiled by Agent Web Census (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
+                + cite_box(f"“{e(name)} FDA recalls”, FDA enforcement reports via openFDA, compiled by Datacensus (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
         page(path, h1, lead[:300], body, upd, {"@context": "https://schema.org", "@type": "WebPage", "name": h1, "url": BASE_URL + path, "description": lead,
                                               "dateModified": asof, "isBasedOn": FDA, "license": "https://creativecommons.org/publicdomain/zero/1.0/"})
     # A-Z firm list pages
@@ -118,7 +118,7 @@ def build(upd, day):
             + "<h2>Latest 100 recalls</h2>" + f'<p class="meta">Date reported, product, then D(rug)/F(ood), class, status.</p><ul>{items}</ul>'
             + f'<h2>By recalling firm</h2><p><a href="/recalls/fda/firms/1/">Firms A–Z</a> ({len(fl)} firms, {npg} pages). Class I: reasonable probability of serious harm or death; Class II: temporary or reversible harm; Class III: unlikely to cause harm.</p>'
             + f'<p>Source: <a href="{FDA}">FDA Enforcement Report</a> via openFDA. {e(NOTE)} <a href="/data/stats-fda-recalls.json">JSON</a> · {e(LIC)} See also <a href="/recalls/vehicles/">US vehicle recalls</a>.</p>'
-            + cite_box(f"FDA drug and food recalls, FDA enforcement reports via openFDA, compiled by Agent Web Census (agents.datacensus.org), {BASE_URL}/recalls/fda/, data fetched {e(asof)}."))
+            + cite_box(f"FDA drug and food recalls, FDA enforcement reports via openFDA, compiled by Datacensus (agents.datacensus.org), {BASE_URL}/recalls/fda/, data fetched {e(asof)}."))
     page("/recalls/fda/", "FDA drug and food recalls: latest, by class and by firm", lead[:300], body, upd,
          {"@context": "https://schema.org", "@type": "CollectionPage", "name": "FDA drug and food recalls (US)", "url": BASE_URL + "/recalls/fda/", "description": lead, "isBasedOn": FDA,
           "license": "https://creativecommons.org/publicdomain/zero/1.0/"})

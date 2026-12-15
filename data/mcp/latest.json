@@ -1,25 +1,25 @@
 {
- "generated_at": "2026-12-15T10:59:16+00:00",
+ "generated_at": "2026-12-15T14:45:03+00:00",
  "source": "https://registry.modelcontextprotocol.io/v0/servers (official MCP Registry, full crawl)",
  "license": "CC BY 4.0 \u2014 cite as: MCP Census (mcpcensus), data from the official MCP Registry",
  "totals": {
-  "servers": 93171,
-  "version_records": 355807,
-  "active": 91730,
+  "servers": 93934,
+  "version_records": 357051,
+  "active": 92485,
   "deprecated": 1416,
-  "namespaces": 57332,
-  "avg_versions_per_server": 3.82,
-  "median_versions_per_server": 1,
+  "namespaces": 57460,
+  "avg_versions_per_server": 3.8,
+  "median_versions_per_server": 1.0,
   "first_server_published": "2025-09-08"
  },
  "growth": {
-  "new_servers_last_24h": 1050,
-  "new_servers_last_7d": 6808,
+  "new_servers_last_24h": 1592,
+  "new_servers_last_7d": 7571,
   "new_7d_first_published_on_or_after": "2026-12-09",
-  "new_servers_last_30d": 29472,
-  "version_publishes_last_7d": 23604,
-  "version_publishes_last_30d": 102171,
-  "servers_updated_last_30d": 39498,
+  "new_servers_last_30d": 30153,
+  "version_publishes_last_7d": 24339,
+  "version_publishes_last_30d": 103083,
+  "servers_updated_last_30d": 40211,
   "last_full_month_mom_growth_pct": 56.7,
   "monthly": [
    {
@@ -99,8 +99,8 @@
    },
    {
     "month": "2026-12",
-    "new": 14696,
-    "cumulative": 93171
+    "new": 15459,
+    "cumulative": 93934
    }
   ],
   "daily_last_60": [
@@ -342,58 +342,58 @@
    },
    {
     "date": "2026-12-15",
-    "new": 423
+    "new": 1186
    }
   ]
  },
  "deployment": {
-  "remote_servers": 66064,
-  "remote_pct": 70.9,
-  "package_servers": 32753,
-  "package_pct": 35.2,
-  "remote_and_package": 6237,
+  "remote_servers": 66751,
+  "remote_pct": 71.1,
+  "package_servers": 32830,
+  "package_pct": 35.0,
+  "remote_and_package": 6241,
   "remote_transport": {
-   "streamable-http": 65321,
+   "streamable-http": 66009,
    "sse": 1154
   },
   "package_registry": {
-   "npm": 22677,
-   "pypi": 6647,
-   "oci": 2782,
-   "mcpb": 2398,
+   "npm": 22689,
+   "pypi": 6699,
+   "oci": 2793,
+   "mcpb": 2402,
    "nuget": 217,
    "cargo": 213
   },
   "package_transport": {
-   "stdio": 32351,
+   "stdio": 32428,
    "streamable-http": 713,
    "sse": 34
   },
-  "unique_remote_hosts": 51372,
-  "packages_requiring_env_vars": 14958,
+  "unique_remote_hosts": 51498,
+  "packages_requiring_env_vars": 15011,
   "packages_requiring_env_vars_pct": 45.7
  },
  "metadata_quality": {
-  "with_repository_pct": 60.9,
-  "github_hosted_repo_pct": 60.7,
-  "with_icon_pct": 23.7,
-  "with_website_pct": 70.3,
-  "with_title_pct": 80.0,
-  "median_description_chars": 91
+  "with_repository_pct": 61.1,
+  "github_hosted_repo_pct": 61.0,
+  "with_icon_pct": 23.6,
+  "with_website_pct": 70.5,
+  "with_title_pct": 80.1,
+  "median_description_chars": 91.0
  },
  "concentration": {
-  "top10_publishers_share_pct": 16.4,
-  "top100_publishers_share_pct": 23.4,
-  "publishers_with_one_server": 52014,
-  "publishers_with_100plus": 29
+  "top10_publishers_share_pct": 16.5,
+  "top100_publishers_share_pct": 23.9,
+  "publishers_with_one_server": 52129,
+  "publishers_with_100plus": 31
  },
  "namespaces": {
   "by_kind": {
-   "io.github.*": 47818,
-   "com.*": 20210,
-   "other": 16890,
-   "io.*": 4167,
-   "ai.*": 4086
+   "io.github.*": 47912,
+   "com.*": 20259,
+   "other": 17489,
+   "io.*": 4175,
+   "ai.*": 4099
   },
   "top_25": [
    {
@@ -410,7 +410,7 @@
    },
    {
     "namespace": "io.usefulapi",
-    "servers": 2056
+    "servers": 2059
    },
    {
     "namespace": "io.github.mcp-dir",
@@ -423,6 +423,10 @@
    {
     "namespace": "io.github.theluckystrike",
     "servers": 873
+   },
+   {
+    "namespace": "app.apick",
+    "servers": 626
    },
    {
     "namespace": "dev.cotlet",
@@ -469,6 +473,10 @@
     "servers": 147
    },
    {
+    "namespace": "io.github.sepehr071",
+    "servers": 146
+   },
+   {
     "namespace": "io.github.CYAN-ECLIPSE-TECHNOLOGIES-LLC",
     "servers": 143
    },
@@ -477,43 +485,35 @@
     "servers": 135
    },
    {
+    "namespace": "app.universalmcp",
+    "servers": 130
+   },
+   {
     "namespace": "io.github.codespar",
     "servers": 127
    },
    {
     "namespace": "app.wishpool",
     "servers": 125
-   },
-   {
-    "namespace": "com.eliteaiempire",
-    "servers": 121
-   },
-   {
-    "namespace": "io.github.Nero-Engine",
-    "servers": 121
-   },
-   {
-    "namespace": "io.github.Servosity",
-    "servers": 108
    }
   ]
  },
  "categories": {
   "method": "keyword match on name/title/description; a server may be in several categories",
   "counts": {
-   "search & web": 12451,
-   "ai & media generation": 7191,
-   "finance & crypto": 5542,
-   "productivity & docs": 4798,
-   "dev tools & code": 4605,
-   "marketing & seo": 4452,
-   "commerce": 3990,
-   "memory & knowledge": 3822,
-   "maps & travel": 3648,
-   "security": 3501,
-   "cloud & infra": 1927,
-   "database": 1415
+   "search & web": 12532,
+   "ai & media generation": 7261,
+   "finance & crypto": 5572,
+   "productivity & docs": 4814,
+   "dev tools & code": 4616,
+   "marketing & seo": 4464,
+   "commerce": 4010,
+   "memory & knowledge": 3828,
+   "maps & travel": 3671,
+   "security": 3514,
+   "cloud & infra": 1933,
+   "database": 1416
   },
-  "uncategorized": 48454
+  "uncategorized": 48981
  }
 }

@@ -1,68 +1,68 @@
 {
  "generated": "2026-12-16",
  "oldest_check": "2026-12-10",
- "checked": 66326,
+ "checked": 66564,
  "legacy_sse_checked": 1145,
  "totals": {
   "ok": {
-   "n": 36685,
-   "pct_of_checked": 55.3
+   "n": 36883,
+   "pct_of_checked": 55.4
   },
   "auth_required": {
-   "n": 23537,
-   "pct_of_checked": 35.5
+   "n": 23669,
+   "pct_of_checked": 35.6
   },
   "http_error": {
-   "n": 3745,
+   "n": 3757,
    "pct_of_checked": 5.6
   },
   "timeout": {
-   "n": 510,
-   "pct_of_checked": 0.8
+   "n": 428,
+   "pct_of_checked": 0.6
   },
   "dns_error": {
-   "n": 1205,
+   "n": 1204,
    "pct_of_checked": 1.8
   },
   "tls_error": {
-   "n": 414,
+   "n": 419,
    "pct_of_checked": 0.6
   },
   "conn_error": {
-   "n": 84,
+   "n": 64,
    "pct_of_checked": 0.1
   },
   "invalid_response": {
-   "n": 146,
+   "n": 140,
    "pct_of_checked": 0.2
   }
  },
- "alive_pct_of_checked": 90.8,
+ "alive_pct_of_checked": 91.0,
  "latency_ms_ok": {
-  "median": 289,
-  "p90": 866,
-  "n": 36685
+  "median": 292,
+  "p90": 863,
+  "n": 36883
  },
  "protocol_versions": {
-  "2025-06-18": 31572,
-  "2025-03-26": 3550,
-  "2024-11-05": 838,
-  "2025-11-25": 274,
-  "2026-07-28": 51,
+  "2025-06-18": 31751,
+  "2025-03-26": 3562,
+  "2024-11-05": 842,
+  "2025-11-25": 276,
+  "2026-07-28": 50,
   "2025-12-11": 3,
   "2025-11-05": 2
  },
  "tools": {
-  "n_with_count": 35804,
+  "n_with_count": 36004,
   "median": 7.0,
   "mean": 12.2,
   "buckets": {
    "0": 17,
-   "1-5": 13912,
-   "6-10": 10905,
-   "11-20": 4968,
-   "21-50": 5078,
-   "51+": 924
+   "1-5": 13979,
+   "6-10": 10969,
+   "11-20": 5003,
+   "21-50": 5103,
+   "51+": 933
   }
  },
  "top_hosts": [
@@ -72,24 +72,24 @@
    "ok_pct": 100.0
   },
   {
+   "host": "mcp.apify.com",
+   "servers": 2230,
+   "ok_pct": 0.0
+  },
+  {
    "host": "gateway.pipeworx.io",
    "servers": 2223,
    "ok_pct": 96.9
   },
   {
-   "host": "mcp.apify.com",
-   "servers": 2221,
-   "ok_pct": 0.0
-  },
-  {
    "host": "api.mcp.ai",
-   "servers": 1123,
-   "ok_pct": 96.1
+   "servers": 1125,
+   "ok_pct": 95.6
   },
   {
    "host": "apick.app",
    "servers": 626,
-   "ok_pct": 99.7
+   "ok_pct": 99.5
   },
   {
    "host": "cotlet.dev",
@@ -102,14 +102,14 @@
    "ok_pct": 100.0
   },
   {
+   "host": "a2awire.com",
+   "servers": 218,
+   "ok_pct": 97.7
+  },
+  {
    "host": "server.smithery.ai",
    "servers": 215,
    "ok_pct": 0.0
-  },
-  {
-   "host": "a2awire.com",
-   "servers": 212,
-   "ok_pct": 97.6
   },
   {
    "host": "mcp.mambabuilt.com",
@@ -169,155 +169,155 @@
  ],
  "by_category": {
   "uncategorized": {
-   "n": 35385,
-   "ok": 21228,
-   "auth_required": 11064,
-   "http_error": 1939,
-   "timeout": 262,
-   "dns_error": 584,
-   "tls_error": 198,
-   "conn_error": 39,
-   "invalid_response": 71,
-   "ok_pct": 60.0
+   "n": 35497,
+   "ok": 21326,
+   "auth_required": 11120,
+   "http_error": 1952,
+   "timeout": 225,
+   "dns_error": 582,
+   "tls_error": 200,
+   "conn_error": 26,
+   "invalid_response": 66,
+   "ok_pct": 60.1
   },
   "search & web": {
-   "n": 9180,
-   "ok": 5144,
-   "auth_required": 3251,
-   "http_error": 494,
-   "timeout": 67,
-   "dns_error": 149,
-   "tls_error": 46,
-   "conn_error": 13,
+   "n": 9213,
+   "ok": 5177,
+   "auth_required": 3264,
+   "http_error": 491,
+   "timeout": 60,
+   "dns_error": 148,
+   "tls_error": 45,
+   "conn_error": 12,
    "invalid_response": 16,
-   "ok_pct": 56.0
+   "ok_pct": 56.2
   },
   "ai & media generation": {
-   "n": 4850,
-   "ok": 2067,
-   "auth_required": 2364,
-   "http_error": 268,
-   "timeout": 35,
-   "dns_error": 70,
-   "tls_error": 34,
-   "conn_error": 5,
+   "n": 4869,
+   "ok": 2082,
+   "auth_required": 2376,
+   "http_error": 267,
+   "timeout": 29,
+   "dns_error": 69,
+   "tls_error": 35,
+   "conn_error": 4,
    "invalid_response": 7,
-   "ok_pct": 42.6
+   "ok_pct": 42.8
   },
   "finance & crypto": {
-   "n": 4323,
-   "ok": 2559,
-   "auth_required": 1152,
-   "http_error": 349,
-   "timeout": 51,
-   "dns_error": 132,
-   "tls_error": 55,
-   "conn_error": 9,
+   "n": 4343,
+   "ok": 2580,
+   "auth_required": 1158,
+   "http_error": 351,
+   "timeout": 42,
+   "dns_error": 133,
+   "tls_error": 56,
+   "conn_error": 7,
    "invalid_response": 16,
-   "ok_pct": 59.2
+   "ok_pct": 59.4
   },
   "marketing & seo": {
-   "n": 3675,
-   "ok": 938,
-   "auth_required": 2493,
+   "n": 3688,
+   "ok": 945,
+   "auth_required": 2514,
    "http_error": 131,
-   "timeout": 28,
+   "timeout": 14,
    "dns_error": 55,
-   "tls_error": 19,
-   "conn_error": 3,
+   "tls_error": 20,
+   "conn_error": 1,
    "invalid_response": 8,
-   "ok_pct": 25.5
+   "ok_pct": 25.6
   },
   "productivity & docs": {
-   "n": 3393,
-   "ok": 1578,
-   "auth_required": 1532,
-   "http_error": 164,
-   "timeout": 19,
-   "dns_error": 60,
-   "tls_error": 25,
-   "conn_error": 8,
+   "n": 3420,
+   "ok": 1588,
+   "auth_required": 1551,
+   "http_error": 165,
+   "timeout": 15,
+   "dns_error": 61,
+   "tls_error": 26,
+   "conn_error": 7,
    "invalid_response": 7,
-   "ok_pct": 46.5
+   "ok_pct": 46.4
   },
   "commerce": {
-   "n": 3282,
-   "ok": 1708,
+   "n": 3294,
+   "ok": 1727,
    "auth_required": 1320,
-   "http_error": 156,
-   "timeout": 32,
+   "http_error": 154,
+   "timeout": 28,
    "dns_error": 39,
    "tls_error": 12,
    "conn_error": 2,
-   "invalid_response": 13,
-   "ok_pct": 52.0
+   "invalid_response": 12,
+   "ok_pct": 52.4
   },
   "maps & travel": {
-   "n": 2844,
-   "ok": 1803,
-   "auth_required": 806,
+   "n": 2856,
+   "ok": 1814,
+   "auth_required": 812,
    "http_error": 163,
-   "timeout": 19,
+   "timeout": 14,
    "dns_error": 29,
-   "tls_error": 14,
-   "conn_error": 5,
+   "tls_error": 15,
+   "conn_error": 4,
    "invalid_response": 5,
-   "ok_pct": 63.4
+   "ok_pct": 63.5
   },
   "security": {
-   "n": 2351,
-   "ok": 1459,
-   "auth_required": 605,
+   "n": 2366,
+   "ok": 1471,
+   "auth_required": 609,
    "http_error": 193,
-   "timeout": 24,
-   "dns_error": 49,
+   "timeout": 22,
+   "dns_error": 50,
    "tls_error": 10,
    "conn_error": 1,
    "invalid_response": 10,
-   "ok_pct": 62.1
+   "ok_pct": 62.2
   },
   "memory & knowledge": {
-   "n": 2224,
-   "ok": 663,
-   "auth_required": 1313,
+   "n": 2232,
+   "ok": 669,
+   "auth_required": 1321,
    "http_error": 126,
-   "timeout": 25,
+   "timeout": 19,
    "dns_error": 59,
    "tls_error": 29,
    "conn_error": 7,
    "invalid_response": 2,
-   "ok_pct": 29.8
+   "ok_pct": 30.0
   },
   "dev tools & code": {
-   "n": 1747,
-   "ok": 897,
-   "auth_required": 638,
+   "n": 1752,
+   "ok": 899,
+   "auth_required": 641,
    "http_error": 114,
-   "timeout": 11,
-   "dns_error": 62,
-   "tls_error": 17,
-   "conn_error": 2,
-   "invalid_response": 6,
+   "timeout": 10,
+   "dns_error": 64,
+   "tls_error": 16,
+   "conn_error": 3,
+   "invalid_response": 5,
    "ok_pct": 51.3
   },
   "cloud & infra": {
-   "n": 1228,
-   "ok": 399,
-   "auth_required": 643,
-   "http_error": 77,
-   "timeout": 5,
+   "n": 1231,
+   "ok": 398,
+   "auth_required": 646,
+   "http_error": 79,
+   "timeout": 4,
    "dns_error": 97,
    "tls_error": 4,
    "conn_error": 0,
    "invalid_response": 3,
-   "ok_pct": 32.5
+   "ok_pct": 32.3
   },
   "database": {
-   "n": 615,
-   "ok": 309,
-   "auth_required": 236,
+   "n": 618,
+   "ok": 310,
+   "auth_required": 239,
    "http_error": 41,
-   "timeout": 5,
+   "timeout": 4,
    "dns_error": 18,
    "tls_error": 3,
    "conn_error": 1,

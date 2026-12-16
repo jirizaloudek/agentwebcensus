@@ -39,6 +39,13 @@ def meta_desc(text, limit=155):
     j = cut[:limit - 1].rfind(" ")
     return cut[:j if j > 0 else limit - 1].rstrip(" ,;:-") + "…"
 
+def short_title(t, limit=60):
+    """Cut a long title at the last word boundary within limit."""
+    t = " ".join(str(t).split())
+    if len(t) <= limit: return t
+    j = t[:limit - 1].rfind(" ")
+    return t[:j if j > 20 else limit - 1].rstrip(" ,;:-–") + "…"
+
 def dataset_ld(name, desc, path, modified, temporal=None, json_path=None):
     """schema.org Dataset JSON-LD, CC BY 4.0, creator Datacensus."""
     d = {"@context": "https://schema.org", "@type": "Dataset", "name": name, "description": desc, "url": BASE_URL + path,
@@ -58,6 +65,7 @@ _L10N = {
 def page(path, title, desc, body, updated, jsonld=None, lang="en"):
     """path like '/mcp/' -> site/mcp/index.html"""
     url = BASE_URL + path
+    desc = meta_desc(desc)
     beacon = (f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{CF_BEACON}"}}\'></script>' if CF_BEACON else "")
     ldj = json.dumps(jsonld).replace("</", "<\\/") if jsonld else ""
     ld = f'<script type="application/ld+json">{ldj}</script>' if jsonld else ""

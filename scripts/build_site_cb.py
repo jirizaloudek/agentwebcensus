@@ -93,7 +93,7 @@ def build(upd, day):
             '<p>Machine-readable: <a href="/data/stats-central-banks.json">/data/stats-central-banks.json</a> · Markdown: <a href="/stats/central-banks/index.md">index.md</a> · '
             'MCP tool <code>central_bank_rates</code> on <a href="https://datacensus.org/mcp">datacensus.org/mcp</a> · Monthly history for 59 countries: <a href="/stats/interest-rate/">policy rates by country</a>. '
             f"{e(DISCL)}</p>")
-    title = "Central bank rate decisions 2026: Fed, ECB, BoE next dates"
+    title = f"Central bank meeting calendar {today.year + 1 if today.month == 12 else today.year}: Fed, ECB, BoE dates"
     cdesc = meta_desc(f"Policy rates and next decision dates for {len(B)} central banks, including the Fed, ECB, BoE and BoJ. Dates from official calendars; rates updated daily.")
     ld = {"@context": "https://schema.org", "@type": "Dataset", "name": "Central bank policy rates and decision calendar", "description": intro,
           "url": BASE_URL + "/stats/central-banks/", "license": "https://creativecommons.org/licenses/by/4.0/", "dateModified": D["generated"],

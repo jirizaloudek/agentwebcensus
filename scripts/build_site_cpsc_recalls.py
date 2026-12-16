@@ -66,7 +66,7 @@ def build(upd, day):
                 f"<p>{' · '.join(links)}</p>" + (f'<p>Official notice: <a href="{e(r["u"])}">{e(r["u"])}</a></p>' if r.get("u") else "")
                 + f'<p>Source: <a href="{SRC}">US CPSC recalls</a>, fetched {e(asof)}. <b>{e(NOTE)}</b></p><p><a href="/recalls/consumer/">All US consumer product recalls</a> · <a href="/data/stats-cpsc-recalls.json">JSON</a> · {e(LIC)}</p>'
                 + cite_box(f"“{e(h1)}”, recall {e(k)}, US CPSC recalls API, compiled by Datacensus (agents.datacensus.org), {BASE_URL}{path}, data fetched {e(asof)}."))
-        page(path, h1, lead[:300], body, upd, {"@context": "https://schema.org", "@type": "WebPage", "name": h1, "url": BASE_URL + path, "description": lead, "datePublished": r["d"],
+        page(path, short_title(h1), lead[:300], body, upd, {"@context": "https://schema.org", "@type": "WebPage", "name": h1, "url": BASE_URL + path, "description": lead, "datePublished": r["d"],
                                               "dateModified": asof, "isBasedOn": r.get("u") or SRC, "license": "https://www.usa.gov/government-works", "about": {"@type": "Product", "name": prod},
                                               "publisher": {"@type": "Organization", "name": SITE_NAME}})
     def listing(path, h1, lead, ks, extra=""):

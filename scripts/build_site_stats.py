@@ -180,7 +180,13 @@ We republish the official figure unchanged; when the source revises a number, th
 {table(['Indicator', 'Latest', 'Period', 'Previous', 'Source'], rows, num_cols=(1, 3))}
 <h2>Key facts</h2><ul class="facts">{''.join(f'<li>{e(x)}</li>' for x in facts)}</ul>
 <p>Machine-readable: <a href="index.md">Markdown</a> · <a href="/data/stats-summary.json">all countries (JSON)</a></p>"""
-        page(path, f"{cn} economy: inflation, interest rate, unemployment, GDP – latest data", f"Latest official economic indicators for {cn}: " + "; ".join(facts[:2]), body, upd)
+        SHORT = {"inflation": "inflation", "policy_rate": "policy rate", "unemployment": "unemployment", "gdp_growth": "GDP growth", "imf_inflation": "inflation (IMF)", "imf_gdp_growth": "GDP growth (IMF)"}
+        dparts = []
+        for k in ("inflation", "policy_rate", "unemployment", "gdp_growth", "imf_inflation", "imf_gdp_growth"):
+            if k in ks and not (k.startswith("imf_") and k[4:] in ks):
+                cur, _ = latest(ser[k])
+                if cur: dparts.append(f"{SHORT[k]} {val_h(k, cur[1], I[k].get('unit', ''))} ({period_h(cur[0])})")
+        page(path, f"{cn} economy: inflation, interest rate, GDP (latest)", f"{cn}: " + ", ".join(dparts[:4]) + ". Official data from OECD, BIS, IMF, World Bank, Eurostat, updated daily.", body, upd)
         write_text(path + "index.md", md_doc(f"{cn}: latest economic indicators", f"Latest official values for {cn} (inflation, central bank policy rate, unemployment, GDP growth, IMF forecasts, population), each with its reference period, previous value and primary source. Refreshed daily.", [f"- {x}" for x in facts], BASE_URL + path, upd))
 
     # ---- indicator ranking pages
@@ -203,7 +209,7 @@ We republish the official figure unchanged; when the source revises a number, th
 <p>{e(summ)} Each row shows the most recent figure published by the official source; reference periods differ between countries.</p>
 {table(['Country', 'Latest', 'Period', 'Previous'], tr, num_cols=(1, 3))}
 <p>{e(ind.get('note', ''))} Machine-readable: <a href="index.md">Markdown</a> · <a href="/data/stats-summary.json">JSON</a></p>"""
-        page(path, title, f"{ind.get('name', LABEL[k])} for {len(rows)} countries, latest official values. {summ}", body, upd)
+        page(path, title, f"{ind.get('name', LABEL[k])} for {len(rows)} countries, latest official values. " + summ.split(". ", 1)[-1], body, upd)
         write_text(path + "index.md", md_doc(f"{ind.get('name', LABEL[k])} by country", summ, md, BASE_URL + path, upd))
 
     # ---- hub

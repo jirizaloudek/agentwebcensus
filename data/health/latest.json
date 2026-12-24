@@ -1,74 +1,74 @@
 {
  "generated": "2026-12-24",
  "oldest_check": "2026-12-18",
- "checked": 74160,
+ "checked": 74490,
  "legacy_sse_checked": 1147,
  "totals": {
   "ok": {
-   "n": 41607,
+   "n": 41819,
    "pct_of_checked": 56.1
   },
   "auth_required": {
-   "n": 25862,
+   "n": 25967,
    "pct_of_checked": 34.9
   },
   "http_error": {
-   "n": 3877,
+   "n": 3878,
    "pct_of_checked": 5.2
   },
   "timeout": {
-   "n": 503,
+   "n": 518,
    "pct_of_checked": 0.7
   },
   "dns_error": {
-   "n": 1583,
+   "n": 1579,
    "pct_of_checked": 2.1
   },
   "tls_error": {
-   "n": 449,
+   "n": 450,
    "pct_of_checked": 0.6
   },
   "conn_error": {
-   "n": 135,
+   "n": 136,
    "pct_of_checked": 0.2
   },
   "invalid_response": {
-   "n": 144,
+   "n": 143,
    "pct_of_checked": 0.2
   }
  },
  "alive_pct_of_checked": 91.0,
  "latency_ms_ok": {
-  "median": 253,
-  "p90": 769,
-  "n": 41607
+  "median": 252,
+  "p90": 792,
+  "n": 41819
  },
  "protocol_versions": {
-  "2025-06-18": 35863,
-  "2025-03-26": 4075,
-  "2024-11-05": 906,
-  "2025-11-25": 303,
+  "2025-06-18": 36054,
+  "2025-03-26": 4091,
+  "2024-11-05": 909,
+  "2025-11-25": 304,
   "2026-07-28": 62,
   "2025-11-05": 2,
   "2025-12-11": 1
  },
  "tools": {
-  "n_with_count": 40718,
-  "median": 7.0,
+  "n_with_count": 40929,
+  "median": 7,
   "mean": 11.8,
   "buckets": {
    "0": 17,
-   "1-5": 16517,
-   "6-10": 12269,
-   "11-20": 5491,
-   "21-50": 5375,
+   "1-5": 16631,
+   "6-10": 12333,
+   "11-20": 5517,
+   "21-50": 5382,
    "51+": 1049
   }
  },
  "top_hosts": [
   {
    "host": "mcp.apify.com",
-   "servers": 2501,
+   "servers": 2508,
    "ok_pct": 0.0
   },
   {
@@ -84,12 +84,12 @@
   {
    "host": "api.mcp.ai",
    "servers": 1132,
-   "ok_pct": 99.8
+   "ok_pct": 98.9
   },
   {
    "host": "apick.app",
    "servers": 632,
-   "ok_pct": 99.4
+   "ok_pct": 99.5
   },
   {
    "host": "cotlet.dev",
@@ -169,47 +169,47 @@
  ],
  "by_category": {
   "uncategorized": {
-   "n": 39544,
-   "ok": 23987,
-   "auth_required": 12139,
-   "http_error": 2051,
-   "timeout": 245,
-   "dns_error": 769,
-   "tls_error": 221,
-   "conn_error": 65,
+   "n": 39695,
+   "ok": 24100,
+   "auth_required": 12175,
+   "http_error": 2048,
+   "timeout": 254,
+   "dns_error": 766,
+   "tls_error": 222,
+   "conn_error": 63,
    "invalid_response": 67,
    "ok_pct": 60.7
   },
   "search & web": {
-   "n": 10340,
-   "ok": 5877,
-   "auth_required": 3598,
-   "http_error": 496,
+   "n": 10413,
+   "ok": 5919,
+   "auth_required": 3631,
+   "http_error": 495,
    "timeout": 72,
    "dns_error": 207,
-   "tls_error": 46,
+   "tls_error": 45,
    "conn_error": 27,
    "invalid_response": 17,
    "ok_pct": 56.8
   },
   "ai & media generation": {
-   "n": 5422,
-   "ok": 2352,
-   "auth_required": 2609,
-   "http_error": 250,
+   "n": 5456,
+   "ok": 2371,
+   "auth_required": 2620,
+   "http_error": 253,
    "timeout": 37,
-   "dns_error": 121,
+   "dns_error": 120,
    "tls_error": 35,
-   "conn_error": 9,
+   "conn_error": 11,
    "invalid_response": 9,
-   "ok_pct": 43.4
+   "ok_pct": 43.5
   },
   "finance & crypto": {
-   "n": 4817,
-   "ok": 2892,
-   "auth_required": 1260,
-   "http_error": 376,
-   "timeout": 49,
+   "n": 4831,
+   "ok": 2900,
+   "auth_required": 1262,
+   "http_error": 378,
+   "timeout": 51,
    "dns_error": 158,
    "tls_error": 58,
    "conn_error": 9,
@@ -217,9 +217,9 @@
    "ok_pct": 60.0
   },
   "marketing & seo": {
-   "n": 4061,
-   "ok": 1084,
-   "auth_required": 2721,
+   "n": 4075,
+   "ok": 1087,
+   "auth_required": 2732,
    "http_error": 130,
    "timeout": 19,
    "dns_error": 76,
@@ -229,11 +229,11 @@
    "ok_pct": 26.7
   },
   "productivity & docs": {
-   "n": 3796,
-   "ok": 1775,
-   "auth_required": 1693,
+   "n": 3808,
+   "ok": 1782,
+   "auth_required": 1697,
    "http_error": 178,
-   "timeout": 23,
+   "timeout": 24,
    "dns_error": 74,
    "tls_error": 26,
    "conn_error": 18,
@@ -241,22 +241,22 @@
    "ok_pct": 46.8
   },
   "commerce": {
-   "n": 3775,
-   "ok": 2025,
-   "auth_required": 1462,
-   "http_error": 171,
-   "timeout": 28,
+   "n": 3793,
+   "ok": 2038,
+   "auth_required": 1467,
+   "http_error": 170,
+   "timeout": 29,
    "dns_error": 54,
-   "tls_error": 17,
-   "conn_error": 5,
+   "tls_error": 16,
+   "conn_error": 6,
    "invalid_response": 13,
-   "ok_pct": 53.6
+   "ok_pct": 53.7
   },
   "maps & travel": {
-   "n": 3229,
-   "ok": 2084,
-   "auth_required": 892,
-   "http_error": 170,
+   "n": 3240,
+   "ok": 2091,
+   "auth_required": 895,
+   "http_error": 171,
    "timeout": 16,
    "dns_error": 43,
    "tls_error": 14,
@@ -265,45 +265,45 @@
    "ok_pct": 64.5
   },
   "security": {
-   "n": 2647,
-   "ok": 1674,
-   "auth_required": 658,
-   "http_error": 194,
-   "timeout": 27,
+   "n": 2661,
+   "ok": 1684,
+   "auth_required": 660,
+   "http_error": 193,
+   "timeout": 29,
    "dns_error": 65,
-   "tls_error": 12,
+   "tls_error": 13,
    "conn_error": 7,
    "invalid_response": 10,
-   "ok_pct": 63.2
+   "ok_pct": 63.3
   },
   "memory & knowledge": {
-   "n": 2431,
-   "ok": 736,
-   "auth_required": 1431,
-   "http_error": 127,
-   "timeout": 27,
+   "n": 2444,
+   "ok": 740,
+   "auth_required": 1441,
+   "http_error": 126,
+   "timeout": 28,
    "dns_error": 73,
-   "tls_error": 28,
+   "tls_error": 27,
    "conn_error": 7,
    "invalid_response": 2,
    "ok_pct": 30.3
   },
   "dev tools & code": {
-   "n": 1941,
-   "ok": 1006,
-   "auth_required": 692,
-   "http_error": 119,
+   "n": 1960,
+   "ok": 1021,
+   "auth_required": 696,
+   "http_error": 120,
    "timeout": 21,
    "dns_error": 78,
    "tls_error": 18,
    "conn_error": 3,
-   "invalid_response": 4,
-   "ok_pct": 51.8
+   "invalid_response": 3,
+   "ok_pct": 52.1
   },
   "cloud & infra": {
-   "n": 1360,
-   "ok": 444,
-   "auth_required": 718,
+   "n": 1365,
+   "ok": 445,
+   "auth_required": 722,
    "http_error": 80,
    "timeout": 10,
    "dns_error": 100,
@@ -313,16 +313,16 @@
    "ok_pct": 32.6
   },
   "database": {
-   "n": 683,
-   "ok": 338,
+   "n": 685,
+   "ok": 341,
    "auth_required": 267,
-   "http_error": 39,
+   "http_error": 38,
    "timeout": 6,
    "dns_error": 27,
    "tls_error": 2,
    "conn_error": 1,
    "invalid_response": 3,
-   "ok_pct": 49.5
+   "ok_pct": 49.8
   }
  },
  "methodology": "For each server in the official MCP Registry that lists at least one remote URL, we test the first remote URL only (identical URLs are checked once) with a rolling single attempt: every endpoint is re-checked at least once every 7 days and newly registered servers within a day (one-seventh of known URLs per day). Each check is one MCP initialize JSON-RPC POST (protocol 2025-06-18; JSON and SSE responses accepted), 10 s timeout, 256 KB body cap. If it succeeds without authentication we send notifications/initialized and one tools/list to count tools (first page only); no tool is ever called. Legacy SSE-type remotes get a GET and are classed reachable if an event stream starts within 5 s (no tool count). Caveats: a single attempt means transient failures (timeouts, 5xx, rate limits) can be counted as broken; auth_required (HTTP 401/403 or a WWW-Authenticate header) means the endpoint is alive but needs credentials, so we cannot tell whether it works for authorised users; servers listing several remotes are judged by the first only; registry entries can be stale. Checked from a single network location."

@@ -1,120 +1,116 @@
 {
- "generated_at": "2026-12-26T17:52:52+00:00",
+ "generated_at": "2026-12-27T12:06:20+00:00",
  "source": "https://registry.modelcontextprotocol.io/v0/servers (official MCP Registry, full crawl)",
  "license": "CC BY 4.0 \u2014 cite as: MCP Census (mcpcensus), data from the official MCP Registry",
  "totals": {
-  "servers": 107469,
-  "version_records": 403089,
-  "active": 105447,
-  "deprecated": 1639,
-  "namespaces": 66545,
+  "servers": 107886,
+  "version_records": 404966,
+  "active": 106226,
+  "deprecated": 1660,
+  "namespaces": 66915,
   "avg_versions_per_server": 3.75,
-  "median_versions_per_server": 1,
+  "median_versions_per_server": 1.0,
   "first_server_published": "2025-09-08"
  },
  "growth": {
-  "new_servers_last_24h": 1225,
-  "new_servers_last_7d": 8407,
-  "new_7d_first_published_on_or_after": "2026-12-20",
-  "new_servers_last_30d": 32742,
-  "version_publishes_last_7d": 31781,
-  "version_publishes_last_30d": 110626,
-  "servers_updated_last_30d": 44488,
+  "new_servers_last_24h": 1149,
+  "new_servers_last_7d": 7990,
+  "new_7d_first_published_on_or_after": "2026-12-21",
+  "new_servers_last_30d": 32831,
+  "version_publishes_last_7d": 32145,
+  "version_publishes_last_30d": 111020,
+  "servers_updated_last_30d": 44303,
   "last_full_month_mom_growth_pct": 56.6,
   "monthly": [
    {
     "month": "2025-09",
-    "new": 439,
-    "cumulative": 439
+    "new": 437,
+    "cumulative": 437
    },
    {
     "month": "2025-10",
-    "new": 281,
-    "cumulative": 720
+    "new": 280,
+    "cumulative": 717
    },
    {
     "month": "2025-11",
     "new": 166,
-    "cumulative": 886
+    "cumulative": 883
    },
    {
     "month": "2025-12",
-    "new": 260,
-    "cumulative": 1146
+    "new": 258,
+    "cumulative": 1141
    },
    {
     "month": "2026-01",
-    "new": 369,
-    "cumulative": 1515
+    "new": 367,
+    "cumulative": 1508
    },
    {
     "month": "2026-02",
-    "new": 1102,
-    "cumulative": 2617
+    "new": 1096,
+    "cumulative": 2604
    },
    {
     "month": "2026-03",
-    "new": 1879,
-    "cumulative": 4496
+    "new": 1877,
+    "cumulative": 4481
    },
    {
     "month": "2026-04",
-    "new": 2505,
-    "cumulative": 7001
+    "new": 2494,
+    "cumulative": 6975
    },
    {
     "month": "2026-05",
-    "new": 2973,
-    "cumulative": 9974
+    "new": 2894,
+    "cumulative": 9869
    },
    {
     "month": "2026-06",
-    "new": 3784,
-    "cumulative": 13758
+    "new": 3781,
+    "cumulative": 13650
    },
    {
     "month": "2026-07",
-    "new": 4990,
-    "cumulative": 18748
+    "new": 4858,
+    "cumulative": 18508
    },
    {
     "month": "2026-08",
-    "new": 6473,
-    "cumulative": 25221
+    "new": 6469,
+    "cumulative": 24977
    },
    {
     "month": "2026-09",
-    "new": 11773,
-    "cumulative": 36994
+    "new": 11755,
+    "cumulative": 36732
    },
    {
     "month": "2026-10",
-    "new": 16135,
-    "cumulative": 53129
+    "new": 16114,
+    "cumulative": 52846
    },
    {
     "month": "2026-11",
-    "new": 25274,
-    "cumulative": 78403
+    "new": 25229,
+    "cumulative": 78075
    },
    {
     "month": "2026-12",
-    "new": 29066,
-    "cumulative": 107469
+    "new": 29811,
+    "cumulative": 107886
    }
   ],
   "daily_last_60": [
    {
-    "date": "2026-10-28",
-    "new": 675
-   },
-   {
     "date": "2026-10-29",
-    "new": 670
+    "new": 669
    },
    {
     "date": "2026-10-30",
-    "new": 544
+    "new": 543
    },
    {
     "date": "2026-10-31",
@@ -122,15 +118,15 @@
    },
    {
     "date": "2026-11-01",
-    "new": 741
+    "new": 734
    },
    {
     "date": "2026-11-02",
-    "new": 832
+    "new": 831
    },
    {
     "date": "2026-11-03",
-    "new": 702
+    "new": 700
    },
    {
     "date": "2026-11-04",
@@ -142,7 +138,7 @@
    },
    {
     "date": "2026-11-06",
-    "new": 554
+    "new": 551
    },
    {
     "date": "2026-11-07",
@@ -150,31 +146,31 @@
    },
    {
     "date": "2026-11-08",
-    "new": 1302
+    "new": 1301
    },
    {
     "date": "2026-11-09",
-    "new": 954
+    "new": 953
    },
    {
     "date": "2026-11-10",
-    "new": 841
+    "new": 830
    },
    {
     "date": "2026-11-11",
-    "new": 745
+    "new": 744
    },
    {
     "date": "2026-11-12",
-    "new": 642
+    "new": 641
    },
    {
     "date": "2026-11-13",
-    "new": 775
+    "new": 776
    },
    {
     "date": "2026-11-14",
-    "new": 510
+    "new": 509
    },
    {
     "date": "2026-11-15",
@@ -186,7 +182,7 @@
    },
    {
     "date": "2026-11-17",
-    "new": 769
+    "new": 767
    },
    {
     "date": "2026-11-18",
@@ -194,27 +190,27 @@
    },
    {
     "date": "2026-11-19",
-    "new": 906
+    "new": 904
    },
    {
     "date": "2026-11-20",
-    "new": 1313
+    "new": 1311
    },
    {
     "date": "2026-11-21",
-    "new": 519
+    "new": 518
    },
    {
     "date": "2026-11-22",
-    "new": 592
+    "new": 593
    },
    {
     "date": "2026-11-23",
-    "new": 2011
+    "new": 2010
    },
    {
     "date": "2026-11-24",
-    "new": 852
+    "new": 848
    },
    {
     "date": "2026-11-25",
@@ -222,11 +218,11 @@
    },
    {
     "date": "2026-11-26",
-    "new": 1087
+    "new": 1086
    },
    {
     "date": "2026-11-27",
-    "new": 895
+    "new": 889
    },
    {
     "date": "2026-11-28",
@@ -234,7 +230,7 @@
    },
    {
     "date": "2026-11-29",
-    "new": 768
+    "new": 769
    },
    {
     "date": "2026-11-30",
@@ -250,19 +246,19 @@
    },
    {
     "date": "2026-12-03",
-    "new": 1026
+    "new": 1024
    },
    {
     "date": "2026-12-04",
-    "new": 1031
+    "new": 1028
    },
    {
     "date": "2026-12-05",
-    "new": 884
+    "new": 881
    },
    {
     "date": "2026-12-06",
-    "new": 1117
+    "new": 1114
    },
    {
     "date": "2026-12-07",
@@ -270,19 +266,19 @@
    },
    {
     "date": "2026-12-08",
-    "new": 1032
+    "new": 1030
    },
    {
     "date": "2026-12-09",
-    "new": 925
+    "new": 924
    },
    {
     "date": "2026-12-10",
-    "new": 1063
+    "new": 1062
    },
    {
     "date": "2026-12-11",
-    "new": 1426
+    "new": 1424
    },
    {
     "date": "2026-12-12",
@@ -290,11 +286,11 @@
    },
    {
     "date": "2026-12-13",
-    "new": 905
+    "new": 903
    },
    {
     "date": "2026-12-14",
-    "new": 1173
+    "new": 1170
    },
    {
     "date": "2026-12-15",
@@ -302,98 +298,102 @@
    },
    {
     "date": "2026-12-16",
-    "new": 1081
+    "new": 1074
    },
    {
     "date": "2026-12-17",
-    "new": 1326
+    "new": 1324
    },
    {
     "date": "2026-12-18",
-    "new": 1290
+    "new": 1287
    },
    {
     "date": "2026-12-19",
-    "new": 1058
+    "new": 1049
    },
    {
     "date": "2026-12-20",
-    "new": 1211
+    "new": 1205
    },
    {
     "date": "2026-12-21",
-    "new": 1357
+    "new": 1351
    },
    {
     "date": "2026-12-22",
-    "new": 1301
+    "new": 1297
    },
    {
     "date": "2026-12-23",
-    "new": 1162
+    "new": 1154
    },
    {
     "date": "2026-12-24",
-    "new": 1240
+    "new": 1237
    },
    {
     "date": "2026-12-25",
-    "new": 1277
+    "new": 1274
    },
    {
     "date": "2026-12-26",
-    "new": 859
+    "new": 1182
+   },
+   {
+    "date": "2026-12-27",
+    "new": 495
    }
   ]
  },
  "deployment": {
-  "remote_servers": 78064,
+  "remote_servers": 78370,
   "remote_pct": 72.6,
-  "package_servers": 35317,
-  "package_pct": 32.9,
-  "remote_and_package": 6714,
+  "package_servers": 35424,
+  "package_pct": 32.8,
+  "remote_and_package": 6726,
   "remote_transport": {
-   "streamable-http": 77325,
-   "sse": 1155
+   "streamable-http": 77635,
+   "sse": 1152
   },
   "package_registry": {
-   "npm": 23962,
-   "pypi": 7232,
-   "oci": 3039,
-   "mcpb": 2937,
-   "cargo": 241,
+   "npm": 24007,
+   "pypi": 7253,
+   "oci": 3058,
+   "mcpb": 2963,
+   "cargo": 246,
    "nuget": 234
   },
   "package_transport": {
-   "stdio": 34884,
-   "streamable-http": 766,
+   "stdio": 34990,
+   "streamable-http": 767,
    "sse": 34
   },
-  "unique_remote_hosts": 60340,
-  "packages_requiring_env_vars": 16014,
+  "unique_remote_hosts": 60604,
+  "packages_requiring_env_vars": 16048,
   "packages_requiring_env_vars_pct": 45.3
  },
  "metadata_quality": {
-  "with_repository_pct": 59.1,
-  "github_hosted_repo_pct": 59.0,
-  "with_icon_pct": 24.7,
-  "with_website_pct": 72.8,
-  "with_title_pct": 82.1,
-  "median_description_chars": 92
+  "with_repository_pct": 58.9,
+  "github_hosted_repo_pct": 58.8,
+  "with_icon_pct": 24.8,
+  "with_website_pct": 72.9,
+  "with_title_pct": 82.2,
+  "median_description_chars": 92.0
  },
  "concentration": {
   "top10_publishers_share_pct": 14.6,
-  "top100_publishers_share_pct": 22.2,
-  "publishers_with_one_server": 60295,
-  "publishers_with_100plus": 39
+  "top100_publishers_share_pct": 22.0,
+  "publishers_with_one_server": 60614,
+  "publishers_with_100plus": 37
  },
  "namespaces": {
   "by_kind": {
-   "io.github.*": 52423,
-   "com.*": 24987,
-   "other": 20952,
-   "ai.*": 4571,
-   "io.*": 4536
+   "io.github.*": 52582,
+   "com.*": 25124,
+   "other": 21034,
+   "ai.*": 4596,
+   "io.*": 4550
   },
   "top_25": [
    {
@@ -450,7 +450,7 @@
    },
    {
     "namespace": "ai.smithery",
-    "servers": 213
+    "servers": 211
    },
    {
     "namespace": "io.github.J0401",
@@ -486,7 +486,7 @@
    },
    {
     "namespace": "io.github.benthepythondev00",
-    "servers": 149
+    "servers": 150
    },
    {
     "namespace": "org.aimlds",
@@ -501,19 +501,19 @@
  "categories": {
   "method": "keyword match on name/title/description; a server may be in several categories",
   "counts": {
-   "search & web": 14466,
-   "ai & media generation": 8348,
-   "finance & crypto": 6491,
-   "productivity & docs": 5532,
-   "dev tools & code": 5132,
-   "marketing & seo": 5101,
-   "commerce": 4778,
-   "maps & travel": 4294,
-   "memory & knowledge": 4254,
-   "security": 4116,
-   "cloud & infra": 2200,
-   "database": 1582
+   "search & web": 14558,
+   "ai & media generation": 8406,
+   "finance & crypto": 6486,
+   "productivity & docs": 5561,
+   "dev tools & code": 5154,
+   "marketing & seo": 5125,
+   "commerce": 4809,
+   "maps & travel": 4308,
+   "memory & knowledge": 4277,
+   "security": 4153,
+   "cloud & infra": 2157,
+   "database": 1592
   },
-  "uncategorized": 55831
+  "uncategorized": 56032
  }
 }

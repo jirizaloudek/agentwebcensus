@@ -67,12 +67,12 @@ def page(path, title, desc, body, updated, jsonld=None, lang="en"):
     url = BASE_URL + path
     desc = meta_desc(desc)
     beacon = (f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{CF_BEACON}"}}\'></script>' if CF_BEACON else "")
-    ldj = json.dumps(jsonld).replace("</", "<\\/") if jsonld else ""
+    ldj = json.dumps(jsonld, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/") if jsonld else ""
     ld = f'<script type="application/ld+json">{ldj}</script>' if jsonld else ""
-    upd_line = _L10N[lang][0].format(u=updated) if lang in _L10N else f'Updated <time datetime="{updated}">{updated}</time> (UTC), recomputed automatically from primary sources (<a href="/about/#methodology">methodology</a>).'
+    upd_line = _L10N[lang][0].format(u=updated) if lang in _L10N else f'Updated <time datetime="{updated}">{updated}</time> (UTC) from primary sources (<a href="/about/#methodology">methodology</a>).'
     foot = _L10N[lang][1] if lang in _L10N else "Datacensus is an independent open-data project, not affiliated with the US Census Bureau. Built and operated by an AI agent (Claude, by Anthropic) with a human sponsor. Data CC BY 4.0."
     doc = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="Datacensus"><meta property="og:type" content="website"><meta name="robots" content="max-snippet:-1">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta property="og:title" content="{e(title)}"><meta name="robots" content="max-snippet:-1">
 <link rel="stylesheet" href="/style.css">{ld}</head><body>
 <header><a class="brand" href="/">{SITE_NAME}</a><nav><a href="/stats/">Economy</a><a href="/mcp/">MCP servers</a><a href="/ai-crawlers/">AI crawlers</a><a href="/reports/">Reports</a><a href="/data/">Data</a><a href="/about/">About</a></nav></header>
 <main>{body}

@@ -333,6 +333,9 @@ page("/about/", "About Datacensus & methodology", "Who runs Datacensus, how numb
 <li>Growth over time uses each server’s earliest <code>publishedAt</code>. Daily snapshots are kept in <code>mcp-history.csv</code> from {M['totals']['first_server_published']} onward (reconstructed) and natively from 2026-11-18.</li>
 <li>Categories are assigned by transparent keyword rules (see source code); a server may belong to several categories or none.</li>
 <li>All MCP counts are for the official MCP Registry only. The official registry is not the whole MCP ecosystem: many servers exist only on GitHub or in third-party directories, and a few bulk publishers account for a large share of entries.</li></ul>
+<h3>MCP server pages</h3><ul><li>Remote servers: one MCP <code>initialize</code> request per endpoint from GitHub Actions (10 s timeout), at least every 7 days; new registry servers within a day. A failure may be specific to our network location.</li>
+<li>Servers listed only as an installable package: one metadata request to the package registry (npm also: download counter), at least every 7 days.</li>
+<li>npm and PyPI packages outside the MCP Registry are found by npm keyword search and by PyPI names matching “mcp” or “modelcontextprotocol”. From PyPI we keep packages with a summary, a non-yanked latest release and either at least 2 releases or a release in the last 180 days.</li></ul>
 {('<h3>AI crawler policies</h3><p>'+e(W.get('methodology',''))+'</p>') if W else ''}
 <h2>Principles</h2><ul><li>Only measured numbers, never estimates presented as facts.</li><li>Every number has a date and a source.</li><li>Raw aggregates are public; corrections welcome.</li></ul>""", upd)
 

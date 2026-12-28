@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-26",
+ "generated": "2026-12-28",
  "banks": {
   "USA": {
    "bank": "Federal Reserve",
@@ -220,12 +220,20 @@
   "MEX": {
    "bank": "Banco de Mexico",
    "rate_name": "Overnight interbank interest rate target",
-   "calendar_url": "https://www.banxico.org.mx/politica-monetaria/d/%7B3B4BDA5B-E7E8-E414-2066-DA0CB3F7C36F%7D.pdf",
+   "calendar_url": "https://www.banxico.org.mx/monetary-policy/d/%7B0C35369C-BF8F-E5A8-7710-FD5A6716474F%7D.pdf",
    "announcement_time_local": "13:00 America/Mexico_City",
    "meetings": [
-    "2026-12-17"
+    "2026-12-17",
+    "2027-02-11",
+    "2027-03-18",
+    "2027-05-06",
+    "2027-06-24",
+    "2027-08-12",
+    "2027-09-23",
+    "2027-11-04",
+    "2027-12-16"
    ],
-   "notes": "2027 announcement calendar NOT found on official site as of 2026-12-06 (only the 2026 calendar; it says Dec 2026 minutes on 2027-01-07). Third-party 2027 dates exist (MNI) but are unverified and excluded."
+   "notes": "2027 dates from the official Banco de Mexico calendar (checked 2026-12-28). Decisions are announced on Thursdays at 13:00 Mexico City time; the bank reserves the right to act on other dates in extraordinary events."
   },
   "KOR": {
    "bank": "Bank of Korea",
@@ -266,12 +274,24 @@
   "IDN": {
    "bank": "Bank Indonesia",
    "rate_name": "BI-Rate",
-   "calendar_url": "https://www.bi.go.id/en/publikasi/ruang-media/news-release/Pages/sp_2730825.aspx",
+   "calendar_url": "https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_2827826.aspx",
    "announcement_time_local": null,
    "meetings": [
-    "2026-12-16"
+    "2026-12-16",
+    "2027-01-20",
+    "2027-02-17",
+    "2027-03-24",
+    "2027-04-21",
+    "2027-05-26",
+    "2027-06-23",
+    "2027-07-21",
+    "2027-08-19",
+    "2027-09-22",
+    "2027-10-20",
+    "2027-11-17",
+    "2027-12-15"
    ],
-   "notes": "2027 RDG schedule not yet published (the 2026 one was released 22 Dec 2025). Only Dec 2026 meeting available; announcement day taken as 2nd day. bi.go.id unreachable via curl; read via WebFetch."
+   "notes": "2027 dates from the official Bank Indonesia schedule (checked 2026-12-28). Each meeting lasts two days; the announcement day is taken as the second day."
   },
   "MYS": {
    "bank": "Bank Negara Malaysia",
@@ -296,7 +316,7 @@
    "meetings": [
     "2026-12-17"
    ],
-   "notes": "2027 MB meeting dates not yet published. Only Dec 2026 meeting. Page returns 403 to curl; read via WebFetch."
+   "notes": "2027 Monetary Board meeting dates not yet published on the official page (checked 2026-12-28)."
   },
   "THA": {
    "bank": "Bank of Thailand",
@@ -338,7 +358,7 @@
    "meetings": [
     "2026-12-15"
    ],
-   "notes": "2027 Board meeting dates not yet published (Publications calendar 2026 only). Only Dec 2026 meeting."
+   "notes": "2027 dates not confirmed by us on the official site (checked 2026-12-28). Moroccan press reports 23 March, 22 June, 21 September and 21 December 2027."
   },
   "BRA": {
    "bank": "Banco Central do Brasil",
@@ -382,9 +402,14 @@
    "calendar_url": "https://www.banrep.gov.co/en/board-of-directors-calendar",
    "announcement_time_local": null,
    "meetings": [
-    "2026-12-18"
+    "2026-12-18",
+    "2027-01-29",
+    "2027-03-31",
+    "2027-04-30",
+    "2027-07-30",
+    "2027-10-29"
    ],
-   "notes": "No 2027 rate-decision dates published on the calendar as of 2026-12-06. Bank says rate decisions happen in Jan, Mar, Apr, Jun, Jul, Sep, Oct, Dec (end of month) but no exact dates, so none listed."
+   "notes": "2027 dates that the official Banco de la República calendar labels as rate decisions (checked 2026-12-28). The bank decides on rates at eight meetings a year; the June, September and December 2027 decision dates are not yet confirmed there."
   },
   "SRB": {
    "bank": "National Bank of Serbia",
@@ -392,9 +417,21 @@
    "calendar_url": "https://nbs.rs/en/ciljevi-i-funkcije/monetarna-politika/sednica-izvrsnog-odbora/",
    "announcement_time_local": null,
    "meetings": [
-    "2026-12-10"
+    "2026-12-10",
+    "2027-01-12",
+    "2027-02-11",
+    "2027-03-11",
+    "2027-04-08",
+    "2027-05-13",
+    "2027-06-10",
+    "2027-07-08",
+    "2027-08-12",
+    "2027-09-09",
+    "2027-10-12",
+    "2027-11-12",
+    "2027-12-09"
    ],
-   "notes": "Page read via WebFetch (curl blocked by WAF). Only 2026 calendar published; no 2027 dates yet."
+   "notes": "2027 Executive Board dates from the National Bank of Serbia (checked 2026-12-28); the bank notes that dates may change."
   },
   "CHL": {
    "bank": "Banco Central de Chile",

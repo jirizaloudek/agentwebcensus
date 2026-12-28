@@ -10402,7 +10402,7 @@
  "changes_since_previous_scan": {
   "previous_scan": "2026-12-21",
   "scan": "2026-12-28",
-  "domains_compared": 9999,
+  "domains_compared": 10000,
   "domains_changed": 100,
   "newly_blocking": {
    "Bytespider": 8,

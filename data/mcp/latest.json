@@ -1,25 +1,25 @@
 {
- "generated_at": "2026-12-29T13:41:15+00:00",
+ "generated_at": "2026-12-29T20:32:06+00:00",
  "source": "https://registry.modelcontextprotocol.io/v0/servers (official MCP Registry, full crawl)",
  "license": "CC BY 4.0 \u2014 cite as: MCP Census (mcpcensus), data from the official MCP Registry",
  "totals": {
-  "servers": 110682,
-  "version_records": 414458,
-  "active": 108929,
-  "deprecated": 1707,
-  "namespaces": 68799,
+  "servers": 111137,
+  "version_records": 415941,
+  "active": 109377,
+  "deprecated": 1709,
+  "namespaces": 69115,
   "avg_versions_per_server": 3.74,
-  "median_versions_per_server": 1.0,
+  "median_versions_per_server": 1,
   "first_server_published": "2025-09-08"
  },
  "growth": {
-  "new_servers_last_24h": 1400,
-  "new_servers_last_7d": 8150,
+  "new_servers_last_24h": 1461,
+  "new_servers_last_7d": 8605,
   "new_7d_first_published_on_or_after": "2026-12-23",
-  "new_servers_last_30d": 34096,
-  "version_publishes_last_7d": 33252,
-  "version_publishes_last_30d": 115173,
-  "servers_updated_last_30d": 45842,
+  "new_servers_last_30d": 34248,
+  "version_publishes_last_7d": 33299,
+  "version_publishes_last_30d": 115813,
+  "servers_updated_last_30d": 46064,
   "last_full_month_mom_growth_pct": 56.5,
   "monthly": [
    {
@@ -99,8 +99,8 @@
    },
    {
     "month": "2026-12",
-    "new": 32618,
-    "cumulative": 110682
+    "new": 33073,
+    "cumulative": 111137
    }
   ],
   "daily_last_60": [
@@ -342,58 +342,58 @@
    },
    {
     "date": "2026-12-29",
-    "new": 807
+    "new": 1262
    }
   ]
  },
  "deployment": {
-  "remote_servers": 80689,
-  "remote_pct": 72.9,
-  "package_servers": 35889,
+  "remote_servers": 81087,
+  "remote_pct": 73.0,
+  "package_servers": 35956,
   "package_pct": 32.4,
-  "remote_and_package": 6813,
+  "remote_and_package": 6827,
   "remote_transport": {
-   "streamable-http": 79955,
-   "sse": 1151
+   "streamable-http": 80352,
+   "sse": 1154
   },
   "package_registry": {
-   "npm": 24230,
-   "pypi": 7358,
-   "oci": 3113,
-   "mcpb": 3061,
-   "cargo": 256,
+   "npm": 24268,
+   "pypi": 7373,
+   "oci": 3117,
+   "mcpb": 3071,
+   "cargo": 257,
    "nuget": 239
   },
   "package_transport": {
-   "stdio": 35447,
-   "streamable-http": 775,
+   "stdio": 35513,
+   "streamable-http": 776,
    "sse": 34
   },
-  "unique_remote_hosts": 62503,
-  "packages_requiring_env_vars": 16186,
+  "unique_remote_hosts": 62821,
+  "packages_requiring_env_vars": 16205,
   "packages_requiring_env_vars_pct": 45.1
  },
  "metadata_quality": {
-  "with_repository_pct": 58.4,
-  "github_hosted_repo_pct": 58.3,
-  "with_icon_pct": 25.0,
+  "with_repository_pct": 58.3,
+  "github_hosted_repo_pct": 58.2,
+  "with_icon_pct": 25.1,
   "with_website_pct": 73.4,
   "with_title_pct": 82.6,
-  "median_description_chars": 92.0
+  "median_description_chars": 92
  },
  "concentration": {
-  "top10_publishers_share_pct": 14.2,
-  "top100_publishers_share_pct": 21.6,
-  "publishers_with_one_server": 62305,
+  "top10_publishers_share_pct": 14.1,
+  "top100_publishers_share_pct": 21.5,
+  "publishers_with_one_server": 62599,
   "publishers_with_100plus": 38
  },
  "namespaces": {
   "by_kind": {
-   "io.github.*": 53571,
-   "com.*": 25986,
-   "other": 21799,
-   "ai.*": 4702,
-   "io.*": 4624
+   "io.github.*": 53731,
+   "com.*": 26107,
+   "other": 21949,
+   "ai.*": 4719,
+   "io.*": 4631
   },
   "top_25": [
    {
@@ -445,12 +445,12 @@
     "servers": 268
    },
    {
-    "namespace": "com.a2awire",
-    "servers": 242
+    "namespace": "io.github.benthepythondev00",
+    "servers": 259
    },
    {
-    "namespace": "io.github.benthepythondev00",
-    "servers": 231
+    "namespace": "com.a2awire",
+    "servers": 242
    },
    {
     "namespace": "ai.smithery",
@@ -465,16 +465,16 @@
     "servers": 200
    },
    {
+    "namespace": "app.universalmcp",
+    "servers": 199
+   },
+   {
     "namespace": "io.github.cyanheads",
     "servers": 197
    },
    {
     "namespace": "dev.mayleaf",
     "servers": 188
-   },
-   {
-    "namespace": "app.universalmcp",
-    "servers": 164
    },
    {
     "namespace": "io.github.jmshinhwa",
@@ -501,19 +501,19 @@
  "categories": {
   "method": "keyword match on name/title/description; a server may be in several categories",
   "counts": {
-   "search & web": 14945,
-   "ai & media generation": 8618,
-   "finance & crypto": 6658,
-   "productivity & docs": 5709,
-   "dev tools & code": 5297,
-   "marketing & seo": 5243,
-   "commerce": 4986,
-   "maps & travel": 4431,
-   "memory & knowledge": 4368,
-   "security": 4278,
-   "cloud & infra": 2216,
-   "database": 1637
+   "search & web": 14998,
+   "ai & media generation": 8646,
+   "finance & crypto": 6686,
+   "productivity & docs": 5734,
+   "dev tools & code": 5316,
+   "marketing & seo": 5255,
+   "commerce": 5011,
+   "maps & travel": 4456,
+   "memory & knowledge": 4380,
+   "security": 4294,
+   "cloud & infra": 2228,
+   "database": 1646
   },
-  "uncategorized": 57445
+  "uncategorized": 57697
  }
 }
